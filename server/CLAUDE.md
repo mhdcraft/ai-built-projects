@@ -99,6 +99,18 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 - Must-test rules: concurrency on ship, kg precision, role-based field stripping, archived guards, alert crossing logic, token and OTP expiry.
 - Stub `lib/telegram.ts` and `lib/mailer.ts` in tests and assert on calls.
 
+## Seed data
+
+Every feature ships with seed data for its models, so each page shows realistic data while it is being built.
+
+- `src/seed/run.ts` runs the seeders in `src/seed/<feature>.seed.ts` in dependency order (users → catalog → products → movements → archive). `npm run seed -- --reset` drops the dev database first; `--only=<name>` runs one seeder; `--size=large` (from 06) generates 10k products and 100k movements for performance checks.
+- Refuses to run when `NODE_ENV=production`. `seed:admin` is separate and is the only seed meant for production.
+- **Idempotent:** upsert by natural unique keys (email, category title, supplier name, SKU). Running twice changes nothing.
+- **Through services, not raw inserts,** so seeds follow the same rules as the app. Quantity comes only from `applyMovement`, with movements inserted in `occurredAt` order so `quantityBefore`/`quantityAfter` stay consistent.
+- Fixtures are hand-written Persian data in `src/seed/data/*.ts` (Latin SKUs and phone digits). Any randomness uses a fixed-seed generator so output is the same on every run.
+- `lib/telegram.ts` and `lib/mailer.ts` are stubbed while seeding: no alerts, notices or emails are sent.
+- Seed users share the password from `SEED_USER_PASSWORD`.
+
 ## Env (`server/.env.example`)
 
-`NODE_ENV, PORT, MONGO_URI, APP_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME, TELEGRAM_MODE, TELEGRAM_WEBHOOK_SECRET, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_DRY_RUN, ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD`
+`NODE_ENV, PORT, MONGO_URI, APP_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME, TELEGRAM_MODE, TELEGRAM_WEBHOOK_SECRET, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_DRY_RUN, ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD, SEED_USER_PASSWORD`

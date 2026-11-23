@@ -24,7 +24,7 @@ client/src/
 │   ├── format.js           # toPersianDigits, toLatinDigits, formatToman, formatQuantity, formatJalali
 │   ├── url-state.js        # useUrlState for search/filter/sort/pagination in the query string
 │   └── messages.fa.js      # fallback Persian messages by error code
-└── mocks/                  # MSW handlers (enabled with VITE_USE_MOCKS=true)
+└── mocks/                  # MSW handlers for tests
 ```
 
 ## Data fetching (TanStack Query)
@@ -71,10 +71,10 @@ client/src/
 - Destructive or irreversible actions (archive, restore, reject, block) use `ConfirmDialog`.
 - Admin-only fields and actions are not rendered for Staff (not just disabled), except Approve, which is disabled until the email is verified.
 
-## Mocks and parallel work
+## Mocks
 
-- MSW handlers in `src/mocks/handlers/<feature>.js` return data that passes the shared DTO schemas. Run with `VITE_USE_MOCKS=true npm run dev -w @inv/client` while the server task is not merged yet.
-- When the server side lands, the same UI must work with mocks off. Do not leave mock-only behaviour in components.
+- Development runs against the real server with seeded data (`npm run seed -w @inv/server -- --reset`); there is no mock mode.
+- MSW handlers in `src/mocks/handlers/<feature>.js` are for tests only. They return data that passes the shared DTO schemas. Each feature task adds handlers for its own endpoints.
 
 ## Testing
 
@@ -83,4 +83,4 @@ client/src/
 
 ## Env (`client/.env.example`)
 
-`VITE_USE_MOCKS`. The Telegram deep link comes from the API, so the client needs no bot settings. The API base is always the relative `/api` (Vite proxy in dev, reverse proxy in production).
+No variables are required. The Telegram deep link comes from the API, so the client needs no bot settings. The API base is always the relative `/api` (Vite proxy in dev, reverse proxy in production).

@@ -65,14 +65,14 @@ Categories (card grid), suppliers (table), and the single Settings document (low
 
 `categoryCreateSchema`, `categoryUpdateSchema`, `categoryDto`, `supplierCreateSchema`, `supplierUpdateSchema`, `supplierDto`, `suppliersQuerySchema`, `supplierOptionDto`, `settingsDto`, `settingsUpdateSchema`.
 
-## Server (S02)
+## Server
 
 - `categories`, `suppliers` and `settings` modules (model, service, controller, routes).
 - `settingsService.get()` returns the document, creating it with defaults if missing; cached in memory and invalidated on update. Exported for use by products (03) and movements (04).
 - Product counts via aggregation on `Product` where `isArchived: false`; return 0 if the collection is empty.
 - Duplicate title or name → 409 `DUPLICATE_TITLE` / `DUPLICATE_NAME` with a Persian field error.
 
-## Client (C02)
+## Client
 
 - **Categories page:** responsive card grid; each card shows title, description, active product count, created date (Jalali). «New category» button and Edit on each card open one modal (title, description). Clicking a card opens `/products?category=<id>`.
 - **Suppliers page:** TanStack Table with name, contact person, phone, email, product count, created date; search, sort by name, pagination, all in the URL. «New supplier» and Edit open one modal with all fields. Admins also see an Archive action (wired in sub-PRD 05; disabled until then). Clicking a row opens `/products?supplier=<id>`.

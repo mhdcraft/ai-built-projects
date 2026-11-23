@@ -76,7 +76,7 @@ Every quantity change: the `applyMovement` service, the initial quantity on prod
 
 `movementCreateSchema` (discriminated union on `type`), `movementDto`, `movementsQuerySchema`, `productMovementsQuerySchema`, `initialQuantity` added to `productCreateSchema`, `quantityForUnit(unit)` refinement.
 
-## Server (S04)
+## Server
 
 - `movements` module: model, `applyMovement` service, controller, routes. Products' create calls `applyMovement` for `initialQuantity`.
 - Decimal handling: convert inputs with `Decimal128.fromString(value.toFixed(2))`; validate precision against the unit before writing.
@@ -84,7 +84,7 @@ Every quantity change: the `applyMovement` service, the initial quantity on prod
 - Strip `unitCost` for Staff in `serializeMovement(doc, role)`.
 - Tests: concurrent ships cannot go below 0; kg precision; backdating rules; cost rules for Admin vs Staff; alert fires only on a status crossing.
 
-## Client (C04)
+## Client
 
 - **New product modal:** add «Initial quantity» (default 0, precision by unit).
 - **Inline +/− popover** in the Quantity cell (rules above), with optimistic update through TanStack Query.

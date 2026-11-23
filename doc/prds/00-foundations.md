@@ -39,10 +39,10 @@ A web app where a small team keeps product stock accurate. Every quantity change
 inventory-manager/
 ├── CLAUDE.md
 ├── package.json            # npm workspaces + root scripts
-├── docs/
+├── doc/
 │   ├── PRD.md              # full PRD (reference)
-│   ├── prd/                # these sub-PRDs
-│   └── tasks/              # one task file per S/C task
+│   ├── prds/                # these sub-PRDs
+│   └── tasks/              # one task file per feature
 ├── shared/src/
 │   ├── enums.js            # roles, statuses, units, movement types, stock status
 │   ├── errors.js           # error codes + HTTP status map
@@ -61,7 +61,8 @@ inventory-manager/
 - **Error codes:** the full table below, with each code's HTTP status.
 - **Common schemas:** `objectId`, `pagination` query (`page`, `limit` ∈ {10, 20, 50}, `sort`), `paginated(itemSchema)` response, `quantity(unit)` refinement (whole for pcs/box, ≤ 2 decimals for kg), `toman` (integer ≥ 0), `persianDigits → latin` preprocess.
 - **Per-feature schemas:** request bodies, query params and response DTOs listed in each sub-PRD's **Shared contract** section.
-- **MSW handlers** (in `client/src/mocks`): one handler per endpoint, returning fake data that passes the response schemas.
+- **MSW test setup** (in `client/src/mocks`): the server and helpers used by client tests. Each feature task adds the handlers for its own endpoints.
+- **Seed runner** (in `server/src/seed`): `npm run seed -w @inv/server` with `--reset` and `--only=<name>`. Each feature task adds its own seeder (see `server/CLAUDE.md`).
 
 ## Global conventions
 
@@ -139,5 +140,6 @@ inventory-manager/
 - [ ] Server has `tsconfig.json` (strict), `tsx watch` for dev and `tsc` build to `dist/`. Client has `jsconfig.json` only (no `tsconfig.json`).
 - [ ] Server boots, connects to MongoDB (replica set), and `GET /api/health` returns `{ ok: true }`. Env is validated with Zod at startup.
 - [ ] Client renders an RTL shell (sidebar, header, empty routes for every page) with Vazirmatn and Persian digits.
-- [ ] MSW handlers exist for every endpoint and can be switched on with `VITE_USE_MOCKS=true`.
-- [ ] `.env.example` files list every variable; `.gitignore` covers `.env`, `uploads/` and `.claude/worktrees/`.
+- [ ] MSW is set up for client tests (`renderWithProviders` + a test server with no handlers yet).
+- [ ] `npm run seed -w @inv/server -- --reset` runs with an empty seeder list, refuses to run when `NODE_ENV=production`, and `SEED_USER_PASSWORD` is in `server/.env.example`.
+- [ ] `.env.example` files list every variable; `.gitignore` covers `.env`, `uploads/` `server/uploads/` and `.claude/settings.local.json`.

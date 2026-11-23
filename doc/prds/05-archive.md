@@ -33,13 +33,13 @@ Declare the `/archived` routes before `/:id` in Express.
 
 `archivedProductDto`, `archivedSupplierDto`, `archivedProductsQuerySchema`, `archivedSuppliersQuerySchema`.
 
-## Server (S05)
+## Server
 
 - Archive and restore handlers in the products and suppliers modules; both idempotent (archiving an archived item returns it unchanged).
 - Verify every existing list, count and option query filters `isArchived: false` (products list, categories and suppliers counts, supplier options, dashboard, movement filters).
 - Tests: archived product refuses movements; archived supplier refused as default supplier and on receive; restore makes the item visible again.
 
-## Client (C05)
+## Client
 
 - **Archive actions:** Admin-only «Archive» in the Products row menu and the Suppliers table, each with a confirm dialog (product dialog includes the stock warning).
 - **Archived page** (route visible to both roles): tabs Products and Suppliers.

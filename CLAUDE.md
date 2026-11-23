@@ -4,9 +4,9 @@ Persian (RTL) product inventory manager for a small team. Every quantity change 
 
 ## Where the spec lives
 
-- Sub-PRDs, one per feature: `docs/prds/` (start with `docs/prds/README.md` and `docs/prds/00-foundations.md`).
-- Full PRD for reference only: `docs/PRD.md`. Read the sub-PRD for your task, not the whole PRD.
-- Task files: `docs/tasks/` (`T00`, `S01`…`S07` server, `C01`…`C07` client). Each names its sub-PRD.
+- Sub-PRDs, one per feature: `doc/prds/` (start with `doc/prds/README.md` and `doc/prds/00-foundations.md`).
+- Full PRD for reference only: `doc/PRD.md`. Read the sub-PRD for your task, not the whole PRD.
+- Task files: `doc/tasks/` (`T00` foundations, then `01`…`07`, one per feature). Each feature task is full-stack: one session builds its server and client parts together. Each names its sub-PRD.
 - Folder rules: `client/CLAUDE.md` and `server/CLAUDE.md` load when you work in those folders.
 
 ## Layout
@@ -15,7 +15,7 @@ Persian (RTL) product inventory manager for a small team. Every quantity change 
 shared/   Zod schemas, enums, error codes: the API contract
 server/   Express 5 + Mongoose API, Telegram bot, mailer
 client/   React + Vite + Tailwind + shadcn/ui, TanStack Query/Table, RHF + Zod
-docs/     PRD, sub-PRDs, task files, prompts
+doc/      PRD, sub-PRDs, task files, prompts
 ```
 
 npm workspaces named `@inv/shared`, `@inv/server`, `@inv/client`. Languages differ by workspace:
@@ -36,7 +36,8 @@ npm test                    # Vitest in every workspace
 npm run lint                # ESLint + Prettier check
 npm run typecheck -w @inv/server   # tsc --noEmit (server only)
 npm run types -w @inv/shared       # regenerate shared .d.ts after a contract change
-npm run seed:admin -w @inv/server
+npm run seed:admin -w @inv/server            # first Admin (also used in production)
+npm run seed -w @inv/server -- --reset       # dev demo data for every feature built so far
 ```
 
 MongoDB must run as a replica set (transactions). Locally: `docker compose up -d mongo` (single-node replica set `rs0`). Vite proxies `/api` and `/uploads` to the server, so cookies stay same-origin.
@@ -44,8 +45,8 @@ MongoDB must run as a replica set (transactions). Locally: `docker compose up -d
 ## Rules that apply everywhere
 
 1. **`shared/` is the contract.** Request bodies, query params and response DTOs come from `@inv/shared`. Never redefine a schema locally on either side.
-2. **Stay in your lane.** A server task edits only `server/`; a client task edits only `client/`. Neither edits `shared/` unless the task is T00 or explicitly a contract task.
-3. **Contract changes:** if your task needs a change to `shared/`, stop, and add it under "Contract change requests" at the end of your task file. Do not work around it with local schemas or types. Contract changes are made on `main`, followed by `npm run types -w @inv/shared`.
+2. **Scope of a feature task.** A feature task edits `server/`, `client/`, and the feature's own schema file in `shared/src/schemas/`. It does not touch other features' code except where its sub-PRD says so (for example 04 extends product create).
+3. **Contract changes:** a change to shared enums, error codes or common schemas, or to another feature's schemas, is noted under "Contract changes" in the task file with the reason. Never work around the contract with local schemas or types. After any `shared/` change run `npm run types -w @inv/shared`.
 4. **Quantity is written only by `applyMovement`** on the server. No other code, migration, seed or test helper may set `Product.quantity` directly.
 5. **Never hard-delete** products, suppliers, categories, users or movements. Movements are append-only.
 6. **Admin-only data** (`costPrice`, `unitCost`, received value, profit, stock value at cost) is removed from responses for Staff on the server and never rendered for Staff on the client.
@@ -56,11 +57,12 @@ MongoDB must run as a replica set (transactions). Locally: `docker compose up -d
 
 ## Working on a task
 
-1. Read the task file and its sub-PRD sections. Use plan mode first and show the plan.
-2. Write code and tests together. Run `npm test` and `npm run lint` for your workspace (server tasks also `npm run typecheck -w @inv/server`) before saying you are done.
-3. Tick the task's acceptance checklist in the task file, and set its status in `docs/tasks/README.md`.
-4. Commit with Conventional Commits, scoped by workspace: `feat(server): add applyMovement`, `fix(client): …`, `chore(shared): …`. Small, focused commits.
-5. If something in the spec is ambiguous, ask instead of guessing. If you must choose to keep going, write the choice in the task file under "Decisions".
+1. Branch from `main` (`feat/03-products`). Read the task file and its sub-PRD. Use plan mode first and show the plan.
+2. Work slice by slice, in the order the task file lists: server part with tests, then the seeder update for that slice, then the client part against the real server with seeded data.
+3. Write code and tests together. Run `npm test`, `npm run lint` and `npm run typecheck -w @inv/server` before saying you are done, and check that `npm run seed -w @inv/server -- --reset` still works.
+4. Tick the task's acceptance checklist in the task file, and set its status in `doc/tasks/README.md`.
+5. Commit with Conventional Commits, scoped by workspace even inside one task: `feat(server): add applyMovement`, `feat(client): …`, `chore(shared): …`, `chore(seed): …`. Small, focused commits.
+6. If something in the spec is ambiguous, ask instead of guessing. If you must choose to keep going, write the choice in the task file under "Decisions".
 
 ## Definition of done
 

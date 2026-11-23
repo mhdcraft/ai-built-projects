@@ -107,7 +107,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 
 `signupSchema`, `loginSchema`, `telegramStartSchema`, `telegramStatusSchema`, `telegramVerifySchema`, `emailTokenSchema`, `emailResendSchema`, `profileUpdateSchema`, `userDto` (no hashes or tokens; `emailVerified: boolean`, `telegramLinked: boolean`), `meDto`, `usersQuerySchema`, `userActionSchema`.
 
-## Server (S01)
+## Server
 
 - User and OtpRequest models with the indexes above; seed script `npm run seed:admin` reading `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 - `auth` module: signup, login, refresh, logout, me, email verify and resend, profile.
@@ -116,7 +116,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 - Middleware: `requireAuth` (reads `access_token`, loads user, rejects non-active), `requireRole('admin')`, rate limits on all public auth routes.
 - `users` module: list by status; approve (409/403 with `EMAIL_NOT_VERIFIED` if not verified), reject, block, re-activate, change role; last-admin and self guards; Telegram notice after each change.
 
-## Client (C01)
+## Client
 
 - Pages: Login (Telegram tab: deep link + QR via `qrcode.react`, polling, 6-digit input with resend countdown; Email tab: email, password, «Forgot password?» link), Sign up (same tabs; Telegram tab asks name + email after verification), Verify email (reads `?token=`), Profile, Users (Admin).
 - `apiClient`: `fetch` with `credentials: 'include'`; on 401 calls refresh once, retries, else redirects to Login.

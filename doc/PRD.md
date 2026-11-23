@@ -499,5 +499,5 @@ None right now. Every earlier question has been answered and folded into the sec
 5. **Movements:** `applyMovement` with transactions and Decimal128, Ship/Receive modal with cost, the inline adjustment popover, the stock history modal and the Stock Movements page.
 6. **Archive:** archive and restore for products and suppliers, and the Archived page.
 7. **Dashboard and Settings:** KPI cards, income, received value and profit cards, charts, restock list, recent movements, threshold setting and Telegram low-stock alerts.
-8. **Polish:** empty and loading states, error toasts, responsive checks, seed demo data.
+8. **Polish:** empty and loading states, error toasts, responsive checks.
 9. **Password reset (later):** the Forgot password and Reset password pages and the reset token on User, reusing the email setup from step 2.

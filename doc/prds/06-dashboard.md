@@ -39,14 +39,14 @@ Recent movements reuse `GET /movements?limit=10`.
 
 `dashboardRangeSchema` (`days` ∈ {7, 30, 90}), `kpisDto`, `movementSummaryDto`, `movementsChartQuerySchema`, `movementsChartDto`, `stockValueDto`, `restockDto`.
 
-## Server (S06)
+## Server
 
 - `dashboard` module using MongoDB aggregation pipelines over `Product` and `StockMovement`. Convert `Decimal128` with `$toDouble` inside pipelines and round money to whole Toman.
 - Group chart days in the `Asia/Tehran` time zone (`$dateTrunc` with `timezone`), and zero-fill missing days in the service.
 - Strip Admin-only keys for Staff.
 - Tests: formulas on a seeded data set, including kg decimals, archived exclusion and the previous-range comparison.
 
-## Client (C06)
+## Client
 
 - Range selector at the top (shadcn toggle group).
 - **KPI cards:** Total products, Total stock value (Admins also see value at cost), Low stock and Out of stock (clicking opens `/products?stockStatus=…`).

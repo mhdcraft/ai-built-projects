@@ -56,7 +56,7 @@ The product catalog: model, list with search/filters/sort, create and edit with 
 
 `productCreateSchema` and `productUpdateSchema` (form fields as strings coerced to numbers, since multipart), `productsQuerySchema`, `productDto`, `nextSkuDto`, `skuSchema`.
 
-## Server (S03)
+## Server
 
 - `products` module: model, service, controller, routes.
 - List query builds a Mongo filter; `stockStatus` maps to quantity ranges using the current threshold. Use `$regex` on an escaped search string for title and SKU.
@@ -64,7 +64,7 @@ The product catalog: model, list with search/filters/sort, create and edit with 
 - `upload` middleware: Multer memory storage, 2 MB limit, mime check; `imageService.save(productId, buffer)` with sharp; delete old file on replace.
 - Duplicate title or SKU → 409 with a field error.
 
-## Client (C03)
+## Client
 
 - **Products page header:** title, «New product» button, search (300 ms debounce), category filter, supplier filter, stock-status filter; all state in the URL.
 - **Table (TanStack Table, server-side):** Image (40 px thumbnail or placeholder icon), Title, SKU, Category, Supplier (with «Archived» tag when needed), Price (Toman), Cost price (Admin only), Quantity with unit, Status badge, Created at (Jalali), Actions menu. Sortable: Title, Quantity, Price. Leave a slot in the Quantity cell for the inline +/− buttons and in the Actions menu for Adjust stock, Stock history (04) and Archive (05).
