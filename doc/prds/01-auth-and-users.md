@@ -1,0 +1,135 @@
+# 01 — Auth and users
+
+Sign-up and login with Telegram OTP or email + password, email verification, admin approval, cookies, the Profile page and the Users admin page. Password reset is in `07-password-reset.md`.
+
+**Depends on:** 00.
+
+## Rules
+
+- Two roles, `admin` and `staff`. Approved sign-ups get `staff`. The first Admin is created by a seed script, already verified and active.
+- **One account per person.** Every account has a name and an email. Each email and each Telegram account belongs to exactly one user. Signing up with an email or Telegram account that is already registered is refused: «This email (or Telegram account) is already registered. Log in instead.»
+- A user logs in with a password, a linked Telegram account, or both. The other method can be linked later on Profile.
+
+**Account states**
+
+| Status | Meaning | Can log in |
+| --- | --- | --- |
+| `pending` | Just signed up. Must verify email before an Admin can approve | No |
+| `active` | Approved, with a role | Yes |
+| `rejected` | Sign-up declined, or an active user blocked. An Admin can set them back to `active`; their history is kept | No |
+
+Transitions: sign-up → `pending`; Admin approves (only after email verified) → `active`; Admin rejects → `rejected`; Admin blocks `active` → `rejected`; Admin re-activates `rejected` → `active`. An Admin cannot reject themselves or demote the last remaining Admin. Every transition sends the user a Telegram message if Telegram is linked.
+
+### Telegram OTP (deep link or QR code)
+
+1. The user clicks «Log in with Telegram» or «Sign up with Telegram». The server creates an OtpRequest with a random token (valid 5 minutes) and returns a `t.me/<bot>?start=<token>` deep link. The page shows the link and a QR code of it.
+2. The user opens the bot, which receives `/start <token>`, stores the Telegram user ID and chat ID on the request, and replies with a 6-digit code.
+3. The page polls the request every 2 seconds and shows the code input once the status is `code_sent`.
+4. The code is valid 2 minutes, allows 5 wrong attempts (then `locked`), and can be resent after 60 seconds. Codes and tokens are stored hashed.
+5. On success:
+   - **login:** an active user linked to that Telegram ID gets cookies. No linked user → «No account is linked to this Telegram. Sign up?». Pending or rejected → the matching error.
+   - **signup:** the user enters name (prefilled from Telegram) and email; a pending user is created and a verification email is sent.
+   - **link:** the Telegram account is attached to the logged-in user.
+
+### Email + password
+
+- Sign up: name, email, password (≥ 8 characters), confirmation → pending user + verification email.
+- Log in: email + password.
+
+### Email verification
+
+- Every sign-up sends a verification link through Nodemailer + Brevo SMTP. The token is random, stored hashed, valid 24 hours, single use.
+- Opening the link sets `emailVerifiedAt` and shows «Email verified. An Admin will review your account soon.»
+- A pending, unverified user who tries to log in gets `EMAIL_NOT_VERIFIED` and a «Resend verification email» button (allowed after 60 seconds; replaces the old token). The resend endpoint always returns the same response.
+
+### Tokens and cookies
+
+- On login the server sets `access_token` (JWT, 1 hour) and `refresh_token` (JWT, 30 days, `Path=/api/auth/refresh`) with `Set-Cookie`. Both `HttpOnly`, `Secure` in production, `SameSite=Strict`. Tokens never appear in the body or in localStorage.
+- Tokens are stateless. On a 401, the client calls `POST /api/auth/refresh` once, then retries the original request. If refresh fails, it goes to Login.
+- The auth middleware loads the user on every request and refuses anyone not `active`, so blocking works on the next request.
+- Logout clears both cookies.
+
+## Data
+
+**User**
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| name | String | Required |
+| email | String | Required, unique, lowercase |
+| passwordHash | String | Optional. bcrypt. Never returned |
+| telegramUserId | String | Optional, unique when set (partial index) |
+| telegramChatId | String | Set with telegramUserId |
+| telegramUsername | String | Optional, display only |
+| role | `admin` \| `staff` | Default `staff` |
+| status | `pending` \| `active` \| `rejected` | Default `pending` |
+| approvedBy / approvedAt | ObjectId → User / Date | Set on approval |
+| emailVerifiedAt | Date | Set when verified; required before approval |
+| verifyTokenHash / verifyTokenExpiresAt | String / Date | Verification link; cleared when used |
+| resetTokenHash / resetTokenExpiresAt | String / Date | Used by sub-PRD 07 |
+
+**OtpRequest** (TTL-deleted)
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| purpose | `login` \| `signup` \| `link` | Required |
+| tokenHash | String | SHA-256 of the 32-byte base64url deep-link token; unique |
+| user | ObjectId → User | Set for `link`, and after a match for `login` |
+| telegramUserId / telegramChatId | String | Set when the bot receives `/start <token>` |
+| codeHash | String | Hash of the 6-digit code |
+| codeExpiresAt | Date | 2 minutes after the code is sent |
+| attempts | Number | Locked at 5 |
+| resendAvailableAt | Date | 60 seconds after the last send |
+| consumedAt | Date | Single use |
+| expiresAt | Date | 5 minutes after creation; TTL index |
+
+## API
+
+| Method | Path | Role | Purpose |
+| --- | --- | --- | --- |
+| POST | /auth/telegram/start | Public (`link`: Any) | `{ purpose }` → `{ requestId, deepLink }` |
+| GET | /auth/telegram/:requestId | Public | `{ status: waiting \| code_sent \| expired \| locked, resendAvailableAt? }` |
+| POST | /auth/telegram/:requestId/resend | Public | New code after 60 s |
+| POST | /auth/telegram/verify | Public | `{ requestId, code, name?, email? }`. login → cookies; signup (name + email required) → pending user; link → attaches Telegram |
+| POST | /telegram/webhook | Telegram | Bot updates; checks `X-Telegram-Bot-Api-Secret-Token` |
+| POST | /auth/signup | Public | `{ name, email, password }` → pending user |
+| POST | /auth/login | Public | `{ email, password }` → cookies |
+| POST | /auth/email/verify | Public | `{ token }` |
+| POST | /auth/email/resend | Public | `{ email }`; same response whether or not it exists |
+| POST | /auth/refresh | Refresh cookie | New access and refresh cookies |
+| POST | /auth/logout | Any | Clears cookies |
+| GET | /auth/me | Any | Current user |
+| PATCH | /profile | Any | `{ name?, currentPassword?, newPassword? }` |
+| GET | /users?status=&page=&limit= | Admin | Users by status |
+| PATCH | /users/:id | Admin | `{ action: approve \| reject \| block \| reactivate, role? }` or `{ role }` |
+
+## Shared contract
+
+`signupSchema`, `loginSchema`, `telegramStartSchema`, `telegramStatusSchema`, `telegramVerifySchema`, `emailTokenSchema`, `emailResendSchema`, `profileUpdateSchema`, `userDto` (no hashes or tokens; `emailVerified: boolean`, `telegramLinked: boolean`), `meDto`, `usersQuerySchema`, `userActionSchema`.
+
+## Server (S01)
+
+- User and OtpRequest models with the indexes above; seed script `npm run seed:admin` reading `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+- `auth` module: signup, login, refresh, logout, me, email verify and resend, profile.
+- `telegram` module: grammY bot (long polling in dev, webhook in prod), `/start <token>` handler, code generation, `sendMessage(chatId, text)` helper reused for notices and alerts (sub-PRD 04).
+- `mail` lib: Nodemailer transport for Brevo SMTP; `sendVerificationEmail`; logs instead of sending when `MAIL_DRY_RUN=true`.
+- Middleware: `requireAuth` (reads `access_token`, loads user, rejects non-active), `requireRole('admin')`, rate limits on all public auth routes.
+- `users` module: list by status; approve (409/403 with `EMAIL_NOT_VERIFIED` if not verified), reject, block, re-activate, change role; last-admin and self guards; Telegram notice after each change.
+
+## Client (C01)
+
+- Pages: Login (Telegram tab: deep link + QR via `qrcode.react`, polling, 6-digit input with resend countdown; Email tab: email, password, «Forgot password?» link), Sign up (same tabs; Telegram tab asks name + email after verification), Verify email (reads `?token=`), Profile, Users (Admin).
+- `apiClient`: `fetch` with `credentials: 'include'`; on 401 calls refresh once, retries, else redirects to Login.
+- `useMe()` query; route guards `RequireAuth` and `RequireRole('admin')`; sidebar shows Users and Settings only to Admins, with a pending-count badge on Users.
+- Clear messages for `ACCOUNT_PENDING`, `ACCOUNT_REJECTED`, `EMAIL_NOT_VERIFIED` (with resend button), `OTP_INVALID`, `OTP_EXPIRED`, `OTP_LOCKED`, `DUPLICATE_EMAIL`, `TELEGRAM_ALREADY_LINKED`.
+- Users page: tabs Pending / Active / Rejected; columns name, email with Verified badge, Telegram username, role, status, sign-up date; actions Approve (disabled until verified), Reject, Change role, Block, Re-activate, each with a confirm dialog.
+
+## Acceptance
+
+- [ ] Email sign-up creates a pending user and sends (or logs) a verification email; the link verifies once and fails after use or 24 hours.
+- [ ] Telegram sign-up and login work end to end with the bot in long-polling mode; wrong code ×5 locks the request; resend is blocked for 60 s.
+- [ ] Pending, unverified, and rejected users cannot log in and get the right error code.
+- [ ] Admin can approve only verified users; cannot reject self or demote the last Admin; Telegram notice sent when linked.
+- [ ] Cookies have the right flags; no token in any response body; refresh-and-retry works on the client.
+- [ ] A blocked user's next request returns 401/403.
+- [ ] Profile can link Telegram and change password.
