@@ -1,5 +1,5 @@
 // Sub-PRD 05: archive and restore products and suppliers.
-import { z } from 'zod';
+import type { z } from 'zod';
 import { isoDate, paginated, paginationQuery, searchParam, userRef } from './common.js';
 import { productDto } from './product.js';
 import { supplierDto } from './supplier.js';
