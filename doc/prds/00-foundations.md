@@ -135,7 +135,7 @@ inventory-manager/
 ## T00 acceptance
 
 - [x] Workspaces are named `@inv/shared`, `@inv/server`, `@inv/client`. `npm install` at the root installs all three; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck` pass.
-- [x] The server connects to the local MongoDB service (`docker-compose.yml` as an optional alternative); Vite proxies `/api` and `/uploads` to the server.
+- [x] The server connects to the local MongoDB service; Vite proxies `/api` and `/uploads` to the server.
 - [x] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as TypeScript source (`"exports": "./src/index.ts"`, no build step), with `z.infer` types next to each schema.
 - [x] Server has strict `tsconfig.json`, `tsx watch` for dev and a `tsup` build to `dist/`. Client has strict `tsconfig.json`. `npm run typecheck` passes in every workspace.
 - [x] Server boots, connects to MongoDB, and `GET /api/health` returns `{ ok: true }`. Env is validated with Zod at startup.

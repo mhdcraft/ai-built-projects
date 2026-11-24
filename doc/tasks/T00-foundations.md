@@ -14,7 +14,7 @@ Writes all of `shared/`: enums, error codes with HTTP status map, common schemas
 
 1. **Workspaces and tooling**
    - Root `package.json` with workspaces `@inv/shared`, `@inv/server`, `@inv/client`; scripts `dev`, `test`, `lint`.
-   - ESLint + Prettier; local MongoDB service (standalone); `docker-compose.yml` as an optional alternative.
+   - ESLint + Prettier; local MongoDB service (standalone).
 2. **Shared contract** (already done, in `shared/src/`): enums, errors, common helpers and every feature schema as TypeScript source with `z.infer` types, plus `contract.test.ts`. Review it and record any change under **Contract changes**.
 3. **Server skeleton**
    - `tsconfig.json` (strict), `tsx watch` dev, `tsup` build (bundles `@inv/shared`, which ships as `.ts` source).
@@ -52,7 +52,7 @@ Auth, every feature endpoint and page body, MSW handlers for feature endpoints (
 ## Acceptance
 
 - [x] `npm install` at the root installs all three workspaces; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck` pass.
-- [x] The server connects to the local MongoDB service (`docker-compose.yml` as an optional alternative); Vite proxies `/api` and `/uploads`.
+- [x] The server connects to the local MongoDB service; Vite proxies `/api` and `/uploads`.
 - [x] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as TypeScript source; its tests and typecheck pass.
 - [x] Server and client have strict `tsconfig.json`; `npm run typecheck` passes in every workspace.
 - [x] `GET /api/health` returns `{ ok: true }`; env is validated at startup.
@@ -63,8 +63,8 @@ Auth, every feature endpoint and page body, MSW handlers for feature endpoints (
 
 ## Decisions
 
-- **Local MongoDB instead of Docker.** The dev machine has the MongoDB 8.0 service and Compass but no Docker; `docker-compose.yml` stays as an optional alternative.
-- **No transactions, no replica set** (owner's call). `withTransaction` is gone. `applyMovement` (task 04) keeps quantity = sum of movements with a conditional atomic `$inc` first, then the movement insert, and the opposite `$inc` if that insert fails. Sub-PRD 04, task 04, `server/CLAUDE.md` and the PRD are updated to match.
+- **Local MongoDB, no Docker.** Development uses the installed MongoDB 8.0 service (Compass as the GUI). There is no `docker-compose.yml`.
+- **No transactions, no replica set** (owner's call). `applyMovement` (task 04) keeps quantity = sum of movements with a conditional atomic `$inc` first, then the movement insert, and the opposite `$inc` if that insert fails. Sub-PRD 04, task 04, `server/CLAUDE.md` and the PRD are updated to match.
 - **All project dependencies installed now**, including later features' (grammY, nodemailer, multer, sharp, bcrypt, jsonwebtoken, express-rate-limit, recharts), so later tasks use these and don't pick alternatives.
 - **Versions:** React 19, Vite 7 (so `@vitejs/plugin-react@5`; v6 needs Vite 8), Tailwind v4, React Router 7 (library mode), Express 5, Mongoose 8, ESLint 9 flat config, Vitest 3, TanStack Table **8** (v9 has a new API), react-day-picker **9** (v10 moved the Persian calendar to a separate add-on).
 - **axios is the HTTP client** (`client/src/lib/api-client.ts`): one instance with `withCredentials`, errors mapped to `ApiError` in a response interceptor; task 01 adds the 401 refresh interceptor there.
