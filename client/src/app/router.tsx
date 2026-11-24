@@ -1,11 +1,13 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { RedirectIfAuthenticated, RequireAuth, RequireRole } from '@/features/auth/components/guards';
+import { LoginPage } from '@/features/auth/pages/login-page';
+import { SignupPage } from '@/features/auth/pages/signup-page';
 import { AppShell } from './layout/app-shell';
 import { AuthLayout } from './layout/auth-layout';
 import { NotFoundPage } from './not-found-page';
 import { PlaceholderPage } from './placeholder-page';
 
-// Every page has an empty route for now; feature tasks swap in their pages and add
-// RequireAuth / RequireRole('admin') guards (task 01).
+// Pages without a feature yet render a placeholder; each feature task swaps its own in.
 const appPages: { path: string; title: string }[] = [
   { path: '/', title: 'داشبورد' },
   { path: '/products', title: 'کالاها' },
@@ -14,27 +16,51 @@ const appPages: { path: string; title: string }[] = [
   { path: '/suppliers', title: 'تأمین‌کنندگان' },
   { path: '/movements', title: 'گردش موجودی' },
   { path: '/archived', title: 'بایگانی' },
-  { path: '/users', title: 'کاربران' },
-  { path: '/settings', title: 'تنظیمات' },
   { path: '/profile', title: 'پروفایل' },
 ];
 
-const authPages: { path: string; title: string }[] = [
-  { path: '/login', title: 'ورود' },
-  { path: '/signup', title: 'ثبت‌نام' },
+const adminPages: { path: string; title: string }[] = [
+  { path: '/users', title: 'کاربران' },
+  { path: '/settings', title: 'تنظیمات' },
+];
+
+// Public pages that need no session. Their real pages come in later slices and tasks.
+const publicPages: { path: string; title: string }[] = [
   { path: '/verify-email', title: 'تأیید ایمیل' },
   { path: '/forgot-password', title: 'فراموشی رمز عبور' },
   { path: '/reset-password', title: 'بازیابی رمز عبور' },
 ];
 
+const placeholder = ({ path, title }: { path: string; title: string }) => ({
+  path,
+  element: <PlaceholderPage title={title} />,
+});
+
 export const routes: RouteObject[] = [
   {
-    element: <AppShell />,
-    children: appPages.map(({ path, title }) => ({ path, element: <PlaceholderPage title={title} /> })),
+    element: <RedirectIfAuthenticated />,
+    children: [
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: '/login', element: <LoginPage /> },
+          { path: '/signup', element: <SignupPage /> },
+        ],
+      },
+    ],
   },
+  { element: <AuthLayout />, children: publicPages.map(placeholder) },
   {
-    element: <AuthLayout />,
-    children: authPages.map(({ path, title }) => ({ path, element: <PlaceholderPage title={title} /> })),
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          ...appPages.map(placeholder),
+          { element: <RequireRole role="admin" />, children: adminPages.map(placeholder) },
+        ],
+      },
+    ],
   },
   { path: '*', element: <NotFoundPage /> },
 ];

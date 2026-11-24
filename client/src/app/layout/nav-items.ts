@@ -14,7 +14,7 @@ export interface NavItem {
   label: string;
   to: string;
   icon: LucideIcon;
-  /** Shown only to Admins (filtered with useMe() from task 01). */
+  /** Shown only to Admins (filtered with useMe() in sidebar-nav). */
   adminOnly?: boolean;
 }
 

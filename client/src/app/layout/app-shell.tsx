@@ -1,7 +1,14 @@
-import { MenuIcon, PackageIcon } from 'lucide-react';
+import { LogOutIcon, MenuIcon, PackageIcon, UserIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { Link, Outlet } from 'react-router';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useLogout, useMe } from '@/features/auth/api';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { SidebarNav } from './sidebar-nav';
 
@@ -13,6 +20,30 @@ function Brand() {
       <PackageIcon className="size-5 text-primary" aria-hidden />
       {APP_NAME}
     </div>
+  );
+}
+
+function UserMenu() {
+  const { user } = useMe();
+  const logout = useLogout();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="ms-auto gap-2">
+          <UserIcon aria-hidden />
+          <span className="max-w-40 truncate">{user?.name}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem asChild>
+          <Link to="/profile">پروفایل</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => logout.mutate()}>
+          <LogOutIcon aria-hidden />
+          خروج
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -54,7 +85,7 @@ export function AppShell() {
           <div className="md:hidden">
             <Brand />
           </div>
-          {/* User menu and logout are added in task 01. */}
+          <UserMenu />
         </header>
         <main className="flex-1 p-4 md:p-6">
           <Outlet />

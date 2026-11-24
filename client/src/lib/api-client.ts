@@ -1,5 +1,10 @@
 import { errorResponse, type ErrorCode } from '@inv/shared';
-import axios, { isAxiosError, isCancel, type AxiosRequestConfig } from 'axios';
+import axios, {
+  isAxiosError,
+  isCancel,
+  type AxiosRequestConfig,
+  type InternalAxiosRequestConfig,
+} from 'axios';
 import type { z } from 'zod';
 import { ERROR_MESSAGES_FA, NETWORK_ERROR_MESSAGE_FA } from './messages.fa';
 
@@ -36,10 +41,10 @@ export function serializeQuery(query: QueryParams = {}): string {
 
 /**
  * The single axios instance. Same-origin `/api` (Vite proxy in dev, reverse proxy in production);
- * `withCredentials` sends the httpOnly auth cookies. The 401 → refresh → retry interceptor is added in task 01.
+ * `withCredentials` sends the httpOnly auth cookies. The 401 → refresh → retry interceptor is below.
  */
 export const http = axios.create({
-  baseURL: `${import.meta.env.VITE_APP_URL}/api`,
+  baseURL: '/api',
   withCredentials: true,
   paramsSerializer: { serialize: (params) => serializeQuery(params as QueryParams) },
 });
@@ -58,7 +63,62 @@ export function toApiError(error: unknown): unknown {
   return new ApiError(status === 404 ? 'NOT_FOUND' : 'INTERNAL_ERROR', status);
 }
 
-http.interceptors.response.use(undefined, (error: unknown) => Promise.reject(toApiError(error)));
+// --- Session refresh -----------------------------------------------------------------------------
+
+/** Auth form routes: a 401 here means "wrong credentials", not "session expired". */
+const NO_REFRESH_URLS = new Set(['/auth/login', '/auth/signup', '/auth/refresh', '/auth/logout']);
+
+let onSessionExpired: () => void = () => {};
+
+/** The app registers what "session is over" means (clear the cache, go to Login). */
+export function setSessionExpiredHandler(handler: () => void): void {
+  onSessionExpired = handler;
+}
+
+let refreshInFlight: Promise<void> | null = null;
+
+/** Parallel requests that hit a 401 together wait for one refresh call. */
+function refreshSession(): Promise<void> {
+  refreshInFlight ??= http
+    .post('/auth/refresh')
+    .then(() => undefined)
+    .finally(() => {
+      refreshInFlight = null;
+    });
+  return refreshInFlight;
+}
+
+type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
+
+http.interceptors.response.use(undefined, async (error: unknown) => {
+  const config = isAxiosError(error) ? (error.config as RetriableConfig | undefined) : undefined;
+  const url = config?.url ?? '';
+
+  if (isAxiosError(error) && error.response?.status === 401 && config && !NO_REFRESH_URLS.has(url)) {
+    if (!config._retried) {
+      config._retried = true;
+      try {
+        await refreshSession();
+      } catch {
+        onSessionExpired();
+        throw toApiError(error);
+      }
+      return http.request(config);
+    }
+    onSessionExpired();
+  }
+
+  const apiError = toApiError(error);
+  // A blocked (or never approved) user is refused on the very next request: the session is over.
+  if (
+    apiError instanceof ApiError &&
+    (apiError.code === 'ACCOUNT_REJECTED' || apiError.code === 'ACCOUNT_PENDING') &&
+    !NO_REFRESH_URLS.has(url)
+  ) {
+    onSessionExpired();
+  }
+  throw apiError;
+});
 
 export interface RequestOptions<S extends z.ZodType> {
   query?: QueryParams;

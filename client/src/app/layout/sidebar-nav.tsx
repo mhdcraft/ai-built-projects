@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router';
+import { useMe } from '@/features/auth/api';
 import { cn } from '@/lib/utils';
 import { NAV_ITEMS } from './nav-items';
 
@@ -7,9 +8,13 @@ interface SidebarNavProps {
 }
 
 export function SidebarNav({ onNavigate }: SidebarNavProps) {
+  const { isAdmin } = useMe();
+  // Not rendered at all for Staff (not just disabled); the server enforces the role anyway.
+  const items = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
+
   return (
     <nav aria-label="منوی اصلی" className="flex flex-col gap-1 p-3">
-      {NAV_ITEMS.map(({ label, to, icon: Icon }) => (
+      {items.map(({ label, to, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
