@@ -76,4 +76,18 @@ MongoDB must run as a replica set (transactions). Locally: `docker compose up -d
 - ES modules (`"type": "module"`, `import`/`export`), named exports. `.ts` on the server, `.js` in `shared/`, `.jsx`/`.js` in the client. `kebab-case` file names, `PascalCase` components, `camelCase` functions.
 - Client and shared: JSDoc is optional; add a short `/** … */` comment on exported hooks and helpers whose arguments aren't obvious, naming the Zod schema they expect.
 - Prefer small pure functions; keep business rules in one place (server services; client hooks and helpers).
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 - Comments explain *why*, not *what*.
