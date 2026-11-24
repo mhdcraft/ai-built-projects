@@ -37,11 +37,24 @@ function isJsonSyntaxError(err: unknown): boolean {
   );
 }
 
+/** HTTP status set by Express middleware errors (http-errors), e.g. 404 from express.static. */
+function httpStatusOf(err: unknown): number | undefined {
+  if (typeof err !== 'object' || err === null) return undefined;
+  const { status, statusCode } = err as { status?: unknown; statusCode?: unknown };
+  const value = typeof status === 'number' ? status : statusCode;
+  return typeof value === 'number' ? value : undefined;
+}
+
 /** Maps any thrown value to an AppError; unknown errors become INTERNAL_ERROR. */
 export function toAppError(err: unknown): AppError {
   if (err instanceof AppError) return err;
   if (err instanceof ZodError) return new AppError('VALIDATION_ERROR', { fields: zodFields(err) });
   if (isJsonSyntaxError(err)) return new AppError('VALIDATION_ERROR');
+  const httpStatus = httpStatusOf(err);
+  if (httpStatus === 404) return new AppError('NOT_FOUND');
+  // Other client errors from Express middleware (body too large, bad encoding, ...).
+  if (httpStatus !== undefined && httpStatus >= 400 && httpStatus < 500)
+    return new AppError('VALIDATION_ERROR');
   if (isDuplicateKeyError(err)) {
     const field = Object.keys(err.keyPattern ?? {}).find((k) => k in DUPLICATE_CODES);
     const code = field ? DUPLICATE_CODES[field] : undefined;
