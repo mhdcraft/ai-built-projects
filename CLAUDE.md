@@ -37,9 +37,16 @@ npm run lint                # ESLint + Prettier check
 npm run typecheck                  # tsc --noEmit in every workspace
 npm run seed:admin -w @inv/server            # first Admin (also used in production)
 npm run seed -w @inv/server -- --reset       # dev demo data for every feature built so far
+npm run db:init-rs -w @inv/server            # one-time: initiate the local MongoDB replica set rs0
 ```
 
-MongoDB must run as a replica set (transactions). Locally: `docker compose up -d mongo` (single-node replica set `rs0`). Vite proxies `/api` and `/uploads` to the server, so cookies stay same-origin.
+MongoDB must run as a replica set (transactions). Locally we use the installed MongoDB service (Compass as the GUI), turned into a single-node replica set `rs0` once:
+
+1. In `mongod.cfg` (Windows: `C:\Program Files\MongoDB\Server\8.0in\mongod.cfg`) add `replication:` with `replSetName: rs0`, then restart the service (`Restart-Service MongoDB` in an admin shell).
+2. `npm run db:init-rs -w @inv/server` initiates the replica set (safe to run again).
+3. `MONGO_URI=mongodb://127.0.0.1:27017/inventory?replicaSet=rs0` in `server/.env`.
+
+Without a local MongoDB, `docker compose up -d mongo` starts the same replica set. Vite proxies `/api` and `/uploads` to the server, so cookies stay same-origin.
 
 ## Rules that apply everywhere
 

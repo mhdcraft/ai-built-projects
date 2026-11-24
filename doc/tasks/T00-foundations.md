@@ -14,7 +14,7 @@ Writes all of `shared/`: enums, error codes with HTTP status map, common schemas
 
 1. **Workspaces and tooling**
    - Root `package.json` with workspaces `@inv/shared`, `@inv/server`, `@inv/client`; scripts `dev`, `test`, `lint`.
-   - ESLint + Prettier; `docker-compose.yml` with MongoDB single-node replica set `rs0`.
+   - ESLint + Prettier; local MongoDB service as single-node replica set `rs0` (`db:init-rs` script); `docker-compose.yml` as an optional alternative.
 2. **Shared contract** (already done, in `shared/src/`): enums, errors, common helpers and every feature schema as TypeScript source with `z.infer` types, plus `contract.test.ts`. Review it and record any change under **Contract changes**.
 3. **Server skeleton**
    - `tsconfig.json` (strict), `tsx watch` dev, `tsup` build (bundles `@inv/shared`, which ships as `.ts` source).
@@ -52,7 +52,7 @@ Auth, every feature endpoint and page body, MSW handlers for feature endpoints (
 ## Acceptance
 
 - [ ] `npm install` at the root installs all three workspaces; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck` pass.
-- [ ] `docker-compose.yml` starts MongoDB as a single-node replica set (`rs0`); Vite proxies `/api` and `/uploads`.
+- [ ] Local MongoDB runs as a single-node replica set (`rs0`) via `npm run db:init-rs -w @inv/server` (`docker-compose.yml` as an optional alternative); Vite proxies `/api` and `/uploads`.
 - [x] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as TypeScript source; its tests and typecheck pass.
 - [ ] Server and client have strict `tsconfig.json`; `npm run typecheck` passes in every workspace.
 - [ ] `GET /api/health` returns `{ ok: true }`; env is validated at startup.
