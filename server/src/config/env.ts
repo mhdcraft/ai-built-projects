@@ -5,7 +5,7 @@ const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
 /** Blank values in .env count as "not set", so optional variables can stay empty in .env.example. */
 const optionalString = z.preprocess((v) => (v === '' ? undefined : v), z.string().optional());
 
-// Variables used by later tasks (auth, Telegram, mail, admin seed) are optional here; each task
+// Variables used by later slices (Telegram, mail) and the admin seed are optional here; each task
 // tightens its own variables when it starts using them.
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -13,8 +13,9 @@ export const envSchema = z.object({
   MONGO_URI: z.string().min(1),
   APP_URL: z.url().default('http://localhost:5173'),
 
-  JWT_ACCESS_SECRET: optionalString,
-  JWT_REFRESH_SECRET: optionalString,
+  // Separate secrets so a refresh token can never pass as an access token.
+  JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  JWT_REFRESH_SECRET: z.string().min(32, 'must be at least 32 characters'),
 
   TELEGRAM_BOT_TOKEN: optionalString,
   TELEGRAM_BOT_USERNAME: optionalString,

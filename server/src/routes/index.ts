@@ -1,5 +1,6 @@
 import { okResponse } from '@inv/shared';
 import { Router } from 'express';
+import { authRoutes } from '../modules/auth/auth.routes.js';
 
 /**
  * Every API route, mounted by app.ts under /api. Each feature task adds one line here for its
@@ -13,7 +14,7 @@ apiRouter.get('/health', (_req, res) => {
 });
 
 // Feature routes (added by tasks 01–07):
-// apiRouter.use('/auth', authRoutes);
+apiRouter.use('/auth', authRoutes);
 // apiRouter.use('/users', userRoutes);
 // apiRouter.use('/categories', categoryRoutes);
 // apiRouter.use('/suppliers', supplierRoutes);

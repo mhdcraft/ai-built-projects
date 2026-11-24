@@ -1,0 +1,14 @@
+import bcrypt from 'bcrypt';
+
+const BCRYPT_COST = 10;
+
+export function hashPassword(plain: string): Promise<string> {
+  return bcrypt.hash(plain, BCRYPT_COST);
+}
+
+export function verifyPassword(plain: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(plain, hash);
+}
+
+/** Hash of a throwaway string, compared against when the email is unknown so timing doesn't reveal it. */
+export const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_COST);

@@ -9,6 +9,8 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       MONGO_URI: 'mongodb://127.0.0.1:27017/inventory-test',
+      JWT_ACCESS_SECRET: 'test-access-secret-at-least-32-characters',
+      JWT_REFRESH_SECRET: 'test-refresh-secret-at-least-32-characters',
     },
     hookTimeout: 120_000,
   },
