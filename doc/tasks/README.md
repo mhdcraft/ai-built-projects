@@ -4,7 +4,7 @@ One task per feature. Each task is **full-stack**: a single session builds the s
 
 | ID | Task | Sub-PRD | Depends on | Branch | Status |
 | --- | --- | --- | --- | --- | --- |
-| T00 | [Foundations](T00-foundations.md) | [00](../prds/00-foundations.md) | — | `feat/00-foundations` | in progress |
+| T00 | [Foundations](T00-foundations.md) | [00](../prds/00-foundations.md) | — | `feat/00-foundations` | done |
 | 01 | [Auth and users](01-auth-and-users.md) | [01](../prds/01-auth-and-users.md) | T00 | `feat/01-auth-and-users` | todo |
 | 02 | [Categories, suppliers and settings](02-catalog-and-settings.md) | [02](../prds/02-catalog-and-settings.md) | 01 | `feat/02-catalog-and-settings` | todo |
 | 03 | [Products](03-products.md) | [03](../prds/03-products.md) | 02 | `feat/03-products` | todo |

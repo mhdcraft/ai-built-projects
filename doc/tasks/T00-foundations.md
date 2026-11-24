@@ -1,6 +1,6 @@
 # T00 — Foundations
 
-Status: in progress · Sub-PRD: [00-foundations](../prds/00-foundations.md) (all of it; the **Shared contract** sections of 01–07) · Depends on: — · Branch: `feat/00-foundations`
+Status: done · Sub-PRD: [00-foundations](../prds/00-foundations.md) (all of it; the **Shared contract** sections of 01–07) · Depends on: — · Branch: `feat/00-foundations`
 
 ## Goal
 
@@ -33,7 +33,7 @@ Writes all of `shared/`: enums, error codes with HTTP status map, common schemas
    - Vite proxy for `/api` and `/uploads`.
 6. **Client test setup**
    - Vitest + React Testing Library + MSW server, `renderWithProviders`.
-   - Tests for `format.ts` helpers.
+   - ~~Tests for `format.ts` helpers.~~ Deferred: no tests in phase 0 (see Decisions).
 
 ## Seed data
 
@@ -47,12 +47,12 @@ Auth, every feature endpoint and page body, MSW handlers for feature endpoints (
 
 - Shared: `quantity(unit)`, `toman`, digit conversion, `paginated()`.
 - Server: `/api/health`; error handler turns a Zod error into `VALIDATION_ERROR` with Persian field messages; unknown error → 500 without details.
-- Client: `toPersianDigits`, `toLatinDigits`, `formatToman`, `formatQuantity`, `formatJalali`.
+- Client: ~~`toPersianDigits`, `toLatinDigits`, `formatToman`, `formatQuantity`, `formatJalali`~~ deferred to the first task that uses them (no tests in phase 0).
 
 ## Acceptance
 
 - [x] `npm install` at the root installs all three workspaces; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck` pass.
-- [ ] The server connects to the local MongoDB service (`docker-compose.yml` as an optional alternative); Vite proxies `/api` and `/uploads`.
+- [x] The server connects to the local MongoDB service (`docker-compose.yml` as an optional alternative); Vite proxies `/api` and `/uploads`.
 - [x] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as TypeScript source; its tests and typecheck pass.
 - [x] Server and client have strict `tsconfig.json`; `npm run typecheck` passes in every workspace.
 - [x] `GET /api/health` returns `{ ok: true }`; env is validated at startup.
@@ -72,6 +72,9 @@ Auth, every feature endpoint and page body, MSW handlers for feature endpoints (
 - **No tests written for the client in T00** (owner's call: no testing in phase 0). The test setup is in place (Vitest, React Testing Library, MSW, `renderWithProviders`); `format.ts` tests move to the first task that uses the helpers. The server tests written before that call (health, error handler, seed runner) are kept and pass.
 - **Env:** `.env` is loaded with Node's `--env-file-if-exists` (Node ≥ 22.9), not dotenv. Variables for later tasks are optional in the env schema until their task makes them required.
 - **Outbound switch:** `server/src/lib/outbound.ts` (`suppressOutbound()`) is set by the seed runner; `lib/telegram.ts` and `lib/mailer.ts` (task 01) must check it.
+- **Express middleware errors** (404 from `express.static`, 413 body too large) map to `NOT_FOUND` / `VALIDATION_ERROR` instead of 500.
 - **Client routes:** every page is a `PlaceholderPage` in `app/router.tsx`; the sidebar lists all items until `useMe()` (task 01) hides Admin-only ones.
 
 ## Contract changes
+
+None. Only style changes in `shared/`: a type-only `zod` import in `schemas/archive.ts` (lint rule) and Prettier formatting.
