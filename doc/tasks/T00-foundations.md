@@ -15,12 +15,9 @@ Writes all of `shared/`: enums, error codes with HTTP status map, common schemas
 1. **Workspaces and tooling**
    - Root `package.json` with workspaces `@inv/shared`, `@inv/server`, `@inv/client`; scripts `dev`, `test`, `lint`.
    - ESLint + Prettier; `docker-compose.yml` with MongoDB single-node replica set `rs0`.
-2. **Shared contract**
-   - `enums.js`, `errors.js`, `schemas/common.js`, then `schemas/<feature>.js` for auth, user, category, supplier, settings, product, movement, archive, dashboard.
-   - `"exports": "./src/index.js"`; `npm run types` emits `.d.ts` into `shared/types/`.
-   - Unit tests for the common refinements (kg precision, digit conversion, toman).
+2. **Shared contract** (already done, in `shared/src/`): enums, errors, common helpers and every feature schema as TypeScript source with `z.infer` types, plus `contract.test.ts`. Review it and record any change under **Contract changes**.
 3. **Server skeleton**
-   - `tsconfig.json` (strict), `tsx watch` dev, `tsc` build.
+   - `tsconfig.json` (strict), `tsx watch` dev, `tsup` build (bundles `@inv/shared`, which ships as `.ts` source).
    - `config/env.ts` (Zod), `lib/db.ts` with `withTransaction`, `lib/logger.ts`, `errors/app-error.ts`, `errors/messages.fa.ts`, `middleware/validate.ts`, `middleware/error-handler.ts`.
    - `app.ts` with Helmet, cookie-parser, JSON; `GET /api/health`.
    - Test setup with `MongoMemoryReplSet` and an empty `test/factories.ts`.
@@ -29,14 +26,14 @@ Writes all of `shared/`: enums, error codes with HTTP status map, common schemas
    - Production guard; stubs for Telegram and mail while seeding; fixed-seed random helper; `src/seed/data/` folder.
    - Script `seed` in `server/package.json`; `SEED_USER_PASSWORD` in `.env.example` and the env schema.
 5. **Client shell**
-   - Vite + React (JavaScript), Tailwind, shadcn/ui with `"tsx": false`, `jsconfig.json` with `@/` alias, Vazirmatn, `dir="rtl"`.
-   - `app/providers.jsx`, `app/router.jsx` with an empty route for every page, `app/layout/` (right sidebar, header, mobile drawer).
-   - `lib/api-client.js` (no refresh yet; that is 01), `lib/query-keys.js`, `lib/format.js`, `lib/url-state.js`, `lib/messages.fa.js`.
+   - Vite + React + TypeScript (strict), Tailwind, shadcn/ui (`"tsx": true`), `@/` alias in `tsconfig.json` and `vite.config.ts`, Vazirmatn, `dir="rtl"`.
+   - `app/providers.tsx`, `app/router.tsx` with an empty route for every page, `app/layout/` (right sidebar, header, mobile drawer).
+   - `lib/api-client.ts` (no refresh yet; that is 01), `lib/query-keys.ts`, `lib/format.ts`, `lib/url-state.ts`, `lib/messages.fa.ts`.
    - Shared components: `DataTable`, `PageHeader`, `ConfirmDialog`, `StatusBadge`, `MoneyText`, `QuantityText`, `JalaliDatePicker`, `EmptyState`.
    - Vite proxy for `/api` and `/uploads`.
 6. **Client test setup**
    - Vitest + React Testing Library + MSW server, `renderWithProviders`.
-   - Tests for `format.js` helpers.
+   - Tests for `format.ts` helpers.
 
 ## Seed data
 
@@ -54,10 +51,10 @@ Auth, every feature endpoint and page body, MSW handlers for feature endpoints (
 
 ## Acceptance
 
-- [ ] `npm install` at the root installs all three workspaces; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck -w @inv/server` pass.
+- [ ] `npm install` at the root installs all three workspaces; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck` pass.
 - [ ] `docker-compose.yml` starts MongoDB as a single-node replica set (`rs0`); Vite proxies `/api` and `/uploads`.
-- [ ] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as plain `.js`; `npm run types -w @inv/shared` emits `.d.ts` so `z.infer<typeof productDto>` works in the server.
-- [ ] Server has strict `tsconfig.json`; client has `jsconfig.json` only.
+- [x] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as TypeScript source; its tests and typecheck pass.
+- [ ] Server and client have strict `tsconfig.json`; `npm run typecheck` passes in every workspace.
 - [ ] `GET /api/health` returns `{ ok: true }`; env is validated at startup.
 - [ ] Client renders the RTL shell with Vazirmatn, Persian digits and an empty route for every page.
 - [ ] MSW is set up for client tests.

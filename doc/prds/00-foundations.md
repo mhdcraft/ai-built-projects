@@ -19,7 +19,7 @@ A web app where a small team keeps product stock accurate. Every quantity change
 
 | Layer | Choice |
 | --- | --- |
-| Language | Server: TypeScript (strict). Client: plain JavaScript (`.jsx`/`.js`), no TypeScript. Shared: plain JavaScript ES modules, with generated `.d.ts` files for the server |
+| Language | TypeScript (strict) in every workspace. `shared` is used as `.ts` source, with no build step |
 | Monorepo | npm workspaces: `client`, `server`, `shared` |
 | Client | React + Vite, Tailwind CSS, shadcn/ui (RTL), React Router |
 | Server state | TanStack Query |
@@ -44,11 +44,11 @@ inventory-manager/
 │   ├── prds/                # these sub-PRDs
 │   └── tasks/              # one task file per feature
 ├── shared/src/
-│   ├── enums.js            # roles, statuses, units, movement types, stock status
-│   ├── errors.js           # error codes + HTTP status map
-│   ├── schemas/            # one file per feature: auth, user, category, supplier,
-│   │                       # product, movement, settings, dashboard, common
-│   └── index.js
+│   ├── enums.ts            # roles, statuses, units, movement types, stock status
+│   ├── errors.ts           # error codes + HTTP status map
+│   ├── schemas/            # one file per feature: common, auth, user, category, supplier,
+│   │                       # settings, product, movement, archive, dashboard
+│   └── index.ts
 ├── server/                 # see server/CLAUDE.md
 └── client/                 # see client/CLAUDE.md
 ```
@@ -134,10 +134,10 @@ inventory-manager/
 
 ## T00 acceptance
 
-- [ ] Workspaces are named `@inv/shared`, `@inv/server`, `@inv/client`. `npm install` at the root installs all three; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck -w @inv/server` pass.
+- [ ] Workspaces are named `@inv/shared`, `@inv/server`, `@inv/client`. `npm install` at the root installs all three; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck` pass.
 - [ ] `docker-compose.yml` starts MongoDB as a single-node replica set (`rs0`); Vite proxies `/api` and `/uploads` to the server.
-- [ ] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as plain `.js` ES modules (no build step; `"exports": "./src/index.js"`). `npm run types -w @inv/shared` runs `tsc --allowJs --declaration --emitDeclarationOnly` into `shared/types/`, and `"types"` in its `package.json` points there, so `z.infer<typeof productDto>` works in the server.
-- [ ] Server has `tsconfig.json` (strict), `tsx watch` for dev and `tsc` build to `dist/`. Client has `jsconfig.json` only (no `tsconfig.json`).
+- [x] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as TypeScript source (`"exports": "./src/index.ts"`, no build step), with `z.infer` types next to each schema.
+- [ ] Server has strict `tsconfig.json`, `tsx watch` for dev and a `tsup` build to `dist/`. Client has strict `tsconfig.json`. `npm run typecheck` passes in every workspace.
 - [ ] Server boots, connects to MongoDB (replica set), and `GET /api/health` returns `{ ok: true }`. Env is validated with Zod at startup.
 - [ ] Client renders an RTL shell (sidebar, header, empty routes for every page) with Vazirmatn and Persian digits.
 - [ ] MSW is set up for client tests (`renderWithProviders` + a test server with no handlers yet).

@@ -65,7 +65,7 @@ Password reset and «Forgot password?» flow (07); the link appears on Login but
 - [ ] A blocked user's next request returns 401/403.
 - [ ] Profile can link Telegram and change password.
 - [ ] `npm run seed -w @inv/server -- --reset` creates every user in the table; a second run changes nothing; the Users page shows data in all three tabs.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck -w @inv/server` pass.
+- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

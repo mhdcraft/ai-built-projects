@@ -42,7 +42,7 @@ Telegram OTP for reset (not used).
 - [ ] A link works once and fails after 30 minutes or after a newer link is requested.
 - [ ] A Telegram-only user can set a password and then log in by email.
 - [ ] Works on a freshly seeded database with the seeded Telegram-only user.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck -w @inv/server` pass.
+- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

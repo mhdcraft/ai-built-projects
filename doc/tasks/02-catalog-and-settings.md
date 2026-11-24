@@ -50,7 +50,7 @@ Product counts other than 0 (come alive in 03); supplier archive and restore (05
 - [ ] Staff cannot `PATCH /settings` (403); Settings page is hidden from Staff.
 - [ ] Settings change is visible on the next `GET /settings` without a server restart.
 - [ ] Seed creates settings, categories and suppliers; a second run changes nothing; both pages show seeded data.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck -w @inv/server` pass.
+- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

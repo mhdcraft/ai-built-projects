@@ -58,7 +58,7 @@ New movement types or editing; CSV export (non-goal).
 - [ ] The chart has one point per day with no gaps.
 - [ ] With the normal seed, every dashboard block shows data and % changes for all three ranges.
 - [ ] With `--size=large`, list and dashboard endpoints respond in under 300 ms.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck -w @inv/server` pass.
+- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

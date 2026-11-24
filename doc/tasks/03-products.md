@@ -53,7 +53,7 @@ Initial quantity, Adjust stock, inline +/−, stock history (04); Archive (05).
 - [ ] Unit cannot be changed for a product with movements (unit test with a fake movement now; verified for real in 04).
 - [ ] `PATCH` with `quantity` returns 400 `VALIDATION_ERROR`.
 - [ ] Seed creates about 60 products with mixed units, suppliers and images; a second run changes nothing; Products page shows them with working filters.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck -w @inv/server` pass.
+- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

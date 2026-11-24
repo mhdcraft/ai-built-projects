@@ -69,7 +69,7 @@ Archive and restore (05); dashboard figures (06).
 - [ ] Alerts are sent once per crossing, not when switched off, and a Telegram failure does not fail the request.
 - [ ] Inline popover rolls back on error and shows a toast.
 - [ ] Seed produces about 180 days of history; for every product the sum of movements equals its quantity; the stock mix covers in, low and out of stock; a second run changes nothing.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck -w @inv/server` pass.
+- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

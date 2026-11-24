@@ -1,6 +1,6 @@
 # Server: Express 5 + Mongoose
 
-REST API under `/api`, the Telegram bot and the mailer, in one Node process. **TypeScript** (strict), ES modules, Node 20+. Dev runs with `tsx watch`; `npm run build` compiles to `dist/` with `tsc`.
+REST API under `/api`, the Telegram bot and the mailer, in one Node process. **TypeScript** (strict), ES modules, Node 20+. Dev runs with `tsx watch`; `npm run build` bundles to `dist/` with `tsup` (which also inlines `@inv/shared`, shipped as `.ts` source); `npm run typecheck` runs `tsc --noEmit`.
 
 ## Structure
 
@@ -33,10 +33,10 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 ## TypeScript
 
 - `strict: true`, `noUncheckedIndexedAccess: true`. No `any`; use `unknown` and narrow. A justified exception needs a comment.
-- Request, response and DTO types come from the shared schemas: `type ProductCreate = z.infer<typeof productCreateSchema>`. Never hand-write a type that a shared schema already describes.
+- Request, response and DTO types come from the shared schemas: `type ProductCreate = z.infer<typeof productCreateSchema>`. Never hand-write a type that a shared schema already describes; each schema file already exports its `z.infer` types.
 - Mongoose models: define the schema, then `type ProductDoc = HydratedDocument<InferSchemaType<typeof productSchema>>`.
 - `req.user` is typed through `src/types/express.d.ts`.
-- `@inv/shared` is plain JavaScript; its types come from the generated `.d.ts` files (`npm run types -w @inv/shared`). If an import from `@inv/shared` has no type, regenerate them on `main` instead of declaring it locally.
+- `@inv/shared` is TypeScript source: import schemas and their inferred types (`ProductDto`, `ProductCreateInput`) directly.
 - `npm run typecheck -w @inv/server` must pass before a task is done.
 
 ## Validation and contract

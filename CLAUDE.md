@@ -18,13 +18,13 @@ client/   React + Vite + Tailwind + shadcn/ui, TanStack Query/Table, RHF + Zod
 doc/      PRD, sub-PRDs, task files, prompts
 ```
 
-npm workspaces named `@inv/shared`, `@inv/server`, `@inv/client`. Languages differ by workspace:
+npm workspaces named `@inv/shared`, `@inv/server`, `@inv/client`. **TypeScript (strict) everywhere.**
 
-| Workspace | Language |
+| Workspace | Files |
 | --- | --- |
-| `server/` | **TypeScript** (strict) |
-| `client/` | **Plain JavaScript** (`.jsx` components, `.js` hooks and helpers). Never add TypeScript, `.ts`/`.tsx` files or a `tsconfig.json` to the client |
-| `shared/` | Plain JavaScript ES modules (Zod). No build step: the client imports the `.js` source directly. `npm run types` generates `.d.ts` files from it so the server gets full types |
+| `server/` | `.ts` |
+| `client/` | `.tsx` components, `.ts` hooks and helpers |
+| `shared/` | `.ts` Zod schemas, enums, error codes. No build step: client (Vite) and server (tsx / tsup) import the `.ts` source directly, and types come from `z.infer` |
 
 ## Commands (run from the repo root)
 
@@ -34,8 +34,7 @@ npm run dev                 # client (Vite, :5173) + server (:4000) together
 npm run dev -w @inv/server  # one workspace only
 npm test                    # Vitest in every workspace
 npm run lint                # ESLint + Prettier check
-npm run typecheck -w @inv/server   # tsc --noEmit (server only)
-npm run types -w @inv/shared       # regenerate shared .d.ts after a contract change
+npm run typecheck                  # tsc --noEmit in every workspace
 npm run seed:admin -w @inv/server            # first Admin (also used in production)
 npm run seed -w @inv/server -- --reset       # dev demo data for every feature built so far
 ```
@@ -46,7 +45,7 @@ MongoDB must run as a replica set (transactions). Locally: `docker compose up -d
 
 1. **`shared/` is the contract.** Request bodies, query params and response DTOs come from `@inv/shared`. Never redefine a schema locally on either side.
 2. **Scope of a feature task.** A feature task edits `server/`, `client/`, and the feature's own schema file in `shared/src/schemas/`. It does not touch other features' code except where its sub-PRD says so (for example 04 extends product create).
-3. **Contract changes:** a change to shared enums, error codes or common schemas, or to another feature's schemas, is noted under "Contract changes" in the task file with the reason. Never work around the contract with local schemas or types. After any `shared/` change run `npm run types -w @inv/shared`.
+3. **Contract changes:** a change to shared enums, error codes or common schemas, or to another feature's schemas, is noted under "Contract changes" in the task file with the reason. Never work around the contract with local schemas or types.
 4. **Quantity is written only by `applyMovement`** on the server. No other code, migration, seed or test helper may set `Product.quantity` directly.
 5. **Never hard-delete** products, suppliers, categories, users or movements. Movements are append-only.
 6. **Admin-only data** (`costPrice`, `unitCost`, received value, profit, stock value at cost) is removed from responses for Staff on the server and never rendered for Staff on the client.
@@ -59,7 +58,7 @@ MongoDB must run as a replica set (transactions). Locally: `docker compose up -d
 
 1. Branch from `main` (`feat/03-products`). Read the task file and its sub-PRD. Use plan mode first and show the plan.
 2. Work slice by slice, in the order the task file lists: server part with tests, then the seeder update for that slice, then the client part against the real server with seeded data.
-3. Write code and tests together. Run `npm test`, `npm run lint` and `npm run typecheck -w @inv/server` before saying you are done, and check that `npm run seed -w @inv/server -- --reset` still works.
+3. Write code and tests together. Run `npm test`, `npm run lint` and `npm run typecheck` before saying you are done, and check that `npm run seed -w @inv/server -- --reset` still works.
 4. Tick the task's acceptance checklist in the task file, and set its status in `doc/tasks/README.md`.
 5. Commit with Conventional Commits, scoped by workspace even inside one task: `feat(server): add applyMovement`, `feat(client): …`, `chore(shared): …`, `chore(seed): …`. Small, focused commits.
 6. If something in the spec is ambiguous, ask instead of guessing. If you must choose to keep going, write the choice in the task file under "Decisions".
@@ -67,15 +66,16 @@ MongoDB must run as a replica set (transactions). Locally: `docker compose up -d
 ## Definition of done
 
 - Acceptance checklist ticked; tests cover the business rules named in the sub-PRD.
-- No lint errors. Server: no TypeScript errors and no `any` without a comment explaining why. Client: data crossing a boundary (API response, form, URL params) is checked with a shared Zod schema, since there is no compiler there.
+- No lint errors, no TypeScript errors, and no `any` without a comment explaining why. Data crossing a boundary at runtime (API response, form, URL params) is still parsed with a shared Zod schema: types alone don't check runtime data.
 - No `console.log` left in code (use the server logger).
 - UI states covered: loading skeleton, empty state, error toast.
 
 ## Code style (both sides)
 
-- ES modules (`"type": "module"`, `import`/`export`), named exports. `.ts` on the server, `.js` in `shared/`, `.jsx`/`.js` in the client. `kebab-case` file names, `PascalCase` components, `camelCase` functions.
-- Client and shared: JSDoc is optional; add a short `/** … */` comment on exported hooks and helpers whose arguments aren't obvious, naming the Zod schema they expect.
+- ES modules (`"type": "module"`, `import`/`export`), named exports. `.ts` everywhere, `.tsx` for React components. `kebab-case` file names, `PascalCase` components, `camelCase` functions.
+- Types come from the shared schemas (`ProductDto`, `ProductCreateInput`, … exported next to each schema). Never hand-write a type a shared schema already describes.
 - Prefer small pure functions; keep business rules in one place (server services; client hooks and helpers).
+- Comments explain *why*, not *what*.
 
 ## Agent skills
 
@@ -90,4 +90,3 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
-- Comments explain *why*, not *what*.

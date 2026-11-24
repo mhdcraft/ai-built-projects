@@ -51,7 +51,7 @@ Category archiving (not allowed); hard delete (never).
 - [ ] Stock history of an archived product still opens.
 - [ ] An archived supplier cannot be chosen on Receive or as a default supplier.
 - [ ] Seed archives about 5 products and 2 suppliers; the Archived page shows both tabs filled; a second run changes nothing.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck -w @inv/server` pass.
+- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

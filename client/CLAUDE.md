@@ -1,36 +1,36 @@
 # Client: React + Vite
 
-Persian RTL single-page app. Plain JavaScript (`.jsx` for components, `.js` for hooks and helpers); no TypeScript, even though the server uses it. Import schemas from `@inv/shared` (plain `.js`) and validate with Zod instead of relying on types. Tailwind CSS, shadcn/ui, React Router, TanStack Query and Table, React Hook Form + Zod.
+Persian RTL single-page app in **TypeScript** (strict; `.tsx` for components, `.ts` for hooks and helpers). Import schemas and their types from `@inv/shared` (`productDto`, `ProductDto`); never hand-write a type a shared schema already describes. Tailwind CSS, shadcn/ui, React Router, TanStack Query and Table, React Hook Form + Zod.
 
 ## Structure
 
 ```
 client/src/
-├── main.jsx
+├── main.tsx
 ├── app/
-│   ├── router.jsx          # routes, RequireAuth, RequireRole('admin')
-│   ├── providers.jsx       # QueryClient, Toaster (sonner), DirectionProvider rtl
+│   ├── router.tsx          # routes, RequireAuth, RequireRole('admin')
+│   ├── providers.tsx       # QueryClient, Toaster (sonner), DirectionProvider rtl
 │   └── layout/             # AppShell: right-side sidebar, header, mobile drawer
 ├── components/ui/          # shadcn components (generated; edit sparingly)
 ├── components/             # shared app components: DataTable, PageHeader, ConfirmDialog,
 │                           # StatusBadge, MoneyText, QuantityText, JalaliDatePicker, EmptyState
 ├── features/<feature>/     # auth, users, categories, suppliers, settings, products,
-│   ├── api.js              # movements, archive, dashboard (TanStack Query hooks)
+│   ├── api.ts              # movements, archive, dashboard (TanStack Query hooks)
 │   ├── pages/              # route components
 │   └── components/         # feature-only components, modals, forms
 ├── lib/
-│   ├── api-client.js       # fetch wrapper: credentials 'include', error parsing, 401 refresh-retry
-│   ├── query-keys.js       # key factories per resource
-│   ├── format.js           # toPersianDigits, toLatinDigits, formatToman, formatQuantity, formatJalali
-│   ├── url-state.js        # useUrlState for search/filter/sort/pagination in the query string
-│   └── messages.fa.js      # fallback Persian messages by error code
+│   ├── api-client.ts       # fetch wrapper: credentials 'include', error parsing, 401 refresh-retry
+│   ├── query-keys.ts       # key factories per resource
+│   ├── format.ts           # toPersianDigits, toLatinDigits, formatToman, formatQuantity, formatJalali
+│   ├── url-state.ts        # useUrlState for search/filter/sort/pagination in the query string
+│   └── messages.fa.ts      # fallback Persian messages by error code
 └── mocks/                  # MSW handlers for tests
 ```
 
 ## Data fetching (TanStack Query)
 
-- All server data goes through hooks in `features/<feature>/api.js` (`useProducts(params)`, `useCreateProduct()`…). Components never call `fetch` or `apiClient` directly.
-- Query keys come from `lib/query-keys.js` factories, for example `productKeys.list(params)`, `productKeys.detail(id)`.
+- All server data goes through hooks in `features/<feature>/api.ts` (`useProducts(params)`, `useCreateProduct()`…). Components never call `fetch` or `apiClient` directly.
+- Query keys come from `lib/query-keys.ts` factories, for example `productKeys.list(params)`, `productKeys.detail(id)`.
 - Parse responses with the DTO schema from `@inv/shared` in the hook (`productDto.parse`), so contract drift fails loudly in development.
 - Lists use `placeholderData: keepPreviousData` so tables don't flash between pages.
 - After any stock movement, invalidate `productKeys.all`, `movementKeys.all` and `dashboardKeys.all`. After archive or restore, also invalidate suppliers, categories and archived keys.
@@ -60,12 +60,13 @@ client/src/
 
 - `<html dir="rtl" lang="fa">`, Vazirmatn font. Use logical Tailwind classes (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`), never `ml-*`/`mr-*`/`left-*`/`right-*`.
 - Icons that imply direction (chevrons, arrows) are mirrored with `rtl:rotate-180`.
-- All visible text is Persian. Numbers render through `format.js` with Persian digits. Money uses `formatToman` («۱۲٬۵۰۰ تومان»). Dates use `formatJalali` (date-fns-jalali); pickers use a Jalali calendar.
+- All visible text is Persian. Numbers render through `format.ts` with Persian digits. Money uses `formatToman` («۱۲٬۵۰۰ تومان»). Dates use `formatJalali` (date-fns-jalali); pickers use a Jalali calendar.
 - Never send Persian digits or Jalali dates to the API: convert to Latin numbers and ISO UTC.
 
 ## UI conventions
 
-- shadcn/ui is set up for JavaScript: `"tsx": false` in `components.json`, so the CLI generates `.jsx` files. The `@/` import alias points to `src/` through `jsconfig.json` and `vite.config.js`.
+- shadcn/ui with `"tsx": true` in `components.json`. The `@/` import alias points to `src/` through `tsconfig.json` paths and `vite.config.ts`.
+- `npm run typecheck -w @inv/client` (`tsc --noEmit`) must pass; Vite itself does not type-check.
 - shadcn/ui for every primitive (Dialog, Popover, DropdownMenu, Select, Command for searchable selects, Tabs, Toggle Group, Badge, Skeleton, Sonner toasts, Chart).
 - Status badges: Out of stock red, Low stock amber, In stock green, always with text.
 - Destructive or irreversible actions (archive, restore, reject, block) use `ConfirmDialog`.
@@ -74,7 +75,7 @@ client/src/
 ## Mocks
 
 - Development runs against the real server with seeded data (`npm run seed -w @inv/server -- --reset`); there is no mock mode.
-- MSW handlers in `src/mocks/handlers/<feature>.js` are for tests only. They return data that passes the shared DTO schemas. Each feature task adds handlers for its own endpoints.
+- MSW handlers in `src/mocks/handlers/<feature>.ts` are for tests only. They return data that passes the shared DTO schemas. Each feature task adds handlers for its own endpoints.
 
 ## Testing
 

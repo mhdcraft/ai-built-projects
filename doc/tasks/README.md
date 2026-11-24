@@ -24,7 +24,7 @@ Status values: `todo`, `in progress`, `done`.
    2. **Seed:** extend the feature's seeder so the slice has realistic data. Run `npm run seed -w @inv/server -- --reset`.
    3. **Client:** the UI for the slice, against the real server and the seeded data, plus client tests with MSW handlers for the new endpoints.
    4. Commit per workspace: `feat(server): …`, `chore(seed): …`, `feat(client): …`.
-4. Run `npm test`, `npm run lint`, `npm run typecheck -w @inv/server`, and the seed twice (the second run must change nothing).
+4. Run `npm test`, `npm run lint`, `npm run typecheck`, and the seed twice (the second run must change nothing).
 5. Tick the acceptance checklist, set the status above to `done`, merge into `main`, push.
 
 ## Seed data by task
