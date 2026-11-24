@@ -1,5 +1,9 @@
-import mongoose, { type ClientSession } from 'mongoose';
+import mongoose from 'mongoose';
 import { logger } from './logger.js';
+
+// No transactions in this project (standalone MongoDB). Multi-document writes stay consistent with
+// a single-document atomic update first and a compensating update if a later write fails
+// (see "Stock movements" in server/CLAUDE.md).
 
 export async function connectDb(uri: string): Promise<typeof mongoose> {
   mongoose.set('strictQuery', true);
@@ -10,18 +14,4 @@ export async function connectDb(uri: string): Promise<typeof mongoose> {
 
 export async function disconnectDb(): Promise<void> {
   await mongoose.disconnect();
-}
-
-/**
- * Runs `fn` in a MongoDB transaction and returns its result. The driver retries on transient
- * errors, so `fn` must be safe to run more than once (no side effects outside the session).
- * Requires a replica set.
- */
-export async function withTransaction<T>(fn: (session: ClientSession) => Promise<T>): Promise<T> {
-  const session = await mongoose.startSession();
-  try {
-    return await session.withTransaction(fn);
-  } finally {
-    await session.endSession();
-  }
 }

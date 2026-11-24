@@ -25,7 +25,18 @@ export function createApp(options: CreateAppOptions = {}): Express {
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(helmet());
-  if (env.NODE_ENV !== 'test') app.use(pinoHttp({ logger }));
+  if (env.NODE_ENV !== 'test') {
+    // One short line per request; full headers would also log the auth cookies.
+    app.use(
+      pinoHttp({
+        logger,
+        serializers: {
+          req: (req: { method: string; url: string }) => ({ method: req.method, url: req.url }),
+          res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+        },
+      }),
+    );
+  }
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 

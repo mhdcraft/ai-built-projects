@@ -1,4 +1,4 @@
-import { MongoMemoryReplSet } from 'mongodb-memory-server';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 import type { TestProject } from 'vitest/node';
 
 declare module 'vitest' {
@@ -7,11 +7,11 @@ declare module 'vitest' {
   }
 }
 
-// One in-memory replica set (transactions need one) shared by every test file; each file uses its own database.
+// One in-memory MongoDB shared by every test file; each file uses its own database.
 export default async function setup(project: TestProject) {
-  const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } });
-  project.provide('mongoUri', replSet.getUri());
+  const mongo = await MongoMemoryServer.create();
+  project.provide('mongoUri', mongo.getUri());
   return async () => {
-    await replSet.stop();
+    await mongo.stop();
   };
 }

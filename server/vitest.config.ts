@@ -5,10 +5,10 @@ export default defineConfig({
     environment: 'node',
     globalSetup: ['./test/global-setup.ts'],
     setupFiles: ['./test/setup.ts'],
-    // Env is validated at import time; tests connect to the in-memory replica set, not this URI.
+    // Env is validated at import time; tests connect to the in-memory MongoDB, not this URI.
     env: {
       NODE_ENV: 'test',
-      MONGO_URI: 'mongodb://127.0.0.1:27017/inventory-test?replicaSet=rs0',
+      MONGO_URI: 'mongodb://127.0.0.1:27017/inventory-test',
     },
     hookTimeout: 120_000,
   },

@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { createApp } from './app.js';
 import { AppError } from './errors/app-error.js';
-import { withTransaction } from './lib/db.js';
 import { validate } from './middleware/validate.js';
 
 function appWith(configure: (router: express.Router) => void) {
@@ -101,31 +100,5 @@ describe('error handler', () => {
       .send('{"broken"');
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
-  });
-});
-
-describe('withTransaction', () => {
-  it('commits on success and returns the result', async () => {
-    const mongoose = (await import('mongoose')).default;
-    const things = mongoose.connection.collection('things');
-    const result = await withTransaction(async (session) => {
-      await things.insertOne({ n: 1 }, { session });
-      return 'done';
-    });
-    expect(result).toBe('done');
-    expect(await things.countDocuments()).toBe(1);
-  });
-
-  it('rolls back when the callback throws', async () => {
-    const mongoose = (await import('mongoose')).default;
-    const things = mongoose.connection.collection('things');
-    await things.insertOne({ n: 0 });
-    await expect(
-      withTransaction(async (session) => {
-        await things.insertOne({ n: 1 }, { session });
-        throw new AppError('INSUFFICIENT_STOCK');
-      }),
-    ).rejects.toBeInstanceOf(AppError);
-    expect(await things.countDocuments()).toBe(1);
   });
 });

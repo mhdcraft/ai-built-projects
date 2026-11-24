@@ -10,7 +10,7 @@ server/src/
 ├── server.ts             # connect DB, start HTTP, start bot (polling in dev)
 ├── config/env.ts         # Zod-validated env; import `env` from here, never process.env
 ├── lib/
-│   ├── db.ts             # mongoose connect + withTransaction(fn)
+│   ├── db.ts             # mongoose connect / disconnect (no transactions)
 │   ├── logger.ts         # pino
 │   ├── mailer.ts         # nodemailer (Brevo SMTP), MAIL_DRY_RUN logs instead of sending
 │   ├── telegram.ts       # grammY bot + sendMessage(chatId, text)
@@ -71,9 +71,10 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 ## Stock movements (most important rule)
 
 - `movements.service.ts` exports `applyMovement(productId, type, change, meta, actor)`. It is the **only** code that writes `Product.quantity`.
-- It runs inside `withTransaction`: conditional `findOneAndUpdate` with `$inc` (for decreases also `quantity: { $gte: -change }` and `isArchived: false`), then insert the movement with `quantityBefore/After`, `unitPrice`, `unitCost`, `createdBy`.
+- **No transactions** (standalone MongoDB). First the conditional, atomic single-document `findOneAndUpdate` with `$inc` (for decreases also `quantity: { $gte: -change }` and `isArchived: false`), returning the new document; then insert the movement with `quantityBefore/After`, `unitPrice`, `unitCost`, `createdBy`.
+- If the movement insert fails, apply the opposite `$inc` to undo the quantity change, then rethrow. This compensation is what keeps "quantity = sum of movements" without a transaction; test it.
 - No match → `INSUFFICIENT_STOCK` or `PRODUCT_ARCHIVED`. Never read-then-write quantity outside the atomic update.
-- Low-stock alerts run **after** commit, fire-and-forget, errors logged only.
+- Low-stock alerts run **after** the movement is saved, fire-and-forget, errors logged only.
 
 ## Telegram bot and mail
 
@@ -94,7 +95,7 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 
 ## Testing
 
-- Vitest + Supertest against `createApp()`; MongoDB via `MongoMemoryReplSet` (transactions need a replica set).
+- Vitest + Supertest against `createApp()`; MongoDB via `MongoMemoryServer` (standalone, like production).
 - Each test file seeds what it needs with factories in `test/factories.ts`; factories create quantity through `applyMovement`, never directly.
 - Must-test rules: concurrency on ship, kg precision, role-based field stripping, archived guards, alert crossing logic, token and OTP expiry.
 - Stub `lib/telegram.ts` and `lib/mailer.ts` in tests and assert on calls.
