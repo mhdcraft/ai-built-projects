@@ -22,7 +22,7 @@ A web app where a small team keeps product stock accurate. Every quantity change
 | Language | TypeScript (strict) in every workspace. `shared` is used as `.ts` source, with no build step |
 | Monorepo | npm workspaces: `client`, `server`, `shared` |
 | Client | React + Vite, Tailwind CSS, shadcn/ui (RTL), React Router |
-| Server state | TanStack Query |
+| Server state | TanStack Query, with axios as the HTTP client |
 | Tables | TanStack Table (server-side sorting and pagination) with shadcn table styling |
 | Forms | React Hook Form + Zod (`@hookform/resolvers/zod`), using schemas from `shared` |
 | Server | Node.js, Express 5 (REST under `/api`) |

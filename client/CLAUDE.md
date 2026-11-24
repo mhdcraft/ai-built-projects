@@ -19,7 +19,7 @@ client/src/
 │   ├── pages/              # route components
 │   └── components/         # feature-only components, modals, forms
 ├── lib/
-│   ├── api-client.ts       # fetch wrapper: credentials 'include', error parsing, 401 refresh-retry
+│   ├── api-client.ts       # axios instance: withCredentials, errors → ApiError, 401 refresh-retry interceptor
 │   ├── query-keys.ts       # key factories per resource
 │   ├── format.ts           # toPersianDigits, toLatinDigits, formatToman, formatQuantity, formatJalali
 │   ├── url-state.ts        # useUrlState for search/filter/sort/pagination in the query string
@@ -29,7 +29,7 @@ client/src/
 
 ## Data fetching (TanStack Query)
 
-- All server data goes through hooks in `features/<feature>/api.ts` (`useProducts(params)`, `useCreateProduct()`…). Components never call `fetch` or `apiClient` directly.
+- All server data goes through hooks in `features/<feature>/api.ts` (`useProducts(params)`, `useCreateProduct()`…). Components never call axios, `fetch` or `apiClient` directly; all HTTP goes through the axios instance in `lib/api-client.ts`.
 - Query keys come from `lib/query-keys.ts` factories, for example `productKeys.list(params)`, `productKeys.detail(id)`.
 - Parse responses with the DTO schema from `@inv/shared` in the hook (`productDto.parse`), so contract drift fails loudly in development.
 - Lists use `placeholderData: keepPreviousData` so tables don't flash between pages.
@@ -38,8 +38,8 @@ client/src/
 
 ## Auth
 
-- Cookies are httpOnly: the client never reads or stores tokens. `apiClient` sends `credentials: 'include'`.
-- On a 401, `apiClient` calls `POST /api/auth/refresh` once (shared promise so parallel requests wait for one refresh), retries, and on failure clears the query cache and navigates to `/login`.
+- Cookies are httpOnly: the client never reads or stores tokens. The axios instance sets `withCredentials: true`.
+- On a 401, an axios response interceptor calls `POST /api/auth/refresh` once (shared promise so parallel requests wait for one refresh), retries, and on failure clears the query cache and navigates to `/login`.
 - `useMe()` is the source of truth for the user and role. Gate Admin UI with `isAdmin` from `useMe()`; the server enforces it anyway.
 
 ## Forms (React Hook Form + Zod)

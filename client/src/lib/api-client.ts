@@ -1,0 +1,88 @@
+import { errorResponse, type ErrorCode } from '@inv/shared';
+import axios, { isAxiosError, isCancel, type AxiosRequestConfig } from 'axios';
+import type { z } from 'zod';
+import { ERROR_MESSAGES_FA, NETWORK_ERROR_MESSAGE_FA } from './messages.fa';
+
+/** An error the API (or the network) returned, in the shape of the shared error contract. */
+export class ApiError extends Error {
+  readonly code: ErrorCode;
+  readonly status: number;
+  readonly fields: Record<string, string> | undefined;
+
+  constructor(code: ErrorCode, status: number, message?: string, fields?: Record<string, string>) {
+    super(message ?? ERROR_MESSAGES_FA[code]);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+    this.fields = fields;
+  }
+}
+
+export type QueryParams = Record<
+  string,
+  string | number | boolean | readonly (string | number)[] | null | undefined
+>;
+
+/** Query string the API expects: empty values dropped, arrays repeated (`type=a&type=b`). */
+export function serializeQuery(query: QueryParams = {}): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value === undefined || value === null || value === '') continue;
+    if (Array.isArray(value)) value.forEach((v) => params.append(key, String(v)));
+    else params.set(key, String(value));
+  }
+  return params.toString();
+}
+
+/**
+ * The single axios instance. Same-origin `/api` (Vite proxy in dev, reverse proxy in production);
+ * `withCredentials` sends the httpOnly auth cookies. The 401 → refresh → retry interceptor is added in task 01.
+ */
+export const http = axios.create({
+  baseURL: '/api',
+  withCredentials: true,
+  paramsSerializer: { serialize: (params) => serializeQuery(params as QueryParams) },
+});
+
+/** Any axios failure → ApiError, so callers only ever handle the shared error contract. */
+export function toApiError(error: unknown): unknown {
+  if (isCancel(error) || !isAxiosError(error)) return error;
+  if (!error.response) return new ApiError('INTERNAL_ERROR', 0, NETWORK_ERROR_MESSAGE_FA);
+
+  const { status, data } = error.response;
+  const parsed = errorResponse.safeParse(data);
+  if (parsed.success) {
+    const { code, message, fields } = parsed.data.error;
+    return new ApiError(code, status, message, fields);
+  }
+  return new ApiError(status === 404 ? 'NOT_FOUND' : 'INTERNAL_ERROR', status);
+}
+
+http.interceptors.response.use(undefined, (error: unknown) => Promise.reject(toApiError(error)));
+
+export interface RequestOptions<S extends z.ZodType> {
+  query?: QueryParams;
+  /** Shared DTO schema; the response is parsed with it so contract drift fails loudly. */
+  schema?: S;
+  signal?: AbortSignal;
+}
+
+async function send<S extends z.ZodType>(
+  config: AxiosRequestConfig,
+  { query, schema, signal }: RequestOptions<S> = {},
+): Promise<z.infer<S>> {
+  // FormData (product create and edit) is sent as multipart automatically by axios.
+  const res = await http.request<unknown>({ ...config, params: query, signal });
+  return schema ? schema.parse(res.data) : (res.data as z.infer<S>);
+}
+
+export const apiClient = {
+  get: <S extends z.ZodType>(url: string, options?: RequestOptions<S>) =>
+    send({ method: 'GET', url }, options),
+  post: <S extends z.ZodType>(url: string, data?: unknown, options?: RequestOptions<S>) =>
+    send({ method: 'POST', url, data }, options),
+  patch: <S extends z.ZodType>(url: string, data?: unknown, options?: RequestOptions<S>) =>
+    send({ method: 'PATCH', url, data }, options),
+  delete: <S extends z.ZodType>(url: string, options?: RequestOptions<S>) =>
+    send({ method: 'DELETE', url }, options),
+};
