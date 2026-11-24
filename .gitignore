@@ -17,6 +17,7 @@ npm-debug.log*
 !.env.example
 
 # Uploaded files (server)
+uploads/
 server/uploads/
 
 # OS / editor

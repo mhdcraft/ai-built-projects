@@ -1,0 +1,10 @@
+node_modules
+dist
+build
+coverage
+package-lock.json
+server/uploads
+client/src/components/ui
+doc
+docs
+*.md
