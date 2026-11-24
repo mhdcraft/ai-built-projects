@@ -9,7 +9,7 @@ Every quantity change: the `applyMovement` service, the initial quantity on prod
 **Quantity integrity**
 
 - `applyMovement(productId, type, change, meta, actor)` is the **only** code that writes `Product.quantity`.
-- It runs in one MongoDB transaction: a conditional atomic update, then the movement insert. For a decrease: `findOneAndUpdate({ _id, isArchived: false, quantity: { $gte: -change } }, { $inc: { quantity: change } })`. No match → 409 `INSUFFICIENT_STOCK`, or `PRODUCT_ARCHIVED` if the product is archived.
+- No transactions: first a conditional atomic update of the product, then the movement insert; if the insert fails, the quantity change is undone with the opposite `$inc` and the error is returned. For a decrease: `findOneAndUpdate({ _id, isArchived: false, quantity: { $gte: -change } }, { $inc: { quantity: change } })`. No match → 409 `INSUFFICIENT_STOCK`, or `PRODUCT_ARCHIVED` if the product is archived.
 - Movements are append-only. Mistakes are corrected with a new opposite adjustment.
 - `change` is never 0. Precision follows the unit: whole numbers for pcs and box, up to 2 decimals for kg.
 - `quantityBefore` and `quantityAfter` are the stock at recording time, even when `occurredAt` is backdated.
@@ -38,7 +38,7 @@ Every quantity change: the `applyMovement` service, the initial quantity on prod
 
 - When a movement makes a product's status cross into Low stock or Out of stock (In → Low, In → Out, Low → Out), the bot messages every active Admin with a linked Telegram: product title, SKU, new quantity with unit, status, and who made the movement.
 - No alert while the status stays the same. Only sent when `settings.lowStockAlerts` is true.
-- Sent after the transaction commits. A failed send is logged and never affects the movement.
+- Sent after the movement is saved. A failed send is logged and never affects the movement.
 
 ## Data
 
@@ -65,7 +65,7 @@ Every quantity change: the `applyMovement` service, the initial quantity on prod
 
 | Method | Path | Role | Purpose |
 | --- | --- | --- | --- |
-| POST | /products | Any | (extends 03) accepts `initialQuantity`; > 0 creates an `initial` movement in the same transaction |
+| POST | /products | Any | (extends 03) accepts `initialQuantity`; > 0 creates an `initial` movement through `applyMovement` right after the product is created |
 | POST | /products/:id/movements | Any | Body by type: `receive { quantity, supplier?, unitCost? (Admin), occurredAt?, description? }`, `ship { quantity, customer?, occurredAt?, description? }`, `adjustment { change, description? }`. Returns `{ movement, product }` |
 | GET | /products/:id/movements | Any | That product's history, newest first, paginated (works for archived products too) |
 | GET | /movements | Any | Global log. Filters: `type` (multi), `product`, `category`, `supplier`, `from`, `to`, `createdBy`; pagination; newest first by `occurredAt` |

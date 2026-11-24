@@ -13,7 +13,7 @@ Every quantity change goes through `applyMovement`: initial quantity, Receive, S
 ## Slices
 
 1. **`applyMovement` and initial quantity**
-   - Server: StockMovement model and indexes; `applyMovement(productId, type, change, meta, actor)` in a transaction with the conditional atomic update; Decimal helpers; `INSUFFICIENT_STOCK`, `PRODUCT_ARCHIVED`; product create calls it for `initialQuantity`; `serializeMovement(doc, role)`; `test/factories.ts` creates stock through it.
+   - Server: StockMovement model and indexes; `applyMovement(productId, type, change, meta, actor)` with the conditional atomic update and a compensating `$inc` if the movement insert fails (no transactions); Decimal helpers; `INSUFFICIENT_STOCK`, `PRODUCT_ARCHIVED`; product create calls it for `initialQuantity`; `serializeMovement(doc, role)`; `test/factories.ts` creates stock through it.
    - Seed: `movements.seed.ts` initial movements.
    - Client: «Initial quantity» in the New product modal with precision by unit.
 2. **Receive and Ship**

@@ -340,7 +340,7 @@ Quantity is a cached total: it changes only through the movement service, and it
 **Quantity integrity**
 
 - One service function, `applyMovement(productId, type, change, meta)`, is the only code that writes `quantity`. Create-product, ship, receive and inline adjust all call it.
-- It updates the product and inserts the movement in one MongoDB transaction. Transactions need a replica set; in development, use a single-node replica set or MongoDB Atlas.
+- It updates the product atomically, then inserts the movement. There are no transactions (standalone MongoDB): if the movement insert fails, the quantity change is undone with the opposite update.
 - The decrement is atomic and conditional: `findOneAndUpdate({ _id, isArchived: false, quantity: { $gte: -change } }, { $inc: { quantity: change } })`. If no document matches, the API returns `409 INSUFFICIENT_STOCK` (or `409 PRODUCT_ARCHIVED`), so two users shipping at once cannot push stock below 0.
 - Movements are append-only. A mistake is corrected with a new, opposite adjustment, never by editing or deleting the old movement.
 - The Edit form and `PATCH /products/:id` reject a `quantity` field.
@@ -395,7 +395,7 @@ Product titles, SKUs, supplier names and category titles are unique (case-insens
 
 - When a movement takes a product from In stock to Low stock, or to Out of stock, the bot messages every active Admin who has linked Telegram. The message gives the product title, SKU, new quantity with unit, the status, and who made the movement.
 - An alert is sent only when the status crosses into Low or Out, so further movements while a product stays low don't repeat it. Going from Low to Out sends one more alert.
-- Alerts are sent after the movement's transaction commits. A failed Telegram send is logged and never blocks or rolls back the movement.
+- Alerts are sent after the movement is saved. A failed Telegram send is logged and never blocks or rolls back the movement.
 - Admins can switch alerts off on the Settings page.
 
 ## API endpoints
@@ -492,11 +492,11 @@ None right now. Every earlier question has been answered and folded into the sec
 
 ## Milestones
 
-1. **Setup:** monorepo with `client`, `server` and `shared` (Zod schemas). The client uses Vite + React + Tailwind + shadcn (RTL, Vazirmatn), TanStack Query and Table, React Hook Form and Jalali date utilities. The server uses Express + Mongoose with a replica set. Add lint and `.env` examples.
+1. **Setup:** monorepo with `client`, `server` and `shared` (Zod schemas). The client uses Vite + React + Tailwind + shadcn (RTL, Vazirmatn), TanStack Query and Table, React Hook Form and Jalali date utilities. The server uses Express + Mongoose (standalone MongoDB, no transactions). Add lint and `.env` examples.
 2. **Auth and users:** Telegram bot (grammY), OTP requests with deep link and QR code, email + password, email verification through Nodemailer with Brevo SMTP, cookies and refresh, role guard, admin seed script, Users page and Profile.
 3. **Categories and Suppliers:** APIs, the card grid and the suppliers table.
 4. **Products:** CRUD with SKU, unit, supplier, cost price and image upload; list with search, filters, sort and pagination.
-5. **Movements:** `applyMovement` with transactions and Decimal128, Ship/Receive modal with cost, the inline adjustment popover, the stock history modal and the Stock Movements page.
+5. **Movements:** `applyMovement` with an atomic update, compensation on failure and Decimal128, Ship/Receive modal with cost, the inline adjustment popover, the stock history modal and the Stock Movements page.
 6. **Archive:** archive and restore for products and suppliers, and the Archived page.
 7. **Dashboard and Settings:** KPI cards, income, received value and profit cards, charts, restock list, recent movements, threshold setting and Telegram low-stock alerts.
 8. **Polish:** empty and loading states, error toasts, responsive checks.

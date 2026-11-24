@@ -26,12 +26,12 @@ A web app where a small team keeps product stock accurate. Every quantity change
 | Tables | TanStack Table (server-side sorting and pagination) with shadcn table styling |
 | Forms | React Hook Form + Zod (`@hookform/resolvers/zod`), using schemas from `shared` |
 | Server | Node.js, Express 5 (REST under `/api`) |
-| Database | MongoDB with Mongoose, running as a replica set (transactions) |
+| Database | MongoDB with Mongoose, standalone (no transactions) |
 | Auth | Telegram bot OTP or email + password (bcrypt); JWT access and refresh tokens in httpOnly cookies |
 | Telegram bot | grammY. Webhook in production, long polling in development |
 | Email | Nodemailer with Brevo SMTP |
 | Images | Multer + sharp, stored on disk under `server/uploads/products` |
-| Tests | Vitest everywhere; Supertest and mongodb-memory-server (replica set) on the server; React Testing Library and MSW on the client |
+| Tests | Vitest everywhere; Supertest and mongodb-memory-server on the server; React Testing Library and MSW on the client |
 
 ## Monorepo layout
 
@@ -135,10 +135,10 @@ inventory-manager/
 ## T00 acceptance
 
 - [ ] Workspaces are named `@inv/shared`, `@inv/server`, `@inv/client`. `npm install` at the root installs all three; `npm run dev` starts client (:5173) and server (:4000); `npm test`, `npm run lint` and `npm run typecheck` pass.
-- [ ] Local MongoDB runs as a single-node replica set (`rs0`), set up with `npm run db:init-rs -w @inv/server` (`docker-compose.yml` as an optional alternative); Vite proxies `/api` and `/uploads` to the server.
+- [ ] The server connects to the local MongoDB service (`docker-compose.yml` as an optional alternative); Vite proxies `/api` and `/uploads` to the server.
 - [x] `shared` exports every enum, error code and schema listed in sub-PRDs 01–07 as TypeScript source (`"exports": "./src/index.ts"`, no build step), with `z.infer` types next to each schema.
 - [ ] Server has strict `tsconfig.json`, `tsx watch` for dev and a `tsup` build to `dist/`. Client has strict `tsconfig.json`. `npm run typecheck` passes in every workspace.
-- [ ] Server boots, connects to MongoDB (replica set), and `GET /api/health` returns `{ ok: true }`. Env is validated with Zod at startup.
+- [ ] Server boots, connects to MongoDB, and `GET /api/health` returns `{ ok: true }`. Env is validated with Zod at startup.
 - [ ] Client renders an RTL shell (sidebar, header, empty routes for every page) with Vazirmatn and Persian digits.
 - [ ] MSW is set up for client tests (`renderWithProviders` + a test server with no handlers yet).
 - [ ] `npm run seed -w @inv/server -- --reset` runs with an empty seeder list, refuses to run when `NODE_ENV=production`, and `SEED_USER_PASSWORD` is in `server/.env.example`.
