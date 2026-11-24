@@ -39,7 +39,7 @@ export function serializeQuery(query: QueryParams = {}): string {
  * `withCredentials` sends the httpOnly auth cookies. The 401 → refresh → retry interceptor is added in task 01.
  */
 export const http = axios.create({
-  baseURL: '/api',
+  baseURL: `${import.meta.env.VITE_APP_URL}/api`,
   withCredentials: true,
   paramsSerializer: { serialize: (params) => serializeQuery(params as QueryParams) },
 });
