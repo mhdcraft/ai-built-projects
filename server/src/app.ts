@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { apiRouter } from './routes/index.js';
 
 // Default Zod messages (for issues a shared schema has no custom text for) in Persian.
 z.config(z.locales.fa());
@@ -15,7 +16,7 @@ z.config(z.locales.fa());
 export const UPLOADS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads');
 
 export interface CreateAppOptions {
-  /** Extra routers mounted under /api before the 404 handler. Used by tests; features add theirs here. */
+  /** Extra routers mounted under /api before the 404 handler. Tests only; features register in routes/index.ts. */
   routers?: Router[];
 }
 
@@ -42,12 +43,9 @@ export function createApp(options: CreateAppOptions = {}): Express {
 
   app.use('/uploads', express.static(UPLOADS_DIR, { fallthrough: false, maxAge: '7d' }));
 
-  const api = express.Router();
-  api.get('/health', (_req, res) => {
-    res.json({ ok: true });
-  });
-  for (const router of options.routers ?? []) api.use(router);
-  app.use('/api', api);
+  app.use('/api', apiRouter);
+  // Test-only routers (e.g. a route that throws) mounted after the real ones.
+  for (const router of options.routers ?? []) app.use('/api', router);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
