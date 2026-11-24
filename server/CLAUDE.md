@@ -8,6 +8,7 @@ REST API under `/api`, the Telegram bot and the mailer, in one Node process. **T
 server/src/
 ├── app.ts                # express app: helmet, cookie-parser, json, routes, error handler
 ├── server.ts             # connect DB, start HTTP, start bot (polling in dev)
+├── routes/index.ts       # apiRouter: /health + one `apiRouter.use('/<path>', <feature>Routes)` per feature; mounted at /api in app.ts
 ├── config/env.ts         # Zod-validated env; import `env` from here, never process.env
 ├── lib/
 │   ├── db.ts             # mongoose connect / disconnect
@@ -27,6 +28,8 @@ server/src/
     ├── <feature>.serializer.ts # doc -> DTO (role-aware)
     └── <feature>.test.ts
 ```
+
+Every feature router is registered in `src/routes/index.ts`; app.ts only mounts `apiRouter` at `/api`. No CORS: the client is same-origin (Vite proxy in dev, reverse proxy in production).
 
 Request flow: `routes` → `validate(schema)` → `controller` → `service` → `model`. Controllers stay thin: no Mongo queries and no business rules in controllers or routes.
 
