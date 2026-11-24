@@ -11,6 +11,7 @@ export default defineConfig({
       MONGO_URI: 'mongodb://127.0.0.1:27017/inventory-test',
       JWT_ACCESS_SECRET: 'test-access-secret-at-least-32-characters',
       JWT_REFRESH_SECRET: 'test-refresh-secret-at-least-32-characters',
+      SEED_USER_PASSWORD: 'Seed-password-1',
     },
     hookTimeout: 120_000,
   },
