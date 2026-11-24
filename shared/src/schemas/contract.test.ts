@@ -68,11 +68,13 @@ describe('common', () => {
 
 describe('auth and users', () => {
   it('signup lowercases email and requires 8+ character passwords', () => {
-    expect(signupSchema.parse({ name: 'علی رضایی', email: ' Ali@Example.COM ', password: '12345678' }).email).toBe(
-      'ali@example.com',
-    );
+    expect(
+      signupSchema.parse({ name: 'علی رضایی', email: ' Ali@Example.COM ', password: '12345678' }).email,
+    ).toBe('ali@example.com');
     expect(signupSchema.safeParse({ name: 'علی', email: 'a@b.co', password: '123' }).success).toBe(false);
-    expect(signupSchema.safeParse({ name: 'علی', email: 'not-an-email', password: '12345678' }).success).toBe(false);
+    expect(signupSchema.safeParse({ name: 'علی', email: 'not-an-email', password: '12345678' }).success).toBe(
+      false,
+    );
   });
 
   it('login accepts any non-empty password', () => {
@@ -93,7 +95,9 @@ describe('auth and users', () => {
 
   it('changing password requires the current one', () => {
     expect(profileUpdateSchema.safeParse({ newPassword: '12345678' }).success).toBe(false);
-    expect(profileUpdateSchema.safeParse({ newPassword: '12345678', currentPassword: 'old' }).success).toBe(true);
+    expect(profileUpdateSchema.safeParse({ newPassword: '12345678', currentPassword: 'old' }).success).toBe(
+      true,
+    );
   });
 });
 
@@ -129,7 +133,9 @@ describe('products', () => {
     const parsed = productCreateSchema.parse({ ...base, initialQuantity: '3' });
     expect(parsed).toMatchObject({ sku: 'PRD-000001', price: 25000, unit: 'pcs', initialQuantity: 3 });
     expect(productCreateSchema.safeParse({ ...base, initialQuantity: '1.5' }).success).toBe(false);
-    expect(productCreateSchema.safeParse({ ...base, unit: 'kg', initialQuantity: '1.25' }).success).toBe(true);
+    expect(productCreateSchema.safeParse({ ...base, unit: 'kg', initialQuantity: '1.25' }).success).toBe(
+      true,
+    );
   });
 
   it("'' clears the default supplier", () => {
@@ -142,7 +148,9 @@ describe('products', () => {
   });
 
   it('list query defaults to newest first and validates filters', () => {
-    expect(productsQuerySchema.parse({ category: '', stockStatus: '' })).toMatchObject({ sort: '-createdAt' });
+    expect(productsQuerySchema.parse({ category: '', stockStatus: '' })).toMatchObject({
+      sort: '-createdAt',
+    });
     expect(productsQuerySchema.safeParse({ stockStatus: 'nope' }).success).toBe(false);
   });
 });
@@ -157,7 +165,9 @@ describe('movements', () => {
 
   it('refuses future dates', () => {
     const future = new Date(Date.now() + 86_400_000).toISOString();
-    expect(movementCreateSchema.safeParse({ type: 'ship', quantity: 1, occurredAt: future }).success).toBe(false);
+    expect(movementCreateSchema.safeParse({ type: 'ship', quantity: 1, occurredAt: future }).success).toBe(
+      false,
+    );
   });
 
   it('applies unit precision when the unit is known', () => {

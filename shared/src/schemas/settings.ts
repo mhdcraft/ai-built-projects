@@ -3,7 +3,10 @@ import { z } from 'zod';
 import { booleanFromInput, numberFromInput } from './common.js';
 
 export const lowStockThreshold = numberFromInput(
-  z.number({ error: 'آستانه را وارد کنید' }).int('آستانه باید عدد صحیح باشد').min(0, 'آستانه نمی‌تواند منفی باشد'),
+  z
+    .number({ error: 'آستانه را وارد کنید' })
+    .int('آستانه باید عدد صحیح باشد')
+    .min(0, 'آستانه نمی‌تواند منفی باشد'),
 );
 
 /** GET /settings */

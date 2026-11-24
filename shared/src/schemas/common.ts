@@ -18,7 +18,9 @@ export function toLatinDigits(value: string): string {
 
 /** Like `toLatinDigits`, and also drops thousands separators and turns «٫» into a decimal point. */
 export function toLatinNumber(value: string): string {
-  return toLatinDigits(value).replace(/٫/g, '.').replace(/[٬,\s]/g, '');
+  return toLatinDigits(value)
+    .replace(/٫/g, '.')
+    .replace(/[٬,\s]/g, '');
 }
 
 /**
@@ -44,7 +46,10 @@ export function booleanFromInput<T extends z.ZodType>(schema: T) {
 
 /** Empty string → `undefined`, so blank optional form fields are simply left out. */
 export function blankAsUndefined<T extends z.ZodType>(schema: T) {
-  return z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? undefined : value), schema);
+  return z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    schema,
+  );
 }
 
 /** Query values that may come once (`?type=a`), repeated (`?type=a&type=b`) or comma-separated. */
