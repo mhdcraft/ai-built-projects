@@ -1,0 +1,30 @@
+import type { ErrorCode } from '@inv/shared/errors';
+
+/** Persian message for every error code. The client keeps its own fallback copy. */
+export const ERROR_MESSAGES_FA: Record<ErrorCode, string> = {
+  VALIDATION_ERROR: 'اطلاعات واردشده معتبر نیست',
+  INVALID_IMAGE: 'تصویر باید jpg، png یا webp و حداکثر ۲ مگابایت باشد',
+  OTP_INVALID: 'کد واردشده درست نیست',
+  RESET_TOKEN_INVALID: 'لینک بازیابی رمز عبور نامعتبر یا منقضی شده است',
+  VERIFY_TOKEN_INVALID: 'لینک تأیید ایمیل نامعتبر یا منقضی شده است',
+  UNAUTHORIZED: 'لطفاً دوباره وارد شوید',
+  FORBIDDEN: 'دسترسی به این بخش را ندارید',
+  ACCOUNT_PENDING: 'حساب شما در انتظار تأیید مدیر است',
+  ACCOUNT_REJECTED: 'حساب شما غیرفعال است',
+  EMAIL_NOT_VERIFIED: 'ابتدا ایمیل خود را تأیید کنید',
+  NOT_FOUND: 'مورد درخواستی پیدا نشد',
+  TELEGRAM_NOT_LINKED: 'حساب تلگرامی به این کاربر متصل نیست',
+  DUPLICATE_TITLE: 'این عنوان قبلاً ثبت شده است',
+  DUPLICATE_SKU: 'این کد کالا قبلاً ثبت شده است',
+  DUPLICATE_NAME: 'این نام قبلاً ثبت شده است',
+  DUPLICATE_EMAIL: 'این ایمیل قبلاً ثبت شده است',
+  TELEGRAM_ALREADY_LINKED: 'این حساب تلگرام به کاربر دیگری متصل است',
+  INSUFFICIENT_STOCK: 'موجودی کافی نیست',
+  PRODUCT_ARCHIVED: 'این کالا بایگانی شده است',
+  SUPPLIER_ARCHIVED: 'این تأمین‌کننده بایگانی شده است',
+  UNIT_LOCKED: 'واحد کالایی که گردش موجودی دارد قابل تغییر نیست',
+  OTP_EXPIRED: 'کد منقضی شده است؛ دوباره درخواست دهید',
+  OTP_LOCKED: 'تعداد تلاش‌ها بیش از حد مجاز است؛ کمی بعد دوباره امتحان کنید',
+  RATE_LIMITED: 'درخواست‌ها بیش از حد مجاز است؛ کمی بعد دوباره امتحان کنید',
+  INTERNAL_ERROR: 'خطای غیرمنتظره‌ای رخ داد؛ دوباره تلاش کنید',
+};
