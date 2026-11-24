@@ -39,7 +39,7 @@ npm run seed:admin -w @inv/server            # first Admin (also used in product
 npm run seed -w @inv/server -- --reset       # dev demo data for every feature built so far
 ```
 
-MongoDB runs standalone: the project uses **no transactions**, so no replica set is needed. Locally use the installed MongoDB service (Compass as the GUI) with `MONGO_URI=mongodb://127.0.0.1:27017/inventory` in `server/.env`. Vite proxies `/api` and `/uploads` to the server, so cookies stay same-origin.
+Locally use the installed MongoDB service (Compass as the GUI) with `MONGO_URI=mongodb://127.0.0.1:27017/inventory` in `server/.env`. Vite proxies `/api` and `/uploads` to the server, so cookies stay same-origin.
 
 ## Rules that apply everywhere
 

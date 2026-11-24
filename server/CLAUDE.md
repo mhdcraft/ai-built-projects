@@ -10,7 +10,7 @@ server/src/
 ├── server.ts             # connect DB, start HTTP, start bot (polling in dev)
 ├── config/env.ts         # Zod-validated env; import `env` from here, never process.env
 ├── lib/
-│   ├── db.ts             # mongoose connect / disconnect (no transactions)
+│   ├── db.ts             # mongoose connect / disconnect
 │   ├── logger.ts         # pino
 │   ├── mailer.ts         # nodemailer (Brevo SMTP), MAIL_DRY_RUN logs instead of sending
 │   ├── telegram.ts       # grammY bot + sendMessage(chatId, text)
@@ -71,8 +71,8 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 ## Stock movements (most important rule)
 
 - `movements.service.ts` exports `applyMovement(productId, type, change, meta, actor)`. It is the **only** code that writes `Product.quantity`.
-- **No transactions** (standalone MongoDB). First the conditional, atomic single-document `findOneAndUpdate` with `$inc` (for decreases also `quantity: { $gte: -change }` and `isArchived: false`), returning the new document; then insert the movement with `quantityBefore/After`, `unitPrice`, `unitCost`, `createdBy`.
-- If the movement insert fails, apply the opposite `$inc` to undo the quantity change, then rethrow. This compensation is what keeps "quantity = sum of movements" without a transaction; test it.
+- First the conditional, atomic single-document `findOneAndUpdate` with `$inc` (for decreases also `quantity: { $gte: -change }` and `isArchived: false`), returning the new document; then insert the movement with `quantityBefore/After`, `unitPrice`, `unitCost`, `createdBy`.
+- If the movement insert fails, apply the opposite `$inc` to undo the quantity change, then rethrow. This compensation keeps "quantity = sum of movements"; test it.
 - No match → `INSUFFICIENT_STOCK` or `PRODUCT_ARCHIVED`. Never read-then-write quantity outside the atomic update.
 - Low-stock alerts run **after** the movement is saved, fire-and-forget, errors logged only.
 
