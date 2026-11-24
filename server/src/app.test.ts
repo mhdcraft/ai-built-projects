@@ -25,9 +25,13 @@ describe('GET /api/health', () => {
 describe('error handler', () => {
   it('turns a Zod error into VALIDATION_ERROR with Persian field messages', async () => {
     const app = appWith((r) =>
-      r.post('/things', validate({ body: z.object({ title: z.string().min(2, 'حداقل ۲ نویسه'), count: z.number() }) }), (req, res) => {
-        res.json(req.body);
-      }),
+      r.post(
+        '/things',
+        validate({ body: z.object({ title: z.string().min(2, 'حداقل ۲ نویسه'), count: z.number() }) }),
+        (req, res) => {
+          res.json(req.body);
+        },
+      ),
     );
     const res = await request(app).post('/api/things').send({ title: 'a', count: 'x' });
 

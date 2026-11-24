@@ -32,7 +32,9 @@ function isDuplicateKeyError(err: unknown): err is MongoDuplicateKeyError {
 }
 
 function isJsonSyntaxError(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { type?: unknown }).type === 'entity.parse.failed';
+  return (
+    typeof err === 'object' && err !== null && (err as { type?: unknown }).type === 'entity.parse.failed'
+  );
 }
 
 /** Maps any thrown value to an AppError; unknown errors become INTERNAL_ERROR. */

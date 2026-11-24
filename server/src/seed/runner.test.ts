@@ -41,7 +41,9 @@ describe('createRandom', () => {
   it('gives the same sequence for the same seed', () => {
     const a = createRandom(42);
     const b = createRandom(42);
-    expect(Array.from({ length: 5 }, () => a.int(1, 100))).toEqual(Array.from({ length: 5 }, () => b.int(1, 100)));
+    expect(Array.from({ length: 5 }, () => a.int(1, 100))).toEqual(
+      Array.from({ length: 5 }, () => b.int(1, 100)),
+    );
   });
 
   it('stays within bounds', () => {
@@ -76,6 +78,8 @@ describe('runSeed', () => {
   });
 
   it('fails on an unknown --only name', async () => {
-    await expect(runSeed({ args: parseSeedArgs(['--only=nope']), seeders: [], logger })).rejects.toThrow(/nope/);
+    await expect(runSeed({ args: parseSeedArgs(['--only=nope']), seeders: [], logger })).rejects.toThrow(
+      /nope/,
+    );
   });
 });

@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-const booleanString = z
-  .enum(['true', 'false'])
-  .transform((v) => v === 'true');
+const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
 
 /** Blank values in .env count as "not set", so optional variables can stay empty in .env.example. */
 const optionalString = z.preprocess((v) => (v === '' ? undefined : v), z.string().optional());

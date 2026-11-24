@@ -38,7 +38,9 @@ export interface RunSeedOptions {
 /** Runs the seeders on the current mongoose connection. Returns the names of the seeders that ran. */
 export async function runSeed({ args, seeders, logger }: RunSeedOptions): Promise<string[]> {
   if (args.only && !seeders.some((s) => s.name === args.only)) {
-    throw new Error(`Unknown seeder "${args.only}". Known: ${seeders.map((s) => s.name).join(', ') || '(none)'}`);
+    throw new Error(
+      `Unknown seeder "${args.only}". Known: ${seeders.map((s) => s.name).join(', ') || '(none)'}`,
+    );
   }
   if (args.reset) {
     await mongoose.connection.dropDatabase();
