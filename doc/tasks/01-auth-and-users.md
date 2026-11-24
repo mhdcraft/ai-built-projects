@@ -12,7 +12,7 @@ Sign-up and login by email + password or Telegram OTP, email verification, httpO
 
 ## Slices
 
-1. **Email sign-up, login and session**
+1. **Email sign-up, login and session** (done; `seed -- --reset` still to be run against the local MongoDB)
    - Server: User model and indexes; `lib/tokens.ts` (sign, verify, set and clear cookies); `POST /auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me`; `requireAuth`, `requireRole('admin')`; rate limits on public routes; `npm run seed:admin`.
    - Seed: `users.seed.ts` with the seeded Admin and active Staff.
    - Client: `api-client` 401 → refresh once (shared promise) → retry → Login; `useMe()`; `RequireAuth`, `RequireRole`; Login page Email tab; Sign up page Email tab; logout in the header; Admin-only sidebar items.
@@ -68,5 +68,19 @@ Password reset and «Forgot password?» flow (07); the link appears on Login but
 - [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
+
+Slice 1 (email sign-up, login and session):
+
+- Wrong email or wrong password: `UNAUTHORIZED` (401) with the same message for both, no new error code.
+- Login checks the password first, then the status (`ACCOUNT_PENDING` / `ACCOUNT_REJECTED`, 403), so status is not revealed without the password. Slice 2 adds `EMAIL_NOT_VERIFIED` before `ACCOUNT_PENDING`.
+- Tokens are stateless and carry only `sub` and `typ` (`access` / `refresh`); the role is always read from the database. `/auth/refresh` and `/auth/logout` answer 204 with no body. A stolen refresh token stays valid until it expires or the user is blocked (no revocation list).
+- `POST /auth/signup` returns 201 with the pending `userDto` and never logs in. The Sign up page shows an "awaiting Admin approval" screen; slice 2 replaces it with «check your email».
+- Rate limits per IP: login and signup 10 per 15 minutes, refresh 60 per 15 minutes (`RATE_LIMITED`). Off under `NODE_ENV=test`.
+- The `User` model has every field and index of the sub-PRD from the start (Telegram, verify and reset fields too); `OtpRequest` waits for slice 3.
+- `seed:admin` needs `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`, creates or repairs an active verified Admin and never overwrites an existing password.
+- The default dev Admin (`admin@example.test`, password `SEED_USER_PASSWORD`) exists only in `server/src/seed/users.seed.ts`. The server never creates an Admin on its own, and `seed:admin` has no fallback to it.
+- `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are now required (min 32 characters) in the env schema.
+- Client: no tabs on Login and Sign up until slice 3. After login the person returns to the page they asked for (`location.state.from`). A blocked account refused on any normal request ends the session client-side.
+- Fixed a T00 mistake: the axios base URL was `${VITE_APP_URL}/api` (cross-origin, no CORS, cookies would not work). It is the relative `/api` now, as `client/CLAUDE.md` says, and the unused `VITE_*` lines are gone from `client/.env.example`.
 
 ## Contract changes
