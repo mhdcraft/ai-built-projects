@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RedirectIfAuthenticated, RequireAuth, RequireRole } from '@/features/auth/components/guards';
 import { LoginPage } from '@/features/auth/pages/login-page';
 import { SignupPage } from '@/features/auth/pages/signup-page';
+import { VerifyEmailPage } from '@/features/auth/pages/verify-email-page';
 import { AppShell } from './layout/app-shell';
 import { AuthLayout } from './layout/auth-layout';
 import { NotFoundPage } from './not-found-page';
@@ -26,7 +27,6 @@ const adminPages: { path: string; title: string }[] = [
 
 // Public pages that need no session. Their real pages come in later slices and tasks.
 const publicPages: { path: string; title: string }[] = [
-  { path: '/verify-email', title: 'تأیید ایمیل' },
   { path: '/forgot-password', title: 'فراموشی رمز عبور' },
   { path: '/reset-password', title: 'بازیابی رمز عبور' },
 ];
@@ -49,7 +49,10 @@ export const routes: RouteObject[] = [
       },
     ],
   },
-  { element: <AuthLayout />, children: publicPages.map(placeholder) },
+  {
+    element: <AuthLayout />,
+    children: [{ path: '/verify-email', element: <VerifyEmailPage /> }, ...publicPages.map(placeholder)],
+  },
   {
     element: <RequireAuth />,
     children: [

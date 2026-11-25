@@ -1,4 +1,12 @@
-import { meDto, userDto, type LoginInput, type SignupInput, type UserDto } from '@inv/shared';
+import {
+  meDto,
+  neutralMessageDto,
+  userDto,
+  type EmailResendInput,
+  type LoginInput,
+  type SignupInput,
+  type UserDto,
+} from '@inv/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { apiClient } from '@/lib/api-client';
@@ -31,6 +39,33 @@ export function useLogin() {
 export function useSignup() {
   return useMutation({
     mutationFn: (input: SignupInput) => apiClient.post('/auth/signup', input, { schema: userDto }),
+  });
+}
+
+/**
+ * Verifies the token from an email link. A query rather than a mutation so it runs once per token:
+ * the token is single use, and a second call (StrictMode, refocus, remount) would report it invalid.
+ */
+export function useVerifyEmail(token: string) {
+  return useQuery({
+    queryKey: [...authKeys.all, 'verify-email', token],
+    queryFn: async () => {
+      await apiClient.post('/auth/email/verify', { token });
+      return true;
+    },
+    retry: false,
+    retryOnMount: false,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+export function useResendVerification() {
+  return useMutation({
+    mutationFn: (input: EmailResendInput) =>
+      apiClient.post('/auth/email/resend', input, { schema: neutralMessageDto }),
   });
 }
 

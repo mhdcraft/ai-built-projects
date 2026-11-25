@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, type LoginInput } from '@inv/shared';
+import { loginSchema, type ErrorCode, type LoginInput } from '@inv/shared';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
@@ -8,15 +8,22 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api-client';
 import { useLogin } from '../api';
+import { ResendVerification } from '../components/resend-verification';
 import { applyFieldErrors, toastError } from '../form-errors';
 import { useReturnPath } from '../return-path';
+
+const ACCOUNT_STATE_CODES: readonly ErrorCode[] = [
+  'ACCOUNT_PENDING',
+  'ACCOUNT_REJECTED',
+  'EMAIL_NOT_VERIFIED',
+];
 
 export function LoginPage() {
   const navigate = useNavigate();
   const returnPath = useReturnPath();
   const login = useLogin();
-  // Account-state refusals (pending, rejected) are explained under the form, not as a toast.
-  const [accountMessage, setAccountMessage] = useState<string | null>(null);
+  // Account-state refusals are explained under the form, not as a toast.
+  const [refusal, setRefusal] = useState<{ message: string; unverifiedEmail?: string } | null>(null);
 
   const form = useForm<LoginInput>({
     mode: 'onTouched',
@@ -25,16 +32,16 @@ export function LoginPage() {
   });
 
   const onSubmit = form.handleSubmit((values) => {
-    setAccountMessage(null);
+    setRefusal(null);
     login.mutate(values, {
       onSuccess: () => void navigate(returnPath, { replace: true }),
       onError: (error) => {
         if (applyFieldErrors(error, form.setError, ['email', 'password'])) return;
-        if (
-          error instanceof ApiError &&
-          (error.code === 'ACCOUNT_PENDING' || error.code === 'ACCOUNT_REJECTED')
-        ) {
-          setAccountMessage(error.message);
+        if (error instanceof ApiError && ACCOUNT_STATE_CODES.includes(error.code)) {
+          setRefusal({
+            message: error.message,
+            ...(error.code === 'EMAIL_NOT_VERIFIED' && { unverifiedEmail: values.email }),
+          });
           return;
         }
         toastError(error);
@@ -78,12 +85,12 @@ export function LoginPage() {
             )}
           />
 
-          {accountMessage && (
+          {refusal && (
             <p
               role="alert"
               className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
             >
-              {accountMessage}
+              {refusal.message}
             </p>
           )}
 
@@ -92,6 +99,10 @@ export function LoginPage() {
           </Button>
         </form>
       </Form>
+
+      {refusal?.unverifiedEmail && (
+        <ResendVerification key={refusal.unverifiedEmail} email={refusal.unverifiedEmail} />
+      )}
 
       <div className="space-y-2 text-center text-sm">
         <Link to="/forgot-password" className="text-primary hover:underline">

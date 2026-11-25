@@ -1,15 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signupSchema } from '@inv/shared';
-import { ClockIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { z } from 'zod';
-import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useSignup } from '../api';
+import { CheckEmail } from '../components/check-email';
 import { applyFieldErrors, toastError } from '../form-errors';
 
 // `confirmPassword` exists only in the form; the API never sees it.
@@ -23,7 +22,7 @@ type SignupFormValues = z.input<typeof signupFormSchema>;
 
 export function SignupPage() {
   const signup = useSignup();
-  const [done, setDone] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const form = useForm<SignupFormValues, unknown, z.output<typeof signupFormSchema>>({
     mode: 'onTouched',
@@ -38,7 +37,7 @@ export function SignupPage() {
     signup.mutate(
       { name, email, password },
       {
-        onSuccess: () => setDone(true),
+        onSuccess: (user) => setSentTo(user.email),
         onError: (error) => {
           if (!applyFieldErrors(error, form.setError, ['name', 'email', 'password'])) toastError(error);
         },
@@ -46,21 +45,7 @@ export function SignupPage() {
     );
   });
 
-  // Slice 2 replaces this with «check your email» once verification emails exist.
-  if (done) {
-    return (
-      <div className="space-y-4">
-        <EmptyState
-          icon={ClockIcon}
-          title="ثبت‌نام انجام شد"
-          description="حساب شما پس از بررسی و تأیید مدیر فعال می‌شود."
-        />
-        <Button asChild variant="outline" className="w-full">
-          <Link to="/login">بازگشت به صفحه ورود</Link>
-        </Button>
-      </div>
-    );
-  }
+  if (sentTo) return <CheckEmail email={sentTo} />;
 
   return (
     <div className="space-y-6">
