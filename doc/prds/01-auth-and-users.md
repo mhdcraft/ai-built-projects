@@ -18,7 +18,18 @@ Sign-up and login with Telegram OTP or email + password, email verification, adm
 | `active` | Approved, with a role | Yes |
 | `rejected` | Sign-up declined, or an active user blocked. An Admin can set them back to `active`; their history is kept | No |
 
-Transitions: sign-up → `pending`; Admin approves (only after email verified) → `active`; Admin rejects → `rejected`; Admin blocks `active` → `rejected`; Admin re-activates `rejected` → `active`. An Admin cannot reject themselves or demote the last remaining Admin. Every transition sends the user a Telegram message if Telegram is linked.
+Transitions: sign-up → `pending`; Admin approves (only after email verified) → `active`; Admin rejects → `rejected`; Admin blocks `active` → `rejected`; Admin re-activates `rejected` → `active` (only after email verified). An Admin cannot reject themselves or demote the last remaining Admin. Every transition and every role change sends the user a Telegram message if Telegram is linked; no email is sent.
+
+**Admin actions**
+
+- A move that does not fit the user's current status is refused with `VALIDATION_ERROR`.
+- An Admin cannot act on their own account at all (`FORBIDDEN`).
+- A role can be changed only on `active` users. Approve and Re-activate set the role, Staff by default.
+- A never-verified `rejected` user cannot be re-activated (`EMAIL_NOT_VERIFIED`).
+- The Users list is searchable by name and email and shows the newest sign-up first.
+- Signing up with Telegram again, from the Telegram account of a `pending`, unverified, password-less user, replaces that user's name and email, cancels the old verification link and sends a new one.
+- Telegram can be linked once. It cannot be replaced or unlinked.
+- After a password change the client refreshes its session; other devices stay logged in.
 
 ### Telegram OTP (deep link or QR code)
 

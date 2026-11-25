@@ -15,6 +15,12 @@ An Admin moving a pending User to active. Only possible once the User's email is
 **Blocked**:
 An active User an Admin moved to rejected. Their history is kept, and an Admin can re-activate them.
 
+**Declined sign-up**:
+A pending User an Admin moved to rejected, as opposed to a Blocked one.
+
+**Re-activation**:
+An Admin moving a rejected User back to active. Only possible with a verified email.
+
 **Verified email**:
 An email address its User has proved they control by opening a Verification link.
 
@@ -22,7 +28,7 @@ An email address its User has proved they control by opening a Verification link
 The one-time, time-limited link sent to a User's email. A newer link replaces the older one.
 
 **Linked Telegram**:
-The Telegram account attached to a User, usable to log in and to receive notices.
+The Telegram account attached to a User, usable to log in and to receive notices. Once linked it cannot be changed or removed.
 
 **Telegram request**:
 One attempt to log in, sign up or link through Telegram. It belongs to the first Telegram account that opens its link and ends when used, locked or expired.

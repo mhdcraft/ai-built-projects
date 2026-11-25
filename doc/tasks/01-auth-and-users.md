@@ -41,13 +41,20 @@ Sign-up and login by email + password or Telegram OTP, email verification, httpO
      - shadcn `Tabs` on Login and Sign up, Email open by default.
    - End to end (needs a phone): sign up with a real Telegram, verify the email from the log, set `status: 'active'` in Compass, log in.
    - After this slice: one `/code-review` over slices 2 and 3 (diff from `0681fc6`) and its fixes. Slice 2 gets no separate review.
-4. **Users admin**
-   - Server: `GET /users?status=`, `PATCH /users/:id` (approve only if verified, reject, block, re-activate, change role); self and last-Admin guards; Telegram notice after each change.
-   - Seed: rejected users (one declined sign-up, one blocked former Staff).
-   - Client: Users page with Pending / Active / Rejected tabs, columns and actions from the sub-PRD, confirm dialogs, Approve disabled until verified; pending-count badge in the sidebar.
+4. **Users admin** (behaviour rules are in the sub-PRD, «Admin actions»)
+   - Server (`modules/users/`): `user.routes.ts`, `user.controller.ts`, `user-admin.service.ts`.
+     - `GET /users`: `status`, `search` (escaped, name or email), sort `{ createdAt: -1, _id: -1 }`.
+     - `PATCH /users/:id`: self → `FORBIDDEN`; `role` with reject or block → `VALIDATION_ERROR`; one conditional update (approve: pending + verified; reject: pending; block: active; reactivate: rejected + verified; role only: active). No match: `NOT_FOUND`, `EMAIL_NOT_VERIFIED` or `VALIDATION_ERROR`. Same role → 200, no notice.
+     - If blocking or demoting an Admin leaves no active Admin, undo it and answer `FORBIDDEN`.
+     - Never answer `ACCOUNT_REJECTED` / `ACCOUNT_PENDING` about the target: the client would end its own session.
+   - Server (`modules/telegram/`): the Telegram sign-up replacement rule; the user write also unsets the old verify token.
+   - Seed: an unverified declined sign-up and a verified blocked former Staff (blocked through the admin service).
+   - Client (`features/users/`): Users page with Pending / Active / Rejected tabs, debounced search, state in the URL; columns and actions from the sub-PRD, none on your own row; `ConfirmDialog` gains a `children` slot for the role picker; Approve and Re-activate disabled until verified; sidebar badge with all pending users (Admin only, refetched every 60 s); a «sign up again» hint on the Telegram «check your email» screen.
 5. **Profile**
-   - Server: `PATCH /profile` (name, change password); `link` purpose on the Telegram flow.
-   - Client: Profile page: edit name, linked methods, link Telegram (same deep-link flow), change password.
+   - Server: `PATCH /profile` (`modules/auth/profile.*`): wrong current password is `VALIDATION_ERROR` on `currentPassword`, never 401; no password → `VALIDATION_ERROR`; clears reset token fields; password changes limited to 10 per 15 min.
+   - Server: `link` purpose. `/auth/telegram/start` and `/verify` need a session for `link` only; the verifier must be the user who started it, checked before the code; already linked → `TELEGRAM_ALREADY_LINKED`; sets no cookies.
+   - Client: `api-client` keeps `/auth/telegram/verify` out of account-state session expiry but lets it refresh on 401; exports `refreshSession`.
+   - Client: Profile page: edit name (email read-only), linked methods, link Telegram only when not linked, change password then `refreshSession()`; without a password, a button to `/forgot-password?email=…`.
 
 ## Seed data
 
@@ -120,9 +127,17 @@ Slice 3 (Telegram OTP):
 - The `TELEGRAM_NOT_LINKED` and `OTP_LOCKED` messages were reworded on both sides.
 - Switching tabs on Login or Sign up drops a started Telegram flow, as a page refresh does.
 
+Slices 4 and 5 (settled before implementation; behaviour rules are in the sub-PRD):
+
+- Settles the two open points above: re-activation needs a verified email, and signing up again replaces a mistyped Telegram sign-up.
+- No shared contract changes are expected.
+- Name rules come from `personName`; email cannot be changed. A new password equal to the current one is accepted.
+- `approvedBy` / `approvedAt` are written on approve and re-activate and kept on block.
+- No Telegram message for linking or a password change.
+- An Admin demoted by someone else keeps the old menu until `me` is refetched; the server refuses their calls at once.
+
 Left open by the review of slices 2 and 3:
 
-- A mistyped email at Telegram sign-up strands that Telegram account: the pending user keeps it, so signing up again gives `TELEGRAM_ALREADY_LINKED` and the verification link goes to the wrong address. Needs a rule.
 - The resend countdown relies on the device clock (capped at 60 s); a fast clock shortens it and the server answers `RATE_LIMITED`.
 
 ## Contract changes
