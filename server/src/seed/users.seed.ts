@@ -15,7 +15,9 @@ export const usersSeeder: Seeder = {
       // Through the user service so seeds follow the app's rules; existing users stay as they are.
       const result = await createUserIfMissing({ ...user, ...(!telegramOnly && { password }) });
       if (result.created) created += 1;
-      if (result.created && blocked) {
+      // By state, not by `created`, so an interrupted run is finished by the next one. `approvedBy`
+      // is set by a re-activation, so a user an Admin brought back is left alone.
+      if (blocked && result.user.status === 'active' && !result.user.approvedBy) {
         // The first seed user is the Admin who blocks them, as on the Users page.
         const admin = await findUserByEmail(SEED_USERS[0]?.email ?? '');
         if (!admin) throw new Error('Seeded Admin not found');
