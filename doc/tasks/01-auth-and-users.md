@@ -50,7 +50,7 @@ Sign-up and login by email + password or Telegram OTP, email verification, httpO
    - Server (`modules/telegram/`): the Telegram sign-up replacement rule; the user write also unsets the old verify token.
    - Seed: an unverified declined sign-up and a verified blocked former Staff (blocked through the admin service).
    - Client (`features/users/`): Users page with Pending / Active / Rejected tabs, debounced search, state in the URL; columns and actions from the sub-PRD, none on your own row; `ConfirmDialog` gains a `children` slot for the role picker; Approve and Re-activate disabled until verified; sidebar badge with all pending users (Admin only, refetched every 60 s); a «sign up again» hint on the Telegram «check your email» screen.
-5. **Profile**
+5. **Profile** (done; linking not yet checked with a real phone, and the page not yet checked in a browser)
    - Server: `PATCH /profile` (`modules/auth/profile.*`): wrong current password is `VALIDATION_ERROR` on `currentPassword`, never 401; no password → `VALIDATION_ERROR`; clears reset token fields; password changes limited to 10 per 15 min.
    - Server: `link` purpose. `/auth/telegram/start` and `/verify` need a session for `link` only; the verifier must be the user who started it, checked before the code; already linked → `TELEGRAM_ALREADY_LINKED`; sets no cookies.
    - Client: `api-client` keeps `/auth/telegram/verify` out of account-state session expiry but lets it refresh on 401; exports `refreshSession`.
@@ -84,7 +84,7 @@ Password reset and «Forgot password?» flow (07); the link appears on Login but
 - [x] A blocked user's next request returns 401/403.
 - [ ] Profile can link Telegram and change password.
 - [x] `npm run seed -w @inv/server -- --reset` creates every user in the table; a second run changes nothing; the Users page shows data in all three tabs.
-- [ ] `npm run lint`, `npm run typecheck` pass.
+- [x] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 
@@ -135,6 +135,13 @@ Slices 4 and 5 (settled before implementation; behaviour rules are in the sub-PR
 - `approvedBy` / `approvedAt` are written on approve and re-activate and kept on block.
 - No Telegram message for linking or a password change.
 - An Admin demoted by someone else keeps the old menu until `me` is refetched; the server refuses their calls at once.
+
+Slice 5 (Profile):
+
+- A `link` verify from a user who did not start the request is `FORBIDDEN`, and uses up no attempt.
+- A user who already has Telegram gets `TELEGRAM_ALREADY_LINKED` with its own message («your account is already linked»).
+- The password limit counts only requests with `newPassword`, per IP; name changes are never limited by it.
+- A failed `refreshSession()` after a password change is ignored: the password has already changed.
 
 Left open by the review of slices 2 and 3:
 
