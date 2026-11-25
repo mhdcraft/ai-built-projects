@@ -20,11 +20,18 @@ type CodeFormValues = z.input<typeof codeSchema>;
 interface TelegramCodeFormProps {
   requestId: string;
   resendAvailableAt: string | undefined;
+  resendsLeft: number | undefined;
   pending: boolean;
   onSubmit: SubmitCode;
 }
 
-export function TelegramCodeForm({ requestId, resendAvailableAt, pending, onSubmit }: TelegramCodeFormProps) {
+export function TelegramCodeForm({
+  requestId,
+  resendAvailableAt,
+  resendsLeft,
+  pending,
+  onSubmit,
+}: TelegramCodeFormProps) {
   const resend = useTelegramResend(requestId);
   const { remaining, start } = useCountdown();
 
@@ -56,7 +63,8 @@ export function TelegramCodeForm({ requestId, resendAvailableAt, pending, onSubm
   });
 
   let resendLabel = 'ارسال دوباره کد';
-  if (resend.isPending) resendLabel = 'در حال ارسال…';
+  if (resendsLeft === 0) resendLabel = 'ارسال دوباره دیگر ممکن نیست';
+  else if (resend.isPending) resendLabel = 'در حال ارسال…';
   else if (remaining > 0) resendLabel = `ارسال دوباره تا ${toPersianDigits(remaining)} ثانیه دیگر`;
 
   return (
@@ -91,7 +99,7 @@ export function TelegramCodeForm({ requestId, resendAvailableAt, pending, onSubm
           type="button"
           variant="outline"
           className="w-full"
-          disabled={resend.isPending || remaining > 0}
+          disabled={resend.isPending || remaining > 0 || resendsLeft === 0}
           onClick={() =>
             resend.mutate(undefined, {
               onSuccess: () => form.reset(),

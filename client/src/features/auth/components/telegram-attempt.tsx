@@ -140,6 +140,7 @@ export function TelegramAttempt({ purpose, attempt, onSignedUp, onRestart }: Tel
         <TelegramCodeForm
           requestId={attempt.requestId}
           resendAvailableAt={status.data?.resendAvailableAt}
+          resendsLeft={status.data?.resendsLeft}
           pending={verify.isPending}
           onSubmit={submit}
         />
