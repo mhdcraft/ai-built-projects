@@ -26,6 +26,9 @@ const CODE_TTL_MS = 2 * MINUTE_MS;
 const RESEND_COOLDOWN_MS = MINUTE_MS;
 const SIGNUP_DETAILS_TTL_MS = 10 * MINUTE_MS;
 export const MAX_ATTEMPTS = 5;
+export const MAX_RESENDS = 5;
+// The first code is a send but not a resend.
+const MAX_SENDS = MAX_RESENDS + 1;
 
 const PURPOSE_TEXT: Record<OtpPurpose, string> = {
   login: 'ورود به',
@@ -38,6 +41,7 @@ const REPLIES = {
   otherAccount: 'این پیوند قبلاً با حساب تلگرام دیگری استفاده شده است.',
   locked: 'تعداد تلاش‌ها بیش از حد مجاز بود. از سایت دوباره شروع کنید.',
   verified: 'کد شما پیش‌تر تأیید شده است. ادامه کار را در سایت انجام دهید.',
+  noResends: 'کد تازه دیگری فرستاده نمی‌شود. آخرین کد را در سایت وارد کنید یا از سایت دوباره شروع کنید.',
   tooSoon: 'کد قبلی همین حالا فرستاده شد. برای دریافت کد تازه یک دقیقه صبر کنید.',
 } as const;
 
@@ -50,6 +54,8 @@ export interface TelegramSender {
 
 const isGone = (request: OtpRequestDoc | null): request is null =>
   !request || request.consumedAt != null || request.expiresAt.getTime() <= Date.now();
+
+const noResends = () => new AppError('RATE_LIMITED', { message: 'تعداد دفعات ارسال دوباره کد تمام شده است' });
 
 const alreadyLinked = () =>
   new AppError('TELEGRAM_ALREADY_LINKED', { message: 'حساب شما از قبل به تلگرام متصل است' });
@@ -92,6 +98,7 @@ async function sendCode(requestId: Types.ObjectId, sender?: TelegramSender): Pro
       consumedAt: null,
       codeVerifiedAt: null,
       attempts: { $lt: MAX_ATTEMPTS },
+      sends: { $lt: MAX_SENDS },
       expiresAt: { $gt: new Date(now) },
       // Every code gets its full life, and the request never outlives the cap to give it one.
       createdAt: { $gte: new Date(now - (MAX_LIFE_MS - CODE_TTL_MS)) },
@@ -110,6 +117,7 @@ async function sendCode(requestId: Types.ObjectId, sender?: TelegramSender): Pro
         }),
       },
       $max: { expiresAt: codeExpiresAt },
+      $inc: { sends: 1 },
     },
     { new: true },
   );
@@ -137,6 +145,7 @@ export async function openRequest(token: string, sender: TelegramSender): Promis
       reply = REPLIES.otherAccount;
     } else if (current.attempts >= MAX_ATTEMPTS) reply = REPLIES.locked;
     else if (current.codeVerifiedAt) reply = REPLIES.verified;
+    else if (current.sends >= MAX_SENDS) reply = REPLIES.noResends;
     else if (current.resendAvailableAt && current.resendAvailableAt.getTime() > Date.now()) {
       reply = REPLIES.tooSoon;
     }
@@ -153,6 +162,7 @@ export async function getStatus(requestId: string) {
   return {
     status: 'code_sent' as const,
     resendAvailableAt: request.resendAvailableAt ?? undefined,
+    resendsLeft: Math.max(0, MAX_SENDS - request.sends),
     // Only sign-up needs the name; this route is public.
     telegramName: request.purpose === 'signup' ? (request.telegramName ?? undefined) : undefined,
   };
@@ -163,12 +173,14 @@ export async function resendCode(requestId: string) {
   if (isGone(request)) throw new AppError('OTP_EXPIRED');
   if (request.attempts >= MAX_ATTEMPTS) throw new AppError('OTP_LOCKED');
   if (!request.codeHash || request.codeVerifiedAt) throw new AppError('VALIDATION_ERROR');
+  if (request.sends >= MAX_SENDS) throw noResends();
   if (request.resendAvailableAt && request.resendAvailableAt.getTime() > Date.now()) {
     throw new AppError('RATE_LIMITED');
   }
   if (!(await sendCode(request._id))) {
-    // Either a parallel call just sent a code, or the request is too old for another one.
+    // A parallel call just sent a code (maybe the last one allowed), or the request is too old.
     const current = await OtpRequest.findById(requestId);
+    if (current && current.sends >= MAX_SENDS) throw noResends();
     if (current?.resendAvailableAt && current.resendAvailableAt.getTime() > Date.now()) {
       throw new AppError('RATE_LIMITED');
     }

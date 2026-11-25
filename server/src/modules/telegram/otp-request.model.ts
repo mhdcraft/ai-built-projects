@@ -16,6 +16,7 @@ const otpRequestSchema = new Schema(
     codeExpiresAt: { type: Date },
     codeVerifiedAt: { type: Date },
     attempts: { type: Number, default: 0, required: true },
+    sends: { type: Number, default: 0, required: true },
     resendAvailableAt: { type: Date },
     consumedAt: { type: Date },
     expiresAt: { type: Date, required: true },
