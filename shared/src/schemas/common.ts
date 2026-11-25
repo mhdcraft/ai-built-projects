@@ -85,7 +85,7 @@ export const email = z
 
 /** Optional free text: trimmed, with a max length. An empty string is kept so PATCH can clear a field. */
 export function optionalText(max: number) {
-  return z.string().trim().max(max, `حداکثر ${max} نویسه مجاز است`).optional();
+  return z.string().trim().max(max, `حداکثر ${max} کارکتر مجاز است`).optional();
 }
 
 /** Required text with min and max length, trimmed. */
@@ -93,8 +93,8 @@ export function requiredText(min: number, max: number) {
   return z
     .string({ error: 'این فیلد الزامی است' })
     .trim()
-    .min(min, `حداقل ${min} نویسه لازم است`)
-    .max(max, `حداکثر ${max} نویسه مجاز است`);
+    .min(min, `حداقل ${min} کارکتر لازم است`)
+    .max(max, `حداکثر ${max} کارکتر مجاز است`);
 }
 
 /** ISO 8601 date-time string (UTC), as the API sends and accepts dates. */
