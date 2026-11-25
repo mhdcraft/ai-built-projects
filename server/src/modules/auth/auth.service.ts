@@ -42,7 +42,8 @@ export async function getMe(userId: string): Promise<UserDoc> {
   return user;
 }
 
-function assertActive(user: UserDoc): void {
+/** Refuses anyone who may not log in, whichever method they used. */
+export function assertActive(user: UserDoc): void {
   if (user.status === 'rejected') throw new AppError('ACCOUNT_REJECTED');
   if (user.status === 'pending') {
     // Verifying is the one thing a pending user can do themselves, so it is reported first.

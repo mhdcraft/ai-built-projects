@@ -13,7 +13,7 @@ export const ERROR_MESSAGES_FA: Record<ErrorCode, string> = {
   ACCOUNT_REJECTED: 'حساب شما غیرفعال است',
   EMAIL_NOT_VERIFIED: 'ابتدا ایمیل خود را تأیید کنید',
   NOT_FOUND: 'مورد درخواستی پیدا نشد',
-  TELEGRAM_NOT_LINKED: 'حساب تلگرامی به این کاربر متصل نیست',
+  TELEGRAM_NOT_LINKED: 'هیچ حسابی به این تلگرام متصل نیست',
   DUPLICATE_TITLE: 'این عنوان قبلاً ثبت شده است',
   DUPLICATE_SKU: 'این کد کالا قبلاً ثبت شده است',
   DUPLICATE_NAME: 'این نام قبلاً ثبت شده است',
@@ -24,7 +24,7 @@ export const ERROR_MESSAGES_FA: Record<ErrorCode, string> = {
   SUPPLIER_ARCHIVED: 'این تأمین‌کننده بایگانی شده است',
   UNIT_LOCKED: 'واحد کالایی که گردش موجودی دارد قابل تغییر نیست',
   OTP_EXPIRED: 'کد منقضی شده است؛ دوباره درخواست دهید',
-  OTP_LOCKED: 'تعداد تلاش‌ها بیش از حد مجاز است؛ کمی بعد دوباره امتحان کنید',
+  OTP_LOCKED: 'تعداد تلاش‌ها بیش از حد مجاز است؛ از ابتدا شروع کنید',
   RATE_LIMITED: 'درخواست‌ها بیش از حد مجاز است؛ کمی بعد دوباره امتحان کنید',
   INTERNAL_ERROR: 'خطای غیرمنتظره‌ای رخ داد؛ دوباره تلاش کنید',
 };

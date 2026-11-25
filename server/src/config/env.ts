@@ -5,8 +5,11 @@ const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
 /** Blank values in .env count as "not set", so optional variables can stay empty in .env.example. */
 const optionalString = z.preprocess((v) => (v === '' ? undefined : v), z.string().optional());
 
-// Variables used by later slices (Telegram, mail) and the admin seed are optional here; each task
-// tightens its own variables when it starts using them.
+/** A variable the app cannot run without; blank counts as missing. */
+const required = z.string({ error: 'is required' }).trim().min(1, 'is required');
+
+// Variables used by later tasks and the admin seed are optional here; each task tightens its own
+// variables when it starts using them.
 const SMTP_KEYS = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'] as const;
 
 const envObject = z.object({
@@ -19,8 +22,9 @@ const envObject = z.object({
   JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
   JWT_REFRESH_SECRET: z.string().min(32, 'must be at least 32 characters'),
 
-  TELEGRAM_BOT_TOKEN: optionalString,
-  TELEGRAM_BOT_USERNAME: optionalString,
+  TELEGRAM_BOT_TOKEN: required,
+  // Used to build t.me links, which take the name without the «@» people often copy with it.
+  TELEGRAM_BOT_USERNAME: required.transform((v) => v.replace(/^@/, '')),
   TELEGRAM_MODE: z.enum(['polling', 'webhook']).default('polling'),
   TELEGRAM_WEBHOOK_SECRET: optionalString,
 
@@ -42,6 +46,14 @@ export const envSchema = envObject.superRefine((value, ctx) => {
   // A production deploy that forgets MAIL_DRY_RUN would otherwise log links and never send mail.
   if (value.NODE_ENV === 'production' && value.MAIL_DRY_RUN) {
     ctx.addIssue({ code: 'custom', path: ['MAIL_DRY_RUN'], message: 'must be false in production' });
+  }
+  // Without it anyone who finds the webhook URL could post fake bot updates.
+  if (value.TELEGRAM_MODE === 'webhook' && !value.TELEGRAM_WEBHOOK_SECRET) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['TELEGRAM_WEBHOOK_SECRET'],
+      message: 'is required when TELEGRAM_MODE=webhook',
+    });
   }
   if (value.MAIL_DRY_RUN) return;
   for (const key of SMTP_KEYS) {

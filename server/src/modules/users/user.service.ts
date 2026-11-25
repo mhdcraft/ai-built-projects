@@ -22,6 +22,20 @@ export async function findUserByEmail(email: string): Promise<UserDoc | null> {
   return User.findOne({ email: email.toLowerCase() });
 }
 
+export async function findUserByTelegramId(telegramUserId: string): Promise<UserDoc | null> {
+  return User.findOne({ telegramUserId });
+}
+
+/** Keeps the chat the bot writes to, and the displayed username, as Telegram currently has them. */
+export async function updateTelegramProfile(
+  user: UserDoc,
+  telegram: { chatId: string; username?: string },
+): Promise<void> {
+  user.telegramChatId = telegram.chatId;
+  user.telegramUsername = telegram.username;
+  if (user.isModified()) await user.save();
+}
+
 /** Creates a user. A taken email is DUPLICATE_EMAIL. */
 export async function createUser(input: NewUser): Promise<UserDoc> {
   if (await findUserByEmail(input.email)) {

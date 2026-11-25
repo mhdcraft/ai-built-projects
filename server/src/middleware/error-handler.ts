@@ -10,6 +10,7 @@ const DUPLICATE_CODES: Record<string, ErrorCode> = {
   sku: 'DUPLICATE_SKU',
   name: 'DUPLICATE_NAME',
   email: 'DUPLICATE_EMAIL',
+  telegramUserId: 'TELEGRAM_ALREADY_LINKED',
 };
 
 /** Zod issues → `{ field: message }`, first message per field. Path segments are joined with dots. */

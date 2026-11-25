@@ -1,0 +1,269 @@
+import type { OtpPurpose, TelegramStartInput, TelegramVerifyInput } from '@inv/shared';
+import type { Types } from 'mongoose';
+import { env } from '../../config/env.js';
+import { AppError } from '../../errors/app-error.js';
+import { randomCode, randomToken, sha256 } from '../../lib/crypto.js';
+import { sendMessage } from '../../lib/telegram.js';
+import { assertActive } from '../auth/auth.service.js';
+import { issueVerification } from '../auth/email-verification.service.js';
+import type { UserDoc } from '../users/user.model.js';
+import {
+  createUser,
+  findUserByEmail,
+  findUserByTelegramId,
+  updateTelegramProfile,
+} from '../users/user.service.js';
+import { OtpRequest, type OtpRequestDoc } from './otp-request.model.js';
+
+const MINUTE_MS = 60 * 1000;
+const REQUEST_TTL_MS = 5 * MINUTE_MS;
+const MAX_LIFE_MS = 10 * MINUTE_MS;
+const CODE_TTL_MS = 2 * MINUTE_MS;
+const RESEND_COOLDOWN_MS = MINUTE_MS;
+const SIGNUP_DETAILS_TTL_MS = 10 * MINUTE_MS;
+export const MAX_ATTEMPTS = 5;
+
+const PURPOSE_TEXT: Record<OtpPurpose, string> = {
+  login: 'ورود به',
+  signup: 'ثبت‌نام در',
+  link: 'اتصال تلگرام به',
+};
+
+const REPLIES = {
+  invalidLink: 'این پیوند معتبر نیست یا منقضی شده است. از سایت دوباره شروع کنید.',
+  otherAccount: 'این پیوند قبلاً با حساب تلگرام دیگری استفاده شده است.',
+  locked: 'تعداد تلاش‌ها بیش از حد مجاز بود. از سایت دوباره شروع کنید.',
+  verified: 'کد شما پیش‌تر تأیید شده است. ادامه کار را در سایت انجام دهید.',
+  tooSoon: 'کد قبلی همین حالا فرستاده شد. برای دریافت کد تازه یک دقیقه صبر کنید.',
+} as const;
+
+export interface TelegramSender {
+  telegramUserId: string;
+  chatId: string;
+  name: string;
+  username?: string;
+}
+
+const isGone = (request: OtpRequestDoc | null): request is null =>
+  !request || request.consumedAt != null || request.expiresAt.getTime() <= Date.now();
+
+export async function startRequest({ purpose }: TelegramStartInput) {
+  // Linking needs a logged-in user; Profile adds it in slice 5.
+  if (purpose === 'link') throw new AppError('VALIDATION_ERROR');
+  const token = randomToken();
+  const request = await OtpRequest.create({
+    purpose,
+    tokenHash: sha256(token),
+    expiresAt: new Date(Date.now() + REQUEST_TTL_MS),
+  });
+  return {
+    requestId: request._id.toString(),
+    deepLink: `https://t.me/${env.TELEGRAM_BOT_USERNAME}?start=${token}`,
+  };
+}
+
+/**
+ * Puts a fresh code on the request and sends it, in one conditional update so parallel calls cannot
+ * send twice or let a second Telegram account take the request over. Null when it is not allowed.
+ */
+async function sendCode(requestId: Types.ObjectId, sender?: TelegramSender): Promise<OtpRequestDoc | null> {
+  const code = randomCode();
+  const now = Date.now();
+  const codeExpiresAt = new Date(now + CODE_TTL_MS);
+  const request = await OtpRequest.findOneAndUpdate(
+    {
+      _id: requestId,
+      // `null` also matches a request nobody has opened yet.
+      ...(sender && { telegramUserId: { $in: [null, sender.telegramUserId] } }),
+      consumedAt: null,
+      codeVerifiedAt: null,
+      attempts: { $lt: MAX_ATTEMPTS },
+      expiresAt: { $gt: new Date(now) },
+      // Every code gets its full life, and the request never outlives the cap to give it one.
+      createdAt: { $gte: new Date(now - (MAX_LIFE_MS - CODE_TTL_MS)) },
+      $or: [{ resendAvailableAt: null }, { resendAvailableAt: { $lte: new Date(now) } }],
+    },
+    {
+      $set: {
+        codeHash: sha256(code),
+        codeExpiresAt,
+        resendAvailableAt: new Date(now + RESEND_COOLDOWN_MS),
+        ...(sender && {
+          telegramUserId: sender.telegramUserId,
+          telegramChatId: sender.chatId,
+          telegramName: sender.name,
+          telegramUsername: sender.username,
+        }),
+      },
+      $max: { expiresAt: codeExpiresAt },
+    },
+    { new: true },
+  );
+  if (request?.telegramChatId) {
+    const digits = code.replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.charAt(Number(d)));
+    // Not awaited: a slow Telegram must not delay the web request.
+    void sendMessage(
+      request.telegramChatId,
+      `کد ${PURPOSE_TEXT[request.purpose]} «مدیریت انبار»: ${digits}\n\nاین کد تا ۲ دقیقه معتبر است. آن را به هیچ‌کس ندهید.`,
+    );
+  }
+  return request;
+}
+
+/** The bot received `/start <token>`. Every refusal is answered in the chat. */
+export async function openRequest(token: string, sender: TelegramSender): Promise<void> {
+  const request = await OtpRequest.findOne({ tokenHash: sha256(token) });
+  if (!isGone(request) && (await sendCode(request._id, sender))) return;
+
+  // Read again: another /start may have claimed the request in the meantime.
+  const current = await OtpRequest.findOne({ tokenHash: sha256(token) });
+  let reply: string = REPLIES.invalidLink;
+  if (!isGone(current)) {
+    if (current.telegramUserId && current.telegramUserId !== sender.telegramUserId) {
+      reply = REPLIES.otherAccount;
+    } else if (current.attempts >= MAX_ATTEMPTS) reply = REPLIES.locked;
+    else if (current.codeVerifiedAt) reply = REPLIES.verified;
+    else if (current.resendAvailableAt && current.resendAvailableAt.getTime() > Date.now()) {
+      reply = REPLIES.tooSoon;
+    }
+  }
+  await sendMessage(sender.chatId, reply);
+}
+
+/** The request as the polling page sees it; a missing, used or expired one all read as expired. */
+export async function getStatus(requestId: string) {
+  const request = await OtpRequest.findById(requestId);
+  if (isGone(request)) return { status: 'expired' as const };
+  if (request.attempts >= MAX_ATTEMPTS) return { status: 'locked' as const };
+  if (!request.codeHash) return { status: 'waiting' as const };
+  return {
+    status: 'code_sent' as const,
+    resendAvailableAt: request.resendAvailableAt ?? undefined,
+    // Only sign-up needs the name; this route is public.
+    telegramName: request.purpose === 'signup' ? (request.telegramName ?? undefined) : undefined,
+  };
+}
+
+export async function resendCode(requestId: string) {
+  const request = await OtpRequest.findById(requestId);
+  if (isGone(request)) throw new AppError('OTP_EXPIRED');
+  if (request.attempts >= MAX_ATTEMPTS) throw new AppError('OTP_LOCKED');
+  if (!request.codeHash || request.codeVerifiedAt) throw new AppError('VALIDATION_ERROR');
+  if (request.resendAvailableAt && request.resendAvailableAt.getTime() > Date.now()) {
+    throw new AppError('RATE_LIMITED');
+  }
+  if (!(await sendCode(request._id))) throw new AppError('OTP_EXPIRED');
+  return getStatus(requestId);
+}
+
+/**
+ * Compares the code and counts a wrong try in one atomic update, so parallel guesses can never get
+ * more than the allowed number of tries.
+ */
+async function checkCode(requestId: string, code: string): Promise<OtpRequestDoc> {
+  const found = await OtpRequest.findById(requestId);
+  if (isGone(found)) throw new AppError('OTP_EXPIRED');
+  if (found.attempts >= MAX_ATTEMPTS) throw new AppError('OTP_LOCKED');
+  if (!found.codeHash) throw new AppError('OTP_INVALID');
+  // A sign-up whose code was already accepted is only waiting for name and email.
+  if (!found.codeVerifiedAt && (found.codeExpiresAt?.getTime() ?? 0) <= Date.now()) {
+    throw new AppError('OTP_EXPIRED');
+  }
+
+  const hash = sha256(code);
+  const request = await OtpRequest.findOneAndUpdate(
+    { _id: found._id, consumedAt: null, attempts: { $lt: MAX_ATTEMPTS } },
+    [
+      {
+        $set: {
+          attempts: { $cond: [{ $eq: ['$codeHash', hash] }, '$attempts', { $add: ['$attempts', 1] }] },
+        },
+      },
+    ],
+    { new: true },
+  );
+  // Used up or locked by a parallel request since the read above.
+  if (!request) throw new AppError('OTP_LOCKED');
+  if (request.codeHash !== hash) {
+    throw new AppError(request.attempts >= MAX_ATTEMPTS ? 'OTP_LOCKED' : 'OTP_INVALID');
+  }
+  return request;
+}
+
+/** Single use: only one caller gets to consume a request. */
+async function consume(request: OtpRequestDoc, user?: UserDoc): Promise<void> {
+  const result = await OtpRequest.updateOne(
+    { _id: request._id, consumedAt: null },
+    { $set: { consumedAt: new Date(), ...(user && { user: user._id }) } },
+  );
+  if (result.modifiedCount === 0) throw new AppError('OTP_EXPIRED');
+}
+
+async function logIn(request: OtpRequestDoc, telegramUserId: string): Promise<UserDoc> {
+  // Consumed first: whatever the account turns out to be, this code is spent.
+  await consume(request);
+  const user = await findUserByTelegramId(telegramUserId);
+  if (!user) throw new AppError('TELEGRAM_NOT_LINKED');
+  await OtpRequest.updateOne({ _id: request._id }, { $set: { user: user._id } });
+  assertActive(user);
+  await updateTelegramProfile(user, {
+    chatId: request.telegramChatId ?? telegramUserId,
+    username: request.telegramUsername ?? undefined,
+  });
+  return user;
+}
+
+async function signUp(
+  request: OtpRequestDoc,
+  telegramUserId: string,
+  { name, email }: TelegramVerifyInput,
+): Promise<UserDoc> {
+  if (await findUserByTelegramId(telegramUserId)) throw new AppError('TELEGRAM_ALREADY_LINKED');
+
+  // Matches only the first time, so repeating the step cannot keep the request alive.
+  await OtpRequest.updateOne(
+    { _id: request._id, codeVerifiedAt: null },
+    { $set: { codeVerifiedAt: new Date(), expiresAt: new Date(Date.now() + SIGNUP_DETAILS_TTL_MS) } },
+  );
+
+  if (!name || !email) {
+    throw new AppError('VALIDATION_ERROR', {
+      fields: {
+        ...(!name && { name: 'نام را وارد کنید' }),
+        ...(!email && { email: 'ایمیل را وارد کنید' }),
+      },
+    });
+  }
+  // Checked before consuming, so a taken address can be corrected without a new code.
+  if (await findUserByEmail(email)) {
+    throw new AppError('DUPLICATE_EMAIL', { fields: { email: new AppError('DUPLICATE_EMAIL').message } });
+  }
+
+  await consume(request);
+  let user: UserDoc;
+  try {
+    user = await createUser({
+      name,
+      email,
+      telegram: {
+        userId: telegramUserId,
+        chatId: request.telegramChatId ?? telegramUserId,
+        username: request.telegramUsername ?? undefined,
+      },
+    });
+  } catch (err) {
+    await OtpRequest.updateOne({ _id: request._id }, { $unset: { consumedAt: 1 } });
+    throw err;
+  }
+  await issueVerification(user);
+  return user;
+}
+
+/** The purpose comes from the stored request, never from the caller. */
+export async function verifyRequest(input: TelegramVerifyInput) {
+  const request = await checkCode(input.requestId, input.code);
+  const { purpose, telegramUserId } = request;
+  if (purpose === 'link' || !telegramUserId) throw new AppError('VALIDATION_ERROR');
+  if (purpose === 'login') return { purpose, user: await logIn(request, telegramUserId) };
+  return { purpose, user: await signUp(request, telegramUserId, input) };
+}
