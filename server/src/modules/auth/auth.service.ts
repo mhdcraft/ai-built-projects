@@ -4,10 +4,13 @@ import { DUMMY_HASH, verifyPassword } from '../../lib/password.js';
 import { verifyToken } from '../../lib/tokens.js';
 import type { UserDoc } from '../users/user.model.js';
 import { createUser, findUserByEmail, findUserById } from '../users/user.service.js';
+import { issueVerification } from './email-verification.service.js';
 
 /** Sign-up always creates a pending Staff user; only an Admin can activate it. */
-export function signup(input: SignupInput): Promise<UserDoc> {
-  return createUser({ name: input.name, email: input.email, password: input.password });
+export async function signup(input: SignupInput): Promise<UserDoc> {
+  const user = await createUser({ name: input.name, email: input.email, password: input.password });
+  await issueVerification(user);
+  return user;
 }
 
 /**
@@ -40,6 +43,9 @@ export async function getMe(userId: string): Promise<UserDoc> {
 }
 
 function assertActive(user: UserDoc): void {
-  if (user.status === 'pending') throw new AppError('ACCOUNT_PENDING');
   if (user.status === 'rejected') throw new AppError('ACCOUNT_REJECTED');
+  if (user.status === 'pending') {
+    // Verifying is the one thing a pending user can do themselves, so it is reported first.
+    throw new AppError(user.emailVerifiedAt ? 'ACCOUNT_PENDING' : 'EMAIL_NOT_VERIFIED');
+  }
 }

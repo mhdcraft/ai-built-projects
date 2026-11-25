@@ -7,7 +7,9 @@ const optionalString = z.preprocess((v) => (v === '' ? undefined : v), z.string(
 
 // Variables used by later slices (Telegram, mail) and the admin seed are optional here; each task
 // tightens its own variables when it starts using them.
-export const envSchema = z.object({
+const SMTP_KEYS = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'] as const;
+
+const envObject = z.object({
   NODE_ENV: z.enum(['development', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   MONGO_URI: z.string().min(1),
@@ -34,6 +36,19 @@ export const envSchema = z.object({
   ADMIN_PASSWORD: optionalString,
 
   SEED_USER_PASSWORD: optionalString,
+});
+
+export const envSchema = envObject.superRefine((value, ctx) => {
+  // A production deploy that forgets MAIL_DRY_RUN would otherwise log links and never send mail.
+  if (value.NODE_ENV === 'production' && value.MAIL_DRY_RUN) {
+    ctx.addIssue({ code: 'custom', path: ['MAIL_DRY_RUN'], message: 'must be false in production' });
+  }
+  if (value.MAIL_DRY_RUN) return;
+  for (const key of SMTP_KEYS) {
+    if (!value[key]) {
+      ctx.addIssue({ code: 'custom', path: [key], message: 'is required when MAIL_DRY_RUN=false' });
+    }
+  }
 });
 
 export type Env = z.infer<typeof envSchema>;
