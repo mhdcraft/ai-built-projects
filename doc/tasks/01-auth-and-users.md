@@ -20,7 +20,7 @@ Sign-up and login by email + password or Telegram OTP, email verification, httpO
    - Server: env rules for SMTP and production; `lib/crypto.ts` random token and SHA-256; `email-verification.service.ts` (issue, verify, resend); `lib/mailer.ts` (Brevo SMTP, `MAIL_DRY_RUN`), `sendVerificationEmail`; verify token on sign-up; `POST /auth/email/verify`, `/auth/email/resend`; `EMAIL_NOT_VERIFIED` on login.
    - Seed: pending users, verified and not verified.
    - Client: Verify email page (`?token=`); «Check your email» screen; login errors for `ACCOUNT_PENDING`, `ACCOUNT_REJECTED`, `EMAIL_NOT_VERIFIED`; resend button with 60 s countdown in the three places of the sub-PRD.
-3. **Telegram OTP**
+3. **Telegram OTP** (done; end to end with a real phone not yet checked)
    - Before starting: `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` must be non-empty in `server/.env`; stop and ask if not. The bot is reached directly (or by system VPN): no proxy code.
    - Server:
      - `config/env.ts`: the two bot variables are required; `TELEGRAM_WEBHOOK_SECRET` too when `TELEGRAM_MODE=webhook`. `server/.env.example` documents the manual `setWebhook` call.
@@ -71,7 +71,7 @@ Password reset and «Forgot password?» flow (07); the link appears on Login but
 
 - [x] Email sign-up creates a pending user and sends (or logs) a verification email; the link verifies once and fails after use or 24 hours.
 - [ ] Telegram sign-up and login work end to end with the bot in long-polling mode; wrong code ×5 locks the request; resend is blocked for 60 s.
-- [ ] Pending, unverified, and rejected users cannot log in and get the right error code.
+- [x] Pending, unverified, and rejected users cannot log in and get the right error code.
 - [ ] Admin can approve only verified users; cannot reject self or demote the last Admin; Telegram notice sent when linked.
 - [ ] Cookies have the right flags; no token in any response body; refresh-and-retry works on the client.
 - [ ] A blocked user's next request returns 401/403.
@@ -110,5 +110,19 @@ Slices 2 and 3 (settled before implementation; behaviour rules are in the sub-PR
 - No shared contract changes are expected.
 - No spec or ticket issues: the sub-PRD and the slices above serve as both.
 - For slice 4: re-activating a never-verified rejected sign-up would create an active, unverified user. Slice 4 must decide how to handle it.
+
+Slice 3 (Telegram OTP):
+
+- No new code is sent once a request is more than 8 minutes old (`OTP_EXPIRED`, start again), so every sent code gets its full 2 minutes inside the 10-minute cap. The sign-up window after a correct code may run past the cap.
+- A polling failure is logged and not retried; restart the server.
+- A webhook update whose handling fails is logged by message only and answered 200, as polling drops it. The raw grammY error carries the bot token and must never be logged.
+- `OtpRequest` ids are random ObjectIds: the id is the only handle on the public status, resend and verify routes.
+- The `TELEGRAM_NOT_LINKED` and `OTP_LOCKED` messages were reworded on both sides.
+- Switching tabs on Login or Sign up drops a started Telegram flow, as a page refresh does.
+
+Left open by the review of slices 2 and 3:
+
+- A mistyped email at Telegram sign-up strands that Telegram account: the pending user keeps it, so signing up again gives `TELEGRAM_ALREADY_LINKED` and the verification link goes to the wrong address. Needs a rule.
+- The resend countdown relies on the device clock (capped at 60 s); a fast clock shortens it and the server answers `RATE_LIMITED`.
 
 ## Contract changes
