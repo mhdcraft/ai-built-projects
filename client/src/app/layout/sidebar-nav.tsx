@@ -1,10 +1,24 @@
 import { NavLink } from 'react-router';
+import { Badge } from '@/components/ui/badge';
 import { useMe } from '@/features/auth/api';
+import { usePendingCount } from '@/features/users/api';
+import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { NAV_ITEMS } from './nav-items';
 
 interface SidebarNavProps {
   onNavigate?: () => void;
+}
+
+/** Rendered only on the Admin-only Users item, so Staff never ask for the list. */
+function PendingBadge() {
+  const count = usePendingCount();
+  if (count === 0) return null;
+  return (
+    <Badge className="ms-auto" aria-label={`${formatNumber(count)} ثبت‌نام در انتظار`}>
+      {formatNumber(count)}
+    </Badge>
+  );
 }
 
 export function SidebarNav({ onNavigate }: SidebarNavProps) {
@@ -30,6 +44,7 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
         >
           <Icon className="size-4 shrink-0" aria-hidden />
           {label}
+          {to === '/users' && <PendingBadge />}
         </NavLink>
       ))}
     </nav>

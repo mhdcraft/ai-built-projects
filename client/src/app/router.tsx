@@ -3,6 +3,7 @@ import { RedirectIfAuthenticated, RequireAuth, RequireRole } from '@/features/au
 import { LoginPage } from '@/features/auth/pages/login-page';
 import { SignupPage } from '@/features/auth/pages/signup-page';
 import { VerifyEmailPage } from '@/features/auth/pages/verify-email-page';
+import { UsersPage } from '@/features/users/pages/users-page';
 import { AppShell } from './layout/app-shell';
 import { AuthLayout } from './layout/auth-layout';
 import { NotFoundPage } from './not-found-page';
@@ -20,10 +21,7 @@ const appPages: { path: string; title: string }[] = [
   { path: '/profile', title: 'پروفایل' },
 ];
 
-const adminPages: { path: string; title: string }[] = [
-  { path: '/users', title: 'کاربران' },
-  { path: '/settings', title: 'تنظیمات' },
-];
+const adminPages: { path: string; title: string }[] = [{ path: '/settings', title: 'تنظیمات' }];
 
 // Public pages that need no session. Their real pages come in later slices and tasks.
 const publicPages: { path: string; title: string }[] = [
@@ -60,7 +58,10 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           ...appPages.map(placeholder),
-          { element: <RequireRole role="admin" />, children: adminPages.map(placeholder) },
+          {
+            element: <RequireRole role="admin" />,
+            children: [{ path: '/users', element: <UsersPage /> }, ...adminPages.map(placeholder)],
+          },
         ],
       },
     ],

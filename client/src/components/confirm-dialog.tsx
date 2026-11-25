@@ -16,6 +16,8 @@ interface ConfirmDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: ReactNode;
+  /** Extra controls under the description, e.g. a role picker. */
+  children?: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   /** Red confirm button for archive, reject, block. */
@@ -31,6 +33,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
+  children,
   confirmLabel = 'تأیید',
   cancelLabel = 'انصراف',
   destructive = false,
@@ -44,6 +47,7 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction

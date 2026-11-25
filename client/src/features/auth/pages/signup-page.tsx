@@ -24,7 +24,8 @@ type SignupFormValues = z.input<typeof signupFormSchema>;
 
 export function SignupPage() {
   const signup = useSignup();
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<{ email: string; viaTelegram: boolean } | null>(null);
+  const [tab, setTab] = useState('email');
 
   const form = useForm<SignupFormValues, unknown, z.output<typeof signupFormSchema>>({
     mode: 'onTouched',
@@ -39,7 +40,7 @@ export function SignupPage() {
     signup.mutate(
       { name, email, password },
       {
-        onSuccess: (user) => setSentTo(user.email),
+        onSuccess: (user) => setSentTo({ email: user.email, viaTelegram: false }),
         onError: (error) => {
           if (!applyFieldErrors(error, form.setError, ['name', 'email', 'password'])) toastError(error);
         },
@@ -47,7 +48,14 @@ export function SignupPage() {
     );
   });
 
-  if (sentTo) return <CheckEmail email={sentTo} />;
+  if (sentTo) {
+    return (
+      <CheckEmail
+        email={sentTo.email}
+        onSignUpAgain={sentTo.viaTelegram ? () => setSentTo(null) : undefined}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -56,13 +64,13 @@ export function SignupPage() {
         <p className="text-sm text-muted-foreground">پس از ثبت‌نام، مدیر حساب شما را بررسی می‌کند</p>
       </div>
 
-      <Tabs defaultValue="email" className="gap-6">
+      <Tabs value={tab} onValueChange={setTab} className="gap-6">
         <TabsList className="w-full">
           <TabsTrigger value="telegram">تلگرام</TabsTrigger>
           <TabsTrigger value="email">ایمیل</TabsTrigger>
         </TabsList>
         <TabsContent value="telegram">
-          <TelegramFlow purpose="signup" onSignedUp={setSentTo} />
+          <TelegramFlow purpose="signup" onSignedUp={(email) => setSentTo({ email, viaTelegram: true })} />
         </TabsContent>
         <TabsContent value="email">
           <Form {...form}>
