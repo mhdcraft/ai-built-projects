@@ -1,16 +1,20 @@
 import {
   meDto,
   neutralMessageDto,
+  telegramStartDto,
+  telegramStatusSchema,
   userDto,
   type EmailResendInput,
   type LoginInput,
   type SignupInput,
+  type TelegramStartInput,
+  type TelegramVerifyInput,
   type UserDto,
 } from '@inv/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { apiClient } from '@/lib/api-client';
-import { authKeys } from '@/lib/query-keys';
+import { authKeys, telegramKeys } from '@/lib/query-keys';
 
 export const meKey = [...authKeys.all, 'me'] as const;
 
@@ -66,6 +70,52 @@ export function useResendVerification() {
   return useMutation({
     mutationFn: (input: EmailResendInput) =>
       apiClient.post('/auth/email/resend', input, { schema: neutralMessageDto }),
+  });
+}
+
+/** Creates the Telegram request and returns its deep link. */
+export function useTelegramStart() {
+  return useMutation({
+    mutationFn: (input: TelegramStartInput) =>
+      apiClient.post('/auth/telegram/start', input, { schema: telegramStartDto }),
+  });
+}
+
+/** Polls every 2 s until the request is over (`expired` or `locked`). */
+export function useTelegramStatus(requestId: string, { enabled }: { enabled: boolean }) {
+  return useQuery({
+    queryKey: telegramKeys.detail(requestId),
+    queryFn: ({ signal }) =>
+      apiClient.get(`/auth/telegram/${requestId}`, { schema: telegramStatusSchema, signal }),
+    enabled,
+    staleTime: 0,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === 'expired' || status === 'locked' ? false : 2000;
+    },
+  });
+}
+
+export function useTelegramResend(requestId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiClient.post(`/auth/telegram/${requestId}/resend`, undefined, { schema: telegramStatusSchema }),
+    onSuccess: (status) => {
+      queryClient.setQueryData(telegramKeys.detail(requestId), status);
+    },
+  });
+}
+
+/** Logs in (the user comes back active) or creates a pending user, who is not logged in. */
+export function useTelegramVerify() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: TelegramVerifyInput) =>
+      apiClient.post('/auth/telegram/verify', input, { schema: userDto }),
+    onSuccess: (user: UserDto) => {
+      if (user.status === 'active') queryClient.setQueryData(meKey, user);
+    },
   });
 }
 

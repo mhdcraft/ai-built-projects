@@ -6,9 +6,11 @@ import { Link, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiError } from '@/lib/api-client';
 import { useLogin } from '../api';
 import { ResendVerification } from '../components/resend-verification';
+import { TelegramFlow } from '../components/telegram-flow';
 import { applyFieldErrors, toastError } from '../form-errors';
 import { useReturnPath } from '../return-path';
 
@@ -56,65 +58,77 @@ export function LoginPage() {
         <p className="text-sm text-muted-foreground">برای ادامه وارد حساب خود شوید</p>
       </div>
 
-      <Form {...form}>
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>ایمیل</FormLabel>
-                <FormControl>
-                  <Input type="email" dir="ltr" autoComplete="email" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>رمز عبور</FormLabel>
-                <FormControl>
-                  <Input type="password" dir="ltr" autoComplete="current-password" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <Tabs defaultValue="email" className="gap-6">
+        <TabsList className="w-full">
+          <TabsTrigger value="telegram">تلگرام</TabsTrigger>
+          <TabsTrigger value="email">ایمیل</TabsTrigger>
+        </TabsList>
+        <TabsContent value="telegram">
+          <TelegramFlow purpose="login" />
+        </TabsContent>
+        <TabsContent value="email" className="space-y-6">
+          <Form {...form}>
+            <form onSubmit={onSubmit} className="space-y-4" noValidate>
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ایمیل</FormLabel>
+                    <FormControl>
+                      <Input type="email" dir="ltr" autoComplete="email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>رمز عبور</FormLabel>
+                    <FormControl>
+                      <Input type="password" dir="ltr" autoComplete="current-password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          {refusal && (
-            <p
-              role="alert"
-              className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-            >
-              {refusal.message}
-            </p>
+              {refusal && (
+                <p
+                  role="alert"
+                  className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                >
+                  {refusal.message}
+                </p>
+              )}
+
+              <Button type="submit" className="w-full" disabled={login.isPending}>
+                {login.isPending ? 'در حال ورود…' : 'ورود'}
+              </Button>
+            </form>
+          </Form>
+
+          {refusal?.unverifiedEmail && (
+            <ResendVerification key={refusal.unverifiedEmail} email={refusal.unverifiedEmail} />
           )}
 
-          <Button type="submit" className="w-full" disabled={login.isPending}>
-            {login.isPending ? 'در حال ورود…' : 'ورود'}
-          </Button>
-        </form>
-      </Form>
+          <p className="text-center text-sm">
+            <Link to="/forgot-password" className="text-primary hover:underline">
+              رمز عبور را فراموش کرده‌اید؟
+            </Link>
+          </p>
+        </TabsContent>
+      </Tabs>
 
-      {refusal?.unverifiedEmail && (
-        <ResendVerification key={refusal.unverifiedEmail} email={refusal.unverifiedEmail} />
-      )}
-
-      <div className="space-y-2 text-center text-sm">
-        <Link to="/forgot-password" className="text-primary hover:underline">
-          رمز عبور را فراموش کرده‌اید؟
+      <p className="text-center text-sm text-muted-foreground">
+        حساب ندارید؟{' '}
+        <Link to="/signup" className="text-primary hover:underline">
+          ثبت‌نام
         </Link>
-        <p className="text-muted-foreground">
-          حساب ندارید؟{' '}
-          <Link to="/signup" className="text-primary hover:underline">
-            ثبت‌نام
-          </Link>
-        </p>
-      </div>
+      </p>
     </div>
   );
 }

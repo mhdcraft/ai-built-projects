@@ -13,6 +13,8 @@ export function createQueryKeys<const R extends string>(resource: R) {
 }
 
 export const authKeys = createQueryKeys('auth');
+/** `detail(requestId)` is the polled status of one Telegram request. */
+export const telegramKeys = createQueryKeys('telegram');
 export const userKeys = createQueryKeys('users');
 export const categoryKeys = createQueryKeys('categories');
 export const supplierKeys = createQueryKeys('suppliers');

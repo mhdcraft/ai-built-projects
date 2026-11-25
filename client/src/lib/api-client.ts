@@ -66,7 +66,13 @@ export function toApiError(error: unknown): unknown {
 // --- Session refresh -----------------------------------------------------------------------------
 
 /** Auth form routes: a 401 here means "wrong credentials", not "session expired". */
-const NO_REFRESH_URLS = new Set(['/auth/login', '/auth/signup', '/auth/refresh', '/auth/logout']);
+const NO_REFRESH_URLS = new Set([
+  '/auth/login',
+  '/auth/signup',
+  '/auth/telegram/verify',
+  '/auth/refresh',
+  '/auth/logout',
+]);
 
 let onSessionExpired: () => void = () => {};
 

@@ -7,8 +7,10 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSignup } from '../api';
 import { CheckEmail } from '../components/check-email';
+import { TelegramFlow } from '../components/telegram-flow';
 import { applyFieldErrors, toastError } from '../form-errors';
 
 // `confirmPassword` exists only in the form; the API never sees it.
@@ -54,66 +56,77 @@ export function SignupPage() {
         <p className="text-sm text-muted-foreground">پس از ثبت‌نام، مدیر حساب شما را بررسی می‌کند</p>
       </div>
 
-      <Form {...form}>
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>نام و نام خانوادگی</FormLabel>
-                <FormControl>
-                  <Input autoComplete="name" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>ایمیل</FormLabel>
-                <FormControl>
-                  <Input type="email" dir="ltr" autoComplete="email" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="password"
-            rules={{ deps: confirmTouched ? ['confirmPassword'] : [] }}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>رمز عبور</FormLabel>
-                <FormControl>
-                  <Input type="password" dir="ltr" autoComplete="new-password" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="confirmPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>تکرار رمز عبور</FormLabel>
-                <FormControl>
-                  <Input type="password" dir="ltr" autoComplete="new-password" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit" className="w-full" disabled={signup.isPending}>
-            {signup.isPending ? 'در حال ثبت‌نام…' : 'ثبت‌نام'}
-          </Button>
-        </form>
-      </Form>
+      <Tabs defaultValue="email" className="gap-6">
+        <TabsList className="w-full">
+          <TabsTrigger value="telegram">تلگرام</TabsTrigger>
+          <TabsTrigger value="email">ایمیل</TabsTrigger>
+        </TabsList>
+        <TabsContent value="telegram">
+          <TelegramFlow purpose="signup" onSignedUp={setSentTo} />
+        </TabsContent>
+        <TabsContent value="email">
+          <Form {...form}>
+            <form onSubmit={onSubmit} className="space-y-4" noValidate>
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>نام و نام خانوادگی</FormLabel>
+                    <FormControl>
+                      <Input autoComplete="name" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ایمیل</FormLabel>
+                    <FormControl>
+                      <Input type="email" dir="ltr" autoComplete="email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="password"
+                rules={{ deps: confirmTouched ? ['confirmPassword'] : [] }}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>رمز عبور</FormLabel>
+                    <FormControl>
+                      <Input type="password" dir="ltr" autoComplete="new-password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>تکرار رمز عبور</FormLabel>
+                    <FormControl>
+                      <Input type="password" dir="ltr" autoComplete="new-password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full" disabled={signup.isPending}>
+                {signup.isPending ? 'در حال ثبت‌نام…' : 'ثبت‌نام'}
+              </Button>
+            </form>
+          </Form>
+        </TabsContent>
+      </Tabs>
 
       <p className="text-center text-sm text-muted-foreground">
         قبلاً ثبت‌نام کرده‌اید؟{' '}
