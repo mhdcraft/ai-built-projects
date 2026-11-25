@@ -6,6 +6,7 @@ import {
   userDto,
   type EmailResendInput,
   type LoginInput,
+  type ProfileUpdateInput,
   type SignupInput,
   type TelegramStartInput,
   type TelegramVerifyInput,
@@ -13,8 +14,8 @@ import {
 } from '@inv/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { apiClient } from '@/lib/api-client';
-import { authKeys, telegramKeys } from '@/lib/query-keys';
+import { apiClient, refreshSession } from '@/lib/api-client';
+import { authKeys, telegramKeys, userKeys } from '@/lib/query-keys';
 
 export const meKey = [...authKeys.all, 'me'] as const;
 
@@ -107,8 +108,11 @@ export function useTelegramResend(requestId: string) {
   });
 }
 
-/** Logs in (the user comes back active) or creates a pending user, who is not logged in. */
-export function useTelegramVerify() {
+/**
+ * Logs in or links (the user comes back active) or creates a pending user, who is not logged in.
+ * `onVerified` still runs when the new `me` has already replaced the component that submitted.
+ */
+export function useTelegramVerify({ onVerified }: { onVerified?: () => void } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: TelegramVerifyInput) =>
@@ -117,8 +121,35 @@ export function useTelegramVerify() {
     onMutate: ({ requestId }) => queryClient.cancelQueries({ queryKey: telegramKeys.detail(requestId) }),
     onSuccess: (user: UserDto) => {
       if (user.status === 'active') queryClient.setQueryData(meKey, user);
+      onVerified?.();
     },
   });
+}
+
+function useProfileUpdate(afterSave?: () => Promise<void>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: ProfileUpdateInput) => {
+      const user = await apiClient.patch('/profile', input, { schema: userDto });
+      await afterSave?.();
+      return user;
+    },
+    onSuccess: (user: UserDto) => {
+      queryClient.setQueryData(meKey, user);
+      // The Users page shows names too.
+      void queryClient.invalidateQueries({ queryKey: userKeys.all });
+    },
+  });
+}
+
+export function useUpdateName() {
+  return useProfileUpdate();
+}
+
+export function useChangePassword() {
+  // The password is already changed, so a failed refresh must not report the change as failed; an
+  // expired session shows itself on the next request.
+  return useProfileUpdate(() => refreshSession().catch(() => undefined));
 }
 
 export function useLogout() {

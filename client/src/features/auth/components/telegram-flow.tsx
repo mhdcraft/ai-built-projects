@@ -6,14 +6,20 @@ import { useTelegramStart } from '../api';
 import { toastError } from '../form-errors';
 import { TelegramAttempt } from './telegram-attempt';
 
+const LABELS: Record<OtpPurpose, string> = {
+  login: 'ورود با تلگرام',
+  signup: 'ثبت‌نام با تلگرام',
+  link: 'اتصال تلگرام',
+};
+
 export interface TelegramFlowProps {
-  purpose: Extract<OtpPurpose, 'login' | 'signup'>;
+  purpose: OtpPurpose;
   /** Called with the new account's email after a Telegram sign-up. */
   onSignedUp?: (email: string) => void;
 }
 
 /**
- * Telegram login and sign-up: button → deep link and QR → code → (sign-up) name and email.
+ * Telegram login, sign-up and linking: button → deep link and QR → code → (sign-up) name and email.
  * Nothing is created until the button is pressed, and a page refresh drops the attempt.
  */
 export function TelegramFlow({ purpose, onSignedUp }: TelegramFlowProps) {
@@ -32,7 +38,7 @@ export function TelegramFlow({ purpose, onSignedUp }: TelegramFlowProps) {
     );
   }
 
-  const label = purpose === 'login' ? 'ورود با تلگرام' : 'ثبت‌نام با تلگرام';
+  const label = LABELS[purpose];
   return (
     <div className="space-y-4 text-center">
       <p className="text-sm text-muted-foreground">ربات تلگرام یک کد شش‌رقمی برای شما می‌فرستد.</p>

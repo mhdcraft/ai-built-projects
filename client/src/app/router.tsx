@@ -1,6 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RedirectIfAuthenticated, RequireAuth, RequireRole } from '@/features/auth/components/guards';
 import { LoginPage } from '@/features/auth/pages/login-page';
+import { ProfilePage } from '@/features/auth/pages/profile-page';
 import { SignupPage } from '@/features/auth/pages/signup-page';
 import { VerifyEmailPage } from '@/features/auth/pages/verify-email-page';
 import { UsersPage } from '@/features/users/pages/users-page';
@@ -18,7 +19,6 @@ const appPages: { path: string; title: string }[] = [
   { path: '/suppliers', title: 'تأمین‌کنندگان' },
   { path: '/movements', title: 'گردش موجودی' },
   { path: '/archived', title: 'بایگانی' },
-  { path: '/profile', title: 'پروفایل' },
 ];
 
 const adminPages: { path: string; title: string }[] = [{ path: '/settings', title: 'تنظیمات' }];
@@ -58,6 +58,7 @@ export const routes: RouteObject[] = [
         element: <AppShell />,
         children: [
           ...appPages.map(placeholder),
+          { path: '/profile', element: <ProfilePage /> },
           {
             element: <RequireRole role="admin" />,
             children: [{ path: '/users', element: <UsersPage /> }, ...adminPages.map(placeholder)],

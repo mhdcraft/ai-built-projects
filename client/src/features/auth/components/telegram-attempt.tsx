@@ -35,7 +35,9 @@ interface TelegramAttemptProps extends TelegramFlowProps {
 }
 
 export function TelegramAttempt({ purpose, attempt, onSignedUp, onRestart }: TelegramAttemptProps) {
-  const verify = useTelegramVerify();
+  const verify = useTelegramVerify({
+    onVerified: purpose === 'link' ? () => toast.success('تلگرام به حساب شما متصل شد') : undefined,
+  });
   const [refusal, setRefusal] = useState<ApiError | null>(null);
   /** A sign-up code the server accepted; name and email are asked for next. */
   const [acceptedCode, setAcceptedCode] = useState<string | null>(null);
@@ -91,7 +93,7 @@ export function TelegramAttempt({ purpose, attempt, onSignedUp, onRestart }: Tel
             <Link to="/signup">ثبت‌نام</Link>
           </Button>
         )}
-        {refusal.code === 'TELEGRAM_ALREADY_LINKED' && (
+        {refusal.code === 'TELEGRAM_ALREADY_LINKED' && purpose === 'signup' && (
           <Button asChild className="w-full">
             <Link to="/login">ورود</Link>
           </Button>

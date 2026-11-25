@@ -66,13 +66,13 @@ export function toApiError(error: unknown): unknown {
 // --- Session refresh -----------------------------------------------------------------------------
 
 /** Auth form routes: a 401 here means "wrong credentials", not "session expired". */
-const NO_REFRESH_URLS = new Set([
-  '/auth/login',
-  '/auth/signup',
-  '/auth/telegram/verify',
-  '/auth/refresh',
-  '/auth/logout',
-]);
+const NO_REFRESH_URLS = new Set(['/auth/login', '/auth/signup', '/auth/refresh', '/auth/logout']);
+
+/**
+ * Routes whose account-state refusals are an answer about the attempt, not the end of the session.
+ * Telegram verify is not in the set above: linking has a session, which a 401 should still refresh.
+ */
+const NO_EXPIRY_URLS = new Set([...NO_REFRESH_URLS, '/auth/telegram/verify']);
 
 let onSessionExpired: () => void = () => {};
 
@@ -83,8 +83,11 @@ export function setSessionExpiredHandler(handler: () => void): void {
 
 let refreshInFlight: Promise<void> | null = null;
 
-/** Parallel requests that hit a 401 together wait for one refresh call. */
-function refreshSession(): Promise<void> {
+/**
+ * New session cookies, used after a 401 and after a password change. Parallel callers wait for one
+ * refresh call.
+ */
+export function refreshSession(): Promise<void> {
   refreshInFlight ??= http
     .post('/auth/refresh')
     .then(() => undefined)
@@ -119,7 +122,7 @@ http.interceptors.response.use(undefined, async (error: unknown) => {
   if (
     apiError instanceof ApiError &&
     (apiError.code === 'ACCOUNT_REJECTED' || apiError.code === 'ACCOUNT_PENDING') &&
-    !NO_REFRESH_URLS.has(url)
+    !NO_EXPIRY_URLS.has(url)
   ) {
     onSessionExpired();
   }
