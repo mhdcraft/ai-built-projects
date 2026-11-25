@@ -3,10 +3,12 @@ import type { NewUser } from '../../modules/users/user.service.js';
 type SeedUser = Omit<NewUser, 'password'> & {
   /** No password: this person can only log in through Telegram. */
   telegramOnly?: boolean;
+  /** Created active, then blocked by the seeded Admin. */
+  blocked?: boolean;
 };
 
 /**
- * Dev demo users (a later slice adds rejected users). The first one is the default dev Admin: log in with `admin@example.test`
+ * Dev demo users. The first one is the default dev Admin: log in with `admin@example.test`
  * and SEED_USER_PASSWORD.
  */
 export const SEED_USERS: readonly SeedUser[] = [
@@ -37,4 +39,20 @@ export const SEED_USERS: readonly SeedUser[] = [
   { name: 'رضا حیدری', email: 'pending1@example.test', role: 'staff', status: 'pending', verified: true },
   { name: 'نرگس صادقی', email: 'pending2@example.test', role: 'staff', status: 'pending', verified: true },
   { name: 'امیر جعفری', email: 'pending3@example.test', role: 'staff', status: 'pending', verified: false },
+  // A declined sign-up that never verified (cannot be re-activated), and a blocked former Staff.
+  {
+    name: 'سمیرا قاسمی',
+    email: 'rejected1@example.test',
+    role: 'staff',
+    status: 'rejected',
+    verified: false,
+  },
+  {
+    name: 'بهنام شریفی',
+    email: 'rejected2@example.test',
+    role: 'staff',
+    status: 'active',
+    verified: true,
+    blocked: true,
+  },
 ];
