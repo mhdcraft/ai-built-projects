@@ -1,6 +1,6 @@
 # 01 — Auth and users
 
-Status: todo · Sub-PRD: [01-auth-and-users](../prds/01-auth-and-users.md) · Depends on: T00 · Branch: `feat/01-auth-and-users`
+Status: in progress · Sub-PRD: [01-auth-and-users](../prds/01-auth-and-users.md) · Depends on: T00 · Branch: `feat/01-auth-and-users`
 
 ## Goal
 
@@ -12,11 +12,11 @@ Sign-up and login by email + password or Telegram OTP, email verification, httpO
 
 ## Slices
 
-1. **Email sign-up, login and session** (done; `seed -- --reset` still to be run against the local MongoDB)
+1. **Email sign-up, login and session** (done)
    - Server: User model and indexes; `lib/tokens.ts` (sign, verify, set and clear cookies); `POST /auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me`; `requireAuth`, `requireRole('admin')`; rate limits on public routes; `npm run seed:admin`.
    - Seed: `users.seed.ts` with the seeded Admin and active Staff.
    - Client: `api-client` 401 → refresh once (shared promise) → retry → Login; `useMe()`; `RequireAuth`, `RequireRole`; Login page Email tab; Sign up page Email tab; logout in the header; Admin-only sidebar items.
-2. **Email verification**
+2. **Email verification** (done; real Brevo delivery not yet checked)
    - Server: env rules for SMTP and production; `lib/crypto.ts` random token and SHA-256; `email-verification.service.ts` (issue, verify, resend); `lib/mailer.ts` (Brevo SMTP, `MAIL_DRY_RUN`), `sendVerificationEmail`; verify token on sign-up; `POST /auth/email/verify`, `/auth/email/resend`; `EMAIL_NOT_VERIFIED` on login.
    - Seed: pending users, verified and not verified.
    - Client: Verify email page (`?token=`); «Check your email» screen; login errors for `ACCOUNT_PENDING`, `ACCOUNT_REJECTED`, `EMAIL_NOT_VERIFIED`; resend button with 60 s countdown in the three places of the sub-PRD.
@@ -69,7 +69,7 @@ Password reset and «Forgot password?» flow (07); the link appears on Login but
 
 ## Acceptance
 
-- [ ] Email sign-up creates a pending user and sends (or logs) a verification email; the link verifies once and fails after use or 24 hours.
+- [x] Email sign-up creates a pending user and sends (or logs) a verification email; the link verifies once and fails after use or 24 hours.
 - [ ] Telegram sign-up and login work end to end with the bot in long-polling mode; wrong code ×5 locks the request; resend is blocked for 60 s.
 - [ ] Pending, unverified, and rejected users cannot log in and get the right error code.
 - [ ] Admin can approve only verified users; cannot reject self or demote the last Admin; Telegram notice sent when linked.
