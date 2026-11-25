@@ -113,6 +113,8 @@ export function useTelegramVerify() {
   return useMutation({
     mutationFn: (input: TelegramVerifyInput) =>
       apiClient.post('/auth/telegram/verify', input, { schema: userDto }),
+    // A poll already on its way could land after the request is consumed and report it expired.
+    onMutate: ({ requestId }) => queryClient.cancelQueries({ queryKey: telegramKeys.detail(requestId) }),
     onSuccess: (user: UserDto) => {
       if (user.status === 'active') queryClient.setQueryData(meKey, user);
     },

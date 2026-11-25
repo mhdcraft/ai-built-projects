@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { emailResendSchema, type EmailResendInput } from '@inv/shared';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,19 @@ import { useCountdown } from '../use-countdown';
 
 const COOLDOWN_SECONDS = 60;
 
+// Kept outside the component, which Login unmounts on every submit and tab switch. A countdown that
+// restarted would offer a send the server silently ignores.
+const cooldownEnds = new Map<string, number>();
+
+function secondsLeft(email: string | undefined): number {
+  const end = email === undefined ? undefined : cooldownEnds.get(email);
+  return end === undefined ? 0 : Math.max(0, Math.ceil((end - Date.now()) / 1000));
+}
+
+function rememberSend(email: string): void {
+  cooldownEnds.set(email, Date.now() + COOLDOWN_SECONDS * 1000);
+}
+
 interface ResendVerificationProps {
   /** The address to send to. Without it, the person types one. */
   email?: string;
@@ -21,7 +35,11 @@ interface ResendVerificationProps {
 
 export function ResendVerification({ email, justSent = false }: ResendVerificationProps) {
   const resend = useResendVerification();
-  const { remaining, start } = useCountdown(justSent ? COOLDOWN_SECONDS : 0);
+  const { remaining, start } = useCountdown(justSent ? COOLDOWN_SECONDS : secondsLeft(email));
+
+  useEffect(() => {
+    if (justSent && email !== undefined) rememberSend(email);
+  }, [justSent, email]);
 
   const form = useForm<EmailResendInput>({
     mode: 'onTouched',
@@ -33,6 +51,7 @@ export function ResendVerification({ email, justSent = false }: ResendVerificati
     resend.mutate(input, {
       onSuccess: ({ message }) => {
         toast.success(message);
+        rememberSend(input.email);
         start(COOLDOWN_SECONDS);
       },
       onError: (error) => {
