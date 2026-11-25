@@ -41,7 +41,7 @@ Sign-up and login by email + password or Telegram OTP, email verification, httpO
      - shadcn `Tabs` on Login and Sign up, Email open by default.
    - End to end (needs a phone): sign up with a real Telegram, verify the email from the log, set `status: 'active'` in Compass, log in.
    - After this slice: one `/code-review` over slices 2 and 3 (diff from `0681fc6`) and its fixes. Slice 2 gets no separate review.
-4. **Users admin** (behaviour rules are in the sub-PRD, «Admin actions»)
+4. **Users admin** (done; Telegram notices and the sign-up replacement not yet checked with a real phone) (behaviour rules are in the sub-PRD, «Admin actions»)
    - Server (`modules/users/`): `user.routes.ts`, `user.controller.ts`, `user-admin.service.ts`.
      - `GET /users`: `status`, `search` (escaped, name or email), sort `{ createdAt: -1, _id: -1 }`.
      - `PATCH /users/:id`: self → `FORBIDDEN`; `role` with reject or block → `VALIDATION_ERROR`; one conditional update (approve: pending + verified; reject: pending; block: active; reactivate: rejected + verified; role only: active). No match: `NOT_FOUND`, `EMAIL_NOT_VERIFIED` or `VALIDATION_ERROR`. Same role → 200, no notice.
@@ -81,9 +81,9 @@ Password reset and «Forgot password?» flow (07); the link appears on Login but
 - [x] Pending, unverified, and rejected users cannot log in and get the right error code.
 - [ ] Admin can approve only verified users; cannot reject self or demote the last Admin; Telegram notice sent when linked.
 - [ ] Cookies have the right flags; no token in any response body; refresh-and-retry works on the client.
-- [ ] A blocked user's next request returns 401/403.
+- [x] A blocked user's next request returns 401/403.
 - [ ] Profile can link Telegram and change password.
-- [ ] `npm run seed -w @inv/server -- --reset` creates every user in the table; a second run changes nothing; the Users page shows data in all three tabs.
+- [x] `npm run seed -w @inv/server -- --reset` creates every user in the table; a second run changes nothing; the Users page shows data in all three tabs.
 - [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
