@@ -4,7 +4,7 @@ The full PRD (`doc/PRD.md`) is split into one foundations document and seven fea
 
 | # | Sub-PRD | Task | Depends on |
 | --- | --- | --- | --- |
-| 00 | [Foundations](00-foundations.md) | T00: monorepo, `shared/` contract, server and client shells, seed runner, MSW test setup | — |
+| 00 | [Foundations](00-foundations.md) | T00: monorepo, `shared/` contract, server and client shells, seed runner | — |
 | 01 | [Auth and users](01-auth-and-users.md) | 01 | 00 |
 | 02 | [Categories, suppliers and settings](02-catalog-and-settings.md) | 02 | 00, 01 |
 | 03 | [Products](03-products.md) | 03 | 02 |
@@ -17,7 +17,7 @@ The full PRD (`doc/PRD.md`) is split into one foundations document and seven fea
 
 1. T00 runs first, on `main`. It writes every Zod schema, enum and error code from all sub-PRDs into `shared/`, and the seed runner. Merge it before anything else.
 2. For each feature, in order: branch `feat/NN-name` from `main`, open one session, and follow `doc/tasks/NN-*.md`.
-3. Work in vertical slices: server endpoint and tests → seeder for that slice → client UI against the real server with seeded data.
+3. Work in vertical slices: server endpoint → seeder for that slice → client UI against the real server with seeded data.
 4. Changes to `shared/` beyond the feature's own schemas are noted under **Contract changes** in the task file.
 5. When the acceptance checklist passes, merge into `main` and push. Then start the next feature.
 

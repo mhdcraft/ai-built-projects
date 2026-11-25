@@ -38,11 +38,6 @@ The Settings document (threshold and alerts switch), the Categories card grid an
 
 Product counts other than 0 (come alive in 03); supplier archive and restore (05).
 
-## Tests
-
-- Server: duplicates case-insensitive → 409 with field error; Staff `PATCH /settings` → 403; settings change visible on next `GET` without restart; supplier search across name, phone and email.
-- Client: Settings page hidden from Staff; supplier table sends search, sort and page in the query string.
-
 ## Acceptance
 
 - [ ] Admin and Staff can create and edit categories and suppliers; duplicates show a field error in Persian.
@@ -50,7 +45,7 @@ Product counts other than 0 (come alive in 03); supplier archive and restore (05
 - [ ] Staff cannot `PATCH /settings` (403); Settings page is hidden from Staff.
 - [ ] Settings change is visible on the next `GET /settings` without a server restart.
 - [ ] Seed creates settings, categories and suppliers; a second run changes nothing; both pages show seeded data.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
+- [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

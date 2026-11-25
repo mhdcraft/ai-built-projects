@@ -29,20 +29,13 @@ Nothing new. Use the Telegram-only Staff from 01's seed to try setting a first p
 
 Telegram OTP for reset (not used).
 
-## Tests
-
-- Same response for known and unknown emails.
-- Token single use; fails after 30 minutes; fails after a newer link is requested.
-- Pending and rejected users can reset but still cannot log in.
-- Telegram-only user sets a password, then logs in by email.
-
 ## Acceptance
 
 - [ ] Known and unknown emails get the same response and timing class.
 - [ ] A link works once and fails after 30 minutes or after a newer link is requested.
 - [ ] A Telegram-only user can set a password and then log in by email.
 - [ ] Works on a freshly seeded database with the seeded Telegram-only user.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
+- [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

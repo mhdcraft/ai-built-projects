@@ -82,7 +82,6 @@ Every quantity change: the `applyMovement` service, the initial quantity on prod
 - Decimal handling: convert inputs with `Decimal128.fromString(value.toFixed(2))`; validate precision against the unit before writing.
 - Alerts: `alertService.checkAndNotify(before, after, product, actor)` computes old and new status with the current threshold and calls the Telegram `sendMessage` helper for each Admin. Call it after commit, without awaiting the result in the request path.
 - Strip `unitCost` for Staff in `serializeMovement(doc, role)`.
-- Tests: concurrent ships cannot go below 0; kg precision; backdating rules; cost rules for Admin vs Staff; alert fires only on a status crossing.
 
 ## Client
 

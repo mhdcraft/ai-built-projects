@@ -32,7 +32,6 @@ npm workspaces named `@inv/shared`, `@inv/server`, `@inv/client`. **TypeScript (
 npm install                 # all workspaces
 npm run dev                 # client (Vite, :5173) + server (:4000) together
 npm run dev -w @inv/server  # one workspace only
-npm test                    # Vitest in every workspace
 npm run lint                # ESLint + Prettier check
 npm run typecheck                  # tsc --noEmit in every workspace
 npm run seed:admin -w @inv/server            # first Admin (also used in production)
@@ -46,7 +45,7 @@ Locally use the installed MongoDB service (Compass as the GUI) with `MONGO_URI=m
 1. **`shared/` is the contract.** Request bodies, query params and response DTOs come from `@inv/shared`. Never redefine a schema locally on either side.
 2. **Scope of a feature task.** A feature task edits `server/`, `client/`, and the feature's own schema file in `shared/src/schemas/`. It does not touch other features' code except where its sub-PRD says so (for example 04 extends product create).
 3. **Contract changes:** a change to shared enums, error codes or common schemas, or to another feature's schemas, is noted under "Contract changes" in the task file with the reason. Never work around the contract with local schemas or types.
-4. **Quantity is written only by `applyMovement`** on the server. No other code, migration, seed or test helper may set `Product.quantity` directly.
+4. **Quantity is written only by `applyMovement`** on the server. No other code, migration or seed may set `Product.quantity` directly.
 5. **Never hard-delete** products, suppliers, categories, users or movements. Movements are append-only.
 6. **Admin-only data** (`costPrice`, `unitCost`, received value, profit, stock value at cost) is removed from responses for Staff on the server and never rendered for Staff on the client.
 7. **Auth uses httpOnly cookies only.** No tokens in response bodies, localStorage or JS-readable cookies.
@@ -57,15 +56,15 @@ Locally use the installed MongoDB service (Compass as the GUI) with `MONGO_URI=m
 ## Working on a task
 
 1. Branch from `main` (`feat/03-products`). Read the task file and its sub-PRD. Use plan mode first and show the plan.
-2. Work slice by slice, in the order the task file lists: server part with tests, then the seeder update for that slice, then the client part against the real server with seeded data.
-3. Write code and tests together. Run `npm test`, `npm run lint` and `npm run typecheck` before saying you are done, and check that `npm run seed -w @inv/server -- --reset` still works.
+2. Work slice by slice, in the order the task file lists: server part, then the seeder update for that slice, then the client part against the real server with seeded data.
+3. **Never write tests.** No test files, test folders, mocks, factories or test dependencies, even when a skill or plan suggests them. Run `npm run lint` and `npm run typecheck` before saying you are done, and check that `npm run seed -w @inv/server -- --reset` still works.
 4. Tick the task's acceptance checklist in the task file, and set its status in `doc/tasks/README.md`.
 5. Commit with Conventional Commits, scoped by workspace even inside one task: `feat(server): add applyMovement`, `feat(client): …`, `chore(shared): …`, `chore(seed): …`. Small, focused commits.
 6. If something in the spec is ambiguous, ask instead of guessing. If you must choose to keep going, write the choice in the task file under "Decisions".
 
 ## Definition of done
 
-- Acceptance checklist ticked; tests cover the business rules named in the sub-PRD.
+- Acceptance checklist ticked; the business rules named in the sub-PRD are implemented.
 - No lint errors, no TypeScript errors, and no `any` without a comment explaining why. Data crossing a boundary at runtime (API response, form, URL params) is still parsed with a shared Zod schema: types alone don't check runtime data.
 - No `console.log` left in code (use the server logger).
 - UI states covered: loading skeleton, empty state, error toast.

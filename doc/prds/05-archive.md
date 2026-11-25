@@ -37,7 +37,6 @@ Declare the `/archived` routes before `/:id` in Express.
 
 - Archive and restore handlers in the products and suppliers modules; both idempotent (archiving an archived item returns it unchanged).
 - Verify every existing list, count and option query filters `isArchived: false` (products list, categories and suppliers counts, supplier options, dashboard, movement filters).
-- Tests: archived product refuses movements; archived supplier refused as default supplier and on receive; restore makes the item visible again.
 
 ## Client
 

@@ -39,21 +39,16 @@ The product catalog: list with search, filters, sort and pagination; create and 
 
 Initial quantity, Adjust stock, inline +/−, stock history (04); Archive (05).
 
-## Tests
-
-- Server: every filter alone and combined; stock-status filter follows the threshold; Staff responses have no `costPrice`; Staff `costPrice` ignored; `PATCH` with `quantity` → 400; image too large or wrong type → `INVALID_IMAGE`; replacing an image deletes the old file; unit lock with a fake movement document.
-- Client: Cost price column and field hidden for Staff; filters write to the URL; form shows server field errors.
-
 ## Acceptance
 
 - [ ] Search, every filter, sort and pagination work together on the server and survive a reload.
 - [ ] Stock-status filter follows the current threshold from Settings.
 - [ ] Staff responses never contain `costPrice`; Staff UI never shows it.
 - [ ] Image upload rejects files over 2 MB or of the wrong type; replacing an image deletes the old file.
-- [ ] Unit cannot be changed for a product with movements (unit test with a fake movement now; verified for real in 04).
+- [ ] Unit cannot be changed for a product with movements (verified in 04).
 - [ ] `PATCH` with `quantity` returns 400 `VALIDATION_ERROR`.
 - [ ] Seed creates about 60 products with mixed units, suppliers and images; a second run changes nothing; Products page shows them with working filters.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
+- [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

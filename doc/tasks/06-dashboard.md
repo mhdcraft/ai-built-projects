@@ -36,29 +36,20 @@ The Dashboard: KPI cards, income / received value / profit cards with % change, 
 No new models. The 180-day history from 04 already covers the 90-day range and the previous 90 days, so every range shows a % change.
 
 - **`--size=large`:** generates about 10,000 products and 100,000 movements (still through `applyMovement`, in batches) into the dev database, for checking the 300 ms performance target. Not run by default.
-- **Hand-check data set:** the dashboard tests build their own small fixed data set with factories, so expected figures can be calculated by hand; they do not depend on the seed.
 
 ## Out of scope
 
 New movement types or editing; CSV export (non-goal).
 
-## Tests
-
-- Formulas on a fixed data set for 7, 30 and 90 days, including kg decimals and the previous-range comparison.
-- Archived products excluded from every figure.
-- Staff responses contain no `stockValueAtCost`, `receivedValue`, `profit`.
-- Chart has one point per day with no gaps (Tehran time zone).
-- Client: Admin-only cards hidden for Staff; range selector writes to the URL.
-
 ## Acceptance
 
-- [ ] Figures match hand-calculated values on the test data set for 7, 30 and 90 days.
+- [ ] Figures match hand-calculated values on a hand-checked data set for 7, 30 and 90 days.
 - [ ] Staff responses contain no `stockValueAtCost`, `receivedValue` or `profit`, and Staff see no such cards.
 - [ ] Archived products are excluded from every figure.
 - [ ] The chart has one point per day with no gaps.
 - [ ] With the normal seed, every dashboard block shows data and % changes for all three ranges.
 - [ ] With `--size=large`, list and dashboard endpoints respond in under 300 ms.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
+- [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

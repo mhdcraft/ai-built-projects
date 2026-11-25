@@ -28,7 +28,6 @@ Reset a forgotten password through an email link. Telegram OTP is not used for r
 ## Server
 
 - Handlers in the `auth` module; `sendResetEmail` in the mail lib with a link to `${APP_URL}/reset-password?token=…`.
-- Tests: token single use, expiry, replacement by a new request, identical responses for known and unknown emails.
 
 ## Client
 

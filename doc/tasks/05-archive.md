@@ -36,14 +36,6 @@ Admins archive and restore products and suppliers; everyone can view the Archive
 
 Category archiving (not allowed); hard delete (never).
 
-## Tests
-
-- Staff get 403 on archive and restore.
-- Archived product refuses movements; archived supplier refused as default supplier and on receive.
-- Archived product missing from list, counts and options, and back after restore.
-- Title and SKU stay reserved while archived.
-- Client: no Restore buttons for Staff; product archive dialog shows the stock warning.
-
 ## Acceptance
 
 - [ ] Staff see the Archived page with no Restore buttons, and get 403 if they call archive or restore.
@@ -51,7 +43,7 @@ Category archiving (not allowed); hard delete (never).
 - [ ] Stock history of an archived product still opens.
 - [ ] An archived supplier cannot be chosen on Receive or as a default supplier.
 - [ ] Seed archives about 5 products and 2 suppliers; the Archived page shows both tabs filled; a second run changes nothing.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
+- [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

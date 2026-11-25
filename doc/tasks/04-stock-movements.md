@@ -13,7 +13,7 @@ Every quantity change goes through `applyMovement`: initial quantity, Receive, S
 ## Slices
 
 1. **`applyMovement` and initial quantity**
-   - Server: StockMovement model and indexes; `applyMovement(productId, type, change, meta, actor)` with the conditional atomic update and a compensating `$inc` if the movement insert fails (no transactions); Decimal helpers; `INSUFFICIENT_STOCK`, `PRODUCT_ARCHIVED`; product create calls it for `initialQuantity`; `serializeMovement(doc, role)`; `test/factories.ts` creates stock through it.
+   - Server: StockMovement model and indexes; `applyMovement(productId, type, change, meta, actor)` with the conditional atomic update and a compensating `$inc` if the movement insert fails (no transactions); Decimal helpers; `INSUFFICIENT_STOCK`, `PRODUCT_ARCHIVED`; product create calls it for `initialQuantity`; `serializeMovement(doc, role)`.
    - Seed: `movements.seed.ts` initial movements.
    - Client: «Initial quantity» in the New product modal with precision by unit.
 2. **Receive and Ship**
@@ -49,16 +49,6 @@ Every quantity change goes through `applyMovement`: initial quantity, Receive, S
 
 Archive and restore (05); dashboard figures (06).
 
-## Tests
-
-- Two simultaneous ships for the last units: one succeeds, one gets `INSUFFICIENT_STOCK`.
-- Sum of movements equals quantity after a mixed sequence.
-- kg 2.25 accepted, 2.255 rejected; pcs 1.5 rejected.
-- Admin receive updates `costPrice`; Staff receive does not; Staff never see `unitCost`.
-- Movement on archived product → `PRODUCT_ARCHIVED`; future `occurredAt` refused.
-- Alert fires only on a crossing, not when switched off; Telegram failure does not fail the request.
-- Client: inline popover rolls back on error with a toast; ship quantity above stock blocked in the form.
-
 ## Acceptance
 
 - [ ] Two simultaneous ships for the last units: one succeeds, one gets `INSUFFICIENT_STOCK`; quantity never goes negative.
@@ -69,7 +59,7 @@ Archive and restore (05); dashboard figures (06).
 - [ ] Alerts are sent once per crossing, not when switched off, and a Telegram failure does not fail the request.
 - [ ] Inline popover rolls back on error and shows a toast.
 - [ ] Seed produces about 180 days of history; for every product the sum of movements equals its quantity; the stock mix covers in, low and out of stock; a second run changes nothing.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
+- [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 

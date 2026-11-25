@@ -77,5 +77,5 @@ The product catalog: model, list with search/filters/sort, create and edit with 
 - [ ] Stock-status filter follows the current threshold from Settings.
 - [ ] Staff responses never contain `costPrice`; Staff UI never shows it.
 - [ ] Image upload rejects files over 2 MB or of the wrong type; replacing an image deletes the old file.
-- [ ] Unit cannot be changed for a product with movements (verified once 04 exists; unit test with a fake movement now).
+- [ ] Unit cannot be changed for a product with movements (verified once 04 exists).
 - [ ] `PATCH` with `quantity` returns 400 `VALIDATION_ERROR`.

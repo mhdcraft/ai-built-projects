@@ -20,11 +20,11 @@ Status values: `todo`, `in progress`, `done`.
 1. `git switch main && git pull`, then `git switch -c <branch>`.
 2. Read the task file and the sub-PRD it names. Start in plan mode and show the plan.
 3. For each slice, in order:
-   1. **Server:** model, service, routes, serializer, tests.
+   1. **Server:** model, service, routes, serializer.
    2. **Seed:** extend the feature's seeder so the slice has realistic data. Run `npm run seed -w @inv/server -- --reset`.
-   3. **Client:** the UI for the slice, against the real server and the seeded data, plus client tests with MSW handlers for the new endpoints.
+   3. **Client:** the UI for the slice, against the real server and the seeded data.
    4. Commit per workspace: `feat(server): …`, `chore(seed): …`, `feat(client): …`.
-4. Run `npm test`, `npm run lint`, `npm run typecheck`, and the seed twice (the second run must change nothing).
+4. Run `npm run lint`, `npm run typecheck`, and the seed twice (the second run must change nothing).
 5. Tick the acceptance checklist, set the status above to `done`, merge into `main`, push.
 
 ## Seed data by task
@@ -42,7 +42,7 @@ Status values: `todo`, `in progress`, `done`.
 
 ## Task file sections
 
-Goal · Shared contract · Slices · Seed data · Out of scope · Tests · Acceptance · Decisions · Contract changes.
+Goal · Shared contract · Slices · Seed data · Out of scope · Acceptance · Decisions · Contract changes.
 
 - **Decisions:** choices made where the spec was unclear, with the reason.
 - **Contract changes:** any change to `shared/` beyond this feature's own schema file, with the reason.

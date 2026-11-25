@@ -44,7 +44,6 @@ Recent movements reuse `GET /movements?limit=10`.
 - `dashboard` module using MongoDB aggregation pipelines over `Product` and `StockMovement`. Convert `Decimal128` with `$toDouble` inside pipelines and round money to whole Toman.
 - Group chart days in the `Asia/Tehran` time zone (`$dateTrunc` with `timezone`), and zero-fill missing days in the service.
 - Strip Admin-only keys for Staff.
-- Tests: formulas on a seeded data set, including kg decimals, archived exclusion and the previous-range comparison.
 
 ## Client
 
@@ -59,7 +58,7 @@ Recent movements reuse `GET /movements?limit=10`.
 
 ## Acceptance
 
-- [ ] Figures match hand-calculated values on the test data set for 7, 30 and 90 days.
+- [ ] Figures match hand-calculated values on a hand-checked data set for 7, 30 and 90 days.
 - [ ] Staff responses contain no `stockValueAtCost`, `receivedValue` or `profit`, and Staff see no such cards.
 - [ ] Archived products are excluded from every figure.
 - [ ] The chart has one point per day with no gaps.

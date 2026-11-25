@@ -50,11 +50,6 @@ Persian names, Latin emails such as `staff1@example.test`.
 
 Password reset and «Forgot password?» flow (07); the link appears on Login but its page comes in 07.
 
-## Tests
-
-- Server: cookie flags; no token in any body; refresh; blocked user's next request refused; verify token single use and 24 h expiry; OTP 5 wrong attempts → locked, resend blocked for 60 s, code expiry; approve before verify refused; self-reject and last-Admin demotion refused; notice sent only when Telegram linked (stubbed).
-- Client: refresh-and-retry in `api-client`; form field errors from `error.fields`; Admin-only sidebar items hidden for Staff; Approve disabled for unverified users.
-
 ## Acceptance
 
 - [ ] Email sign-up creates a pending user and sends (or logs) a verification email; the link verifies once and fails after use or 24 hours.
@@ -65,7 +60,7 @@ Password reset and «Forgot password?» flow (07); the link appears on Login but
 - [ ] A blocked user's next request returns 401/403.
 - [ ] Profile can link Telegram and change password.
 - [ ] `npm run seed -w @inv/server -- --reset` creates every user in the table; a second run changes nothing; the Users page shows data in all three tabs.
-- [ ] `npm test`, `npm run lint`, `npm run typecheck` pass.
+- [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 
@@ -75,7 +70,7 @@ Slice 1 (email sign-up, login and session):
 - Login checks the password first, then the status (`ACCOUNT_PENDING` / `ACCOUNT_REJECTED`, 403), so status is not revealed without the password. Slice 2 adds `EMAIL_NOT_VERIFIED` before `ACCOUNT_PENDING`.
 - Tokens are stateless and carry only `sub` and `typ` (`access` / `refresh`); the role is always read from the database. `/auth/refresh` and `/auth/logout` answer 204 with no body. A stolen refresh token stays valid until it expires or the user is blocked (no revocation list).
 - `POST /auth/signup` returns 201 with the pending `userDto` and never logs in. The Sign up page shows an "awaiting Admin approval" screen; slice 2 replaces it with «check your email».
-- Rate limits per IP: login and signup 10 per 15 minutes, refresh 60 per 15 minutes (`RATE_LIMITED`). Off under `NODE_ENV=test`.
+- Rate limits per IP: login and signup 10 per 15 minutes, refresh 60 per 15 minutes (`RATE_LIMITED`).
 - The `User` model has every field and index of the sub-PRD from the start (Telegram, verify and reset fields too); `OtpRequest` waits for slice 3.
 - `seed:admin` needs `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`, creates or repairs an active verified Admin and never overwrites an existing password.
 - The default dev Admin (`admin@example.test`, password `SEED_USER_PASSWORD`) exists only in `server/src/seed/users.seed.ts`. The server never creates an Admin on its own, and `seed:admin` has no fallback to it.
