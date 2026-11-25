@@ -37,6 +37,27 @@ export async function updateTelegramProfile(
   if (user.isModified()) await user.save();
 }
 
+/**
+ * Attaches a Telegram account to an active user who has none. Null when they have one by now. An
+ * account that belongs to someone else breaks the unique index: TELEGRAM_ALREADY_LINKED.
+ */
+export async function linkTelegram(
+  userId: Types.ObjectId,
+  telegram: { userId: string; chatId: string; username?: string },
+): Promise<UserDoc | null> {
+  return User.findOneAndUpdate(
+    { _id: userId, status: 'active', telegramUserId: null },
+    {
+      $set: {
+        telegramUserId: telegram.userId,
+        telegramChatId: telegram.chatId,
+        ...(telegram.username && { telegramUsername: telegram.username }),
+      },
+    },
+    { new: true },
+  );
+}
+
 /** Creates a user. A taken email is DUPLICATE_EMAIL. */
 export async function createUser(input: NewUser): Promise<UserDoc> {
   if (await findUserByEmail(input.email)) {

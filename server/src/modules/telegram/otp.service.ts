@@ -13,6 +13,7 @@ import {
   findUserByEmail,
   findUserByTelegramId,
   isReplaceableSignup,
+  linkTelegram,
   replaceSignup,
   updateTelegramProfile,
 } from '../users/user.service.js';
@@ -50,15 +51,22 @@ export interface TelegramSender {
 const isGone = (request: OtpRequestDoc | null): request is null =>
   !request || request.consumedAt != null || request.expiresAt.getTime() <= Date.now();
 
-export async function startRequest({ purpose }: TelegramStartInput) {
-  // Linking needs a logged-in user; Profile adds it in slice 5.
-  if (purpose === 'link') throw new AppError('VALIDATION_ERROR');
+const alreadyLinked = () =>
+  new AppError('TELEGRAM_ALREADY_LINKED', { message: 'حساب شما از قبل به تلگرام متصل است' });
+
+/** `user` is the logged-in user of a `link` request; the other purposes have none. */
+export async function startRequest({ purpose }: TelegramStartInput, user?: UserDoc) {
+  if (purpose === 'link') {
+    if (!user) throw new AppError('UNAUTHORIZED');
+    if (user.telegramUserId) throw alreadyLinked();
+  }
   const token = randomToken();
   const request = await OtpRequest.create({
     // The id is the browser's only handle on public routes, and a default ObjectId is guessable
     // from a neighbouring one.
     _id: new Types.ObjectId(randomBytes(12)),
     purpose,
+    ...(purpose === 'link' && { user: user?._id }),
     tokenHash: sha256(token),
     expiresAt: new Date(Date.now() + REQUEST_TTL_MS),
   });
@@ -273,11 +281,39 @@ async function signUp(
   return user;
 }
 
-/** The purpose comes from the stored request, never from the caller. */
-export async function verifyRequest(input: TelegramVerifyInput) {
+async function link(request: OtpRequestDoc, telegramUserId: string, user: UserDoc): Promise<UserDoc> {
+  if (user.telegramUserId) throw alreadyLinked();
+  if (await findUserByTelegramId(telegramUserId)) throw new AppError('TELEGRAM_ALREADY_LINKED');
+  await consume(request);
+  const linked = await linkTelegram(user._id, {
+    userId: telegramUserId,
+    chatId: request.telegramChatId ?? telegramUserId,
+    username: request.telegramUsername ?? undefined,
+  });
+  if (!linked) throw alreadyLinked();
+  return linked;
+}
+
+/**
+ * The purpose comes from the stored request, never from the caller. `authenticate` is only called
+ * for `link`, the one purpose that needs a session.
+ */
+export async function verifyRequest(input: TelegramVerifyInput, authenticate: () => Promise<UserDoc>) {
+  // Before the code is checked, so nobody but the user who started a link can spend its attempts.
+  const stored = await OtpRequest.findById(input.requestId);
+  let linking: UserDoc | undefined;
+  if (stored?.purpose === 'link') {
+    linking = await authenticate();
+    if (!stored.user?.equals(linking._id)) throw new AppError('FORBIDDEN');
+  }
+
   const request = await checkCode(input.requestId, input.code);
   const { purpose, telegramUserId } = request;
-  if (purpose === 'link' || !telegramUserId) throw new AppError('VALIDATION_ERROR');
+  if (!telegramUserId) throw new AppError('VALIDATION_ERROR');
+  if (purpose === 'link') {
+    if (!linking) throw new AppError('UNAUTHORIZED');
+    return { purpose, user: await link(request, telegramUserId, linking) };
+  }
   if (purpose === 'login') return { purpose, user: await logIn(request, telegramUserId) };
   return { purpose, user: await signUp(request, telegramUserId, input) };
 }

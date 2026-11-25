@@ -1,6 +1,7 @@
 import { okResponse } from '@inv/shared';
 import { Router } from 'express';
 import { authRoutes } from '../modules/auth/auth.routes.js';
+import { profileRoutes } from '../modules/auth/profile.routes.js';
 import { telegramAuthRoutes, telegramWebhookRoutes } from '../modules/telegram/telegram.routes.js';
 import { userRoutes } from '../modules/users/user.routes.js';
 
@@ -20,6 +21,7 @@ apiRouter.use('/auth', authRoutes);
 apiRouter.use('/auth/telegram', telegramAuthRoutes);
 apiRouter.use('/telegram', telegramWebhookRoutes);
 apiRouter.use('/users', userRoutes);
+apiRouter.use('/profile', profileRoutes);
 // apiRouter.use('/categories', categoryRoutes);
 // apiRouter.use('/suppliers', supplierRoutes);
 // apiRouter.use('/settings', settingsRoutes);
