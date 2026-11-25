@@ -86,7 +86,7 @@ There are two login methods, and either can be used to sign up. The other method
 *Email verification*
 
 - Every sign-up, by Telegram or by email, sends a verification link to the given email through Nodemailer with Brevo SMTP.
-- The link carries a one-time random token, stored hashed and valid for 24 hours. Opening it sets `emailVerifiedAt` and shows «Email verified. An Admin will review your account soon.»
+- The link carries a one-time random token, stored hashed and valid for 24 hours. Opening it sets `emailVerified` and shows «Email verified. An Admin will review your account soon.»
 - An Admin can approve a pending user only after the email is verified.
 - A pending user who tries to log in before verifying sees «Verify your email first» with a «Resend verification email» button. A resend is allowed after 60 seconds and replaces the old token.
 - The seeded first Admin is created already verified.
@@ -214,7 +214,7 @@ There are seven MongoDB collections: Category, Product, Supplier, StockMovement,
 | status | Enum: `pending`, `active`, `rejected` | Default `pending` |
 | approvedBy / approvedAt | ObjectId → User / Date | Set on approval |
 | resetTokenHash / resetTokenExpiresAt | String / Date | Set when a reset link is sent (valid 30 minutes) and cleared when used. A new request replaces the old token |
-| emailVerifiedAt | Date | Set when the verification link is opened. Required before approval |
+| emailVerified | Boolean | Default false; true once the verification link is opened. Required before approval |
 | verifyTokenHash / verifyTokenExpiresAt | String / Date | Set when a verification link is sent (valid 24 hours) and cleared when used |
 
 Every user has a name and an email, and logs in with a password, a linked Telegram account, or both.
@@ -238,6 +238,7 @@ Every user has a name and an email, and logs in with a password, a linked Telegr
 | codeHash | String | Hash of the 6-digit code |
 | codeExpiresAt | Date | 2 minutes after the code is sent |
 | attempts | Number | Wrong tries so far; at 5 the request is locked |
+| sends | Number | Codes sent; no more after 6 (the first and 5 resends) |
 | resendAvailableAt | Date | 60 seconds after the last send |
 | consumedAt | Date | Set once the code is used; a request works only once |
 | expiresAt | Date | 5 minutes after creation. A TTL index deletes the document |

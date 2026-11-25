@@ -151,4 +151,11 @@ Left open by the review of slices 4 and 5:
 
 - A user blocked while linking Telegram sees the refusal on Profile and is signed out only on their next request, because `/auth/telegram/verify` never ends the session by account state.
 
+Changes asked for after slice 5:
+
+- A Telegram request allows 5 resends (`OtpRequest.sends`). A resend past the limit is `RATE_LIMITED` with its own message; the last code stays usable.
+- `User.emailVerifiedAt` (date) is replaced by `User.emailVerified` (boolean); the time of verification is no longer kept. There is no migration: an existing database is re-seeded or converted by hand.
+
 ## Contract changes
+
+- `telegramStatusSchema` gained `resendsLeft`, so the page can disable the resend button once the limit is reached.

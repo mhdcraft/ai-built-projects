@@ -36,7 +36,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 1. The user clicks «Log in with Telegram» or «Sign up with Telegram» (opening the tab alone creates nothing). The server creates an OtpRequest with a random token (valid 5 minutes) and returns a `t.me/<bot>?start=<token>` deep link. The page shows the link and a QR code of it.
 2. The user opens the bot, which receives `/start <token>`, stores the Telegram user ID and chat ID on the request, and replies with a 6-digit code. The first Telegram account to open the link owns the request; any other account is told the link is already used. The same account pressing Start again gets a new code once 60 seconds have passed.
 3. The page polls the request every 2 seconds and shows the code input once the status is `code_sent`.
-4. The code is valid 2 minutes and can be resent after 60 seconds. A request allows 5 wrong attempts in total (then `locked`); a resend does not reset the count. Every code sent gets its full 2 minutes: the request is extended when needed, never past 10 minutes after creation. Codes and tokens are stored hashed. The bot message says what the code is for and not to share it.
+4. The code is valid 2 minutes and can be resent after 60 seconds. A request allows 5 wrong attempts in total (then `locked`); a resend does not reset the count. A request allows 5 resends (6 codes in all, counting Start pressed again in the bot); after that no new code is sent, but the last one can still be entered. Every code sent gets its full 2 minutes: the request is extended when needed, never past 10 minutes after creation. Codes and tokens are stored hashed. The bot message says what the code is for and not to share it.
 5. On success:
    - **login:** an active user linked to that Telegram ID gets cookies. No linked user → «No account is linked to this Telegram. Sign up?». Pending or rejected → the matching error.
    - **signup:** first the code alone is checked. A correct code is remembered, and the user then has 10 minutes to enter name (prefilled from Telegram) and email; a pending user is created and a verification email is sent. A refused email (`DUPLICATE_EMAIL`) can be corrected without a new code. An already linked Telegram account is refused at the code step.
@@ -51,7 +51,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 ### Email verification
 
 - Every sign-up sends a verification link through Nodemailer + Brevo SMTP. The token is random, stored hashed, valid 24 hours, single use.
-- Opening the link sets `emailVerifiedAt` and shows «Email verified. An Admin will review your account soon.»
+- Opening the link sets `emailVerified` and shows «Email verified. An Admin will review your account soon.»
 - A pending, unverified user who tries to log in gets `EMAIL_NOT_VERIFIED` and a «Resend verification email» button (allowed after 60 seconds; replaces the old token). The resend endpoint always returns the same response.
 - Resend is offered in three places: «Check your email» after sign-up (the countdown starts at once), the login `EMAIL_NOT_VERIFIED` error, and the Verify email error for a used or expired link. Where the page does not know the address (Telegram login, Verify email), the person types it.
 - Login status order: `ACCOUNT_REJECTED`, then `EMAIL_NOT_VERIFIED`, then `ACCOUNT_PENDING`.
@@ -79,7 +79,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 | role | `admin` \| `staff` | Default `staff` |
 | status | `pending` \| `active` \| `rejected` | Default `pending` |
 | approvedBy / approvedAt | ObjectId → User / Date | Set on approval |
-| emailVerifiedAt | Date | Set when verified; required before approval |
+| emailVerified | Boolean | Default `false`; `true` once verified. Required before approval |
 | verifyTokenHash / verifyTokenExpiresAt | String / Date | Verification link; cleared when used |
 | resetTokenHash / resetTokenExpiresAt | String / Date | Used by sub-PRD 07 |
 
@@ -96,6 +96,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 | codeVerifiedAt | Date | Sign-up only: set when the right code is entered, before name and email |
 | telegramName / telegramUsername | String | From the Telegram profile; the name prefills sign-up |
 | attempts | Number | Locked at 5 |
+| sends | Number | Codes sent; no more after 6 (the first and 5 resends) |
 | resendAvailableAt | Date | 60 seconds after the last send |
 | consumedAt | Date | Single use |
 | expiresAt | Date | 5 minutes after creation, extended by a code send (cap: 10 minutes after creation) or by a verified sign-up code (10 minutes from then); TTL index |
@@ -105,7 +106,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 | Method | Path | Role | Purpose |
 | --- | --- | --- | --- |
 | POST | /auth/telegram/start | Public (`link`: Any) | `{ purpose }` → `{ requestId, deepLink }` |
-| GET | /auth/telegram/:requestId | Public | `{ status: waiting \| code_sent \| expired \| locked, resendAvailableAt? }` |
+| GET | /auth/telegram/:requestId | Public | `{ status: waiting \| code_sent \| expired \| locked, resendAvailableAt?, resendsLeft? }` |
 | POST | /auth/telegram/:requestId/resend | Public | New code after 60 s |
 | POST | /auth/telegram/verify | Public | `{ requestId, code, name?, email? }`. login → cookies; signup (name + email required) → pending user; link → attaches Telegram |
 | POST | /telegram/webhook | Telegram | Bot updates; checks `X-Telegram-Bot-Api-Secret-Token` |
