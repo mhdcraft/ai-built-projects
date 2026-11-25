@@ -147,4 +147,8 @@ Left open by the review of slices 2 and 3:
 
 - The resend countdown relies on the device clock (capped at 60 s); a fast clock shortens it and the server answers `RATE_LIMITED`.
 
+Left open by the review of slices 4 and 5:
+
+- A user blocked while linking Telegram sees the refusal on Profile and is signed out only on their next request, because `/auth/telegram/verify` never ends the session by account state.
+
 ## Contract changes
