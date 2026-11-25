@@ -17,13 +17,30 @@ Sign-up and login by email + password or Telegram OTP, email verification, httpO
    - Seed: `users.seed.ts` with the seeded Admin and active Staff.
    - Client: `api-client` 401 → refresh once (shared promise) → retry → Login; `useMe()`; `RequireAuth`, `RequireRole`; Login page Email tab; Sign up page Email tab; logout in the header; Admin-only sidebar items.
 2. **Email verification**
-   - Server: `lib/mailer.ts` (Brevo SMTP, `MAIL_DRY_RUN`), `sendVerificationEmail`; verify token on sign-up; `POST /auth/email/verify`, `/auth/email/resend`; `EMAIL_NOT_VERIFIED` on login.
+   - Server: env rules for SMTP and production; `lib/crypto.ts` random token and SHA-256; `email-verification.service.ts` (issue, verify, resend); `lib/mailer.ts` (Brevo SMTP, `MAIL_DRY_RUN`), `sendVerificationEmail`; verify token on sign-up; `POST /auth/email/verify`, `/auth/email/resend`; `EMAIL_NOT_VERIFIED` on login.
    - Seed: pending users, verified and not verified.
-   - Client: Verify email page (`?token=`); «Check your email» screen; login errors for `ACCOUNT_PENDING`, `ACCOUNT_REJECTED`, `EMAIL_NOT_VERIFIED` with a resend button and 60 s countdown.
+   - Client: Verify email page (`?token=`); «Check your email» screen; login errors for `ACCOUNT_PENDING`, `ACCOUNT_REJECTED`, `EMAIL_NOT_VERIFIED`; resend button with 60 s countdown in the three places of the sub-PRD.
 3. **Telegram OTP**
-   - Server: OtpRequest model (TTL); `lib/telegram.ts` (grammY, polling in dev, webhook in prod) with `sendMessage`; `/start <token>` handler → `otp.service`; `POST /auth/telegram/start`, `GET /auth/telegram/:requestId`, `POST …/resend`, `POST /auth/telegram/verify` for `login` and `signup`; `POST /telegram/webhook` with secret check.
-   - Seed: an Admin with a fake linked Telegram and a Telegram-only Staff (fake IDs; never messaged because Telegram is stubbed while seeding).
-   - Client: Telegram tab on Login and Sign up: deep link + QR (`qrcode.react`), 2 s polling, 6-digit input, resend countdown, name + email step on sign-up; errors `OTP_INVALID`, `OTP_EXPIRED`, `OTP_LOCKED`, `DUPLICATE_EMAIL`, `TELEGRAM_ALREADY_LINKED`.
+   - Before starting: `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` must be non-empty in `server/.env`; stop and ask if not. The bot is reached directly (or by system VPN): no proxy code.
+   - Server:
+     - `config/env.ts`: the two bot variables are required; `TELEGRAM_WEBHOOK_SECRET` too when `TELEGRAM_MODE=webhook`. `server/.env.example` documents the manual `setWebhook` call.
+     - `lib/crypto.ts`: add a 6-digit code generator (`randomToken` and `sha256` exist).
+     - `lib/telegram.ts`: one grammY `Bot`; `sendMessage` checks `isOutboundSuppressed()` and never throws; polling start and stop wired in `server.ts`; a polling failure does not stop the API.
+     - `modules/telegram/`: `otp-request.model.ts` (TTL on `expiresAt`, unique `tokenHash`), `otp.service.ts` (all rules), `telegram.handlers.ts` (parses `/start`, calls the service), `POST /telegram/webhook` with the secret-header check.
+     - `POST /auth/telegram/start`, `GET /auth/telegram/:requestId` (`telegramName` only for sign-up), `POST /auth/telegram/:requestId/resend`, `POST /auth/telegram/verify`.
+     - `verify`: wrong tries are counted atomically and the fifth locks. Login consumes the request, then checks the user (same status check as email login). Sign-up: a correct code sets `codeVerifiedAt` and a 10-minute life; without name and email it answers `VALIDATION_ERROR` with those fields (as `telegramVerifySchema` describes); `DUPLICATE_EMAIL` leaves the request usable; then consume, `createUser`, issue the email verification, and undo the consume if creation fails.
+     - `middleware/error-handler.ts`: map the `telegramUserId` duplicate key to `TELEGRAM_ALREADY_LINKED`.
+     - Rate limits per IP per 15 min: start 20, resend 20, verify 30, status polling 1500 (an office shares one IP).
+   - Seed: an Admin with a fake linked Telegram (exists) and a Telegram-only Staff (fake IDs, no password, so `users.seed.ts` must skip the password for them). Nothing is sent while seeding.
+   - Client:
+     - Add `qrcode.react`.
+     - `lib/api-client.ts`: add `/auth/telegram/verify` to `NO_REFRESH_URLS`, otherwise `ACCOUNT_PENDING` there runs the session-expired handler and clears the mutation cache.
+     - Hooks in `features/auth/api.ts` (status polls every 2 s while `waiting` or `code_sent`), keys in `lib/query-keys.ts`.
+     - One `telegram-flow.tsx` for both pages: button → deep link + QR → 6-digit input (Persian digits accepted) with resend countdown → name and email for sign-up → the existing «Check your email» screen.
+     - Errors `OTP_INVALID`, `OTP_EXPIRED`, `OTP_LOCKED`, `DUPLICATE_EMAIL`, `TELEGRAM_ALREADY_LINKED`, `TELEGRAM_NOT_LINKED` and the account states (on `EMAIL_NOT_VERIFIED`, `resend-verification.tsx` with an email field).
+     - shadcn `Tabs` on Login and Sign up, Email open by default.
+   - End to end (needs a phone): sign up with a real Telegram, verify the email from the log, set `status: 'active'` in Compass, log in.
+   - After this slice: one `/code-review` over slices 2 and 3 (diff from `0681fc6`) and its fixes. Slice 2 gets no separate review.
 4. **Users admin**
    - Server: `GET /users?status=`, `PATCH /users/:id` (approve only if verified, reject, block, re-activate, change role); self and last-Admin guards; Telegram notice after each change.
    - Seed: rejected users (one declined sign-up, one blocked former Staff).
@@ -77,5 +94,21 @@ Slice 1 (email sign-up, login and session):
 - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are now required (min 32 characters) in the env schema.
 - Client: no tabs on Login and Sign up until slice 3. After login the person returns to the page they asked for (`location.state.from`). A blocked account refused on any normal request ends the session client-side.
 - Fixed a T00 mistake: the axios base URL was `${VITE_APP_URL}/api` (cross-origin, no CORS, cookies would not work). It is the relative `/api` now, as `client/CLAUDE.md` says, and the unused `VITE_*` lines are gone from `client/.env.example`.
+
+Slices 2 and 3 (settled before implementation; behaviour rules are in the sub-PRD):
+
+- Slice 2 is verified with `MAIL_DRY_RUN=true` (link read from the log). The Brevo transport is written; real delivery is checked later.
+- Mail and bot send failures are logged and never fail the request; mail is not awaited.
+- The verification email is Persian, RTL, HTML + text, and says to ignore it if you did not sign up. Link: `${APP_URL}/verify-email?token=…`.
+- `POST /auth/email/verify` answers 204. Resend always answers the same 200 message and only sends to a pending, unverified user whose last link is at least 60 s old.
+- Email rate limits per IP per 15 min: verify 10, resend 10.
+- A code that expires while its request is alive gives `OTP_EXPIRED` and can be resent. A resend before 60 s gives `RATE_LIMITED`. A missing, consumed or TTL-deleted request reads as `expired`, and the page offers «start again».
+- Telegram login with no linked user: `TELEGRAM_NOT_LINKED` with its own Persian message and a link to Sign up. Sign-up with a linked Telegram: `TELEGRAM_ALREADY_LINKED` with a link to Login.
+- Telegram login refreshes the stored chat ID and username.
+- `purpose: 'link'` is refused (`VALIDATION_ERROR`) until slice 5.
+- A page refresh drops the Telegram flow; the person starts again.
+- No shared contract changes are expected.
+- No spec or ticket issues: the sub-PRD and the slices above serve as both.
+- For slice 4: re-activating a never-verified rejected sign-up would create an active, unverified user. Slice 4 must decide how to handle it.
 
 ## Contract changes

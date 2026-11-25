@@ -15,5 +15,20 @@ An Admin moving a pending User to active. Only possible once the User's email is
 **Blocked**:
 An active User an Admin moved to rejected. Their history is kept, and an Admin can re-activate them.
 
+**Verified email**:
+An email address its User has proved they control by opening a Verification link.
+
+**Verification link**:
+The one-time, time-limited link sent to a User's email. A newer link replaces the older one.
+
+**Linked Telegram**:
+The Telegram account attached to a User, usable to log in and to receive notices.
+
+**Telegram request**:
+One attempt to log in, sign up or link through Telegram. It belongs to the first Telegram account that opens its link and ends when used, locked or expired.
+
+**One-time code**:
+The short-lived code the bot sends for a Telegram request, typed back on the website.
+
 **Session**:
 A logged-in User's period of access, kept alive without asking for the password again until they log out, are blocked, or stay away too long.
