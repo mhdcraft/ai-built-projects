@@ -35,7 +35,7 @@ export async function issueVerification(user: UserDoc): Promise<void> {
 export async function verifyEmail(token: string): Promise<void> {
   const user = await User.findOneAndUpdate(
     { verifyTokenHash: sha256(token), verifyTokenExpiresAt: { $gt: new Date() } },
-    { $set: { emailVerifiedAt: new Date() }, $unset: { verifyTokenHash: 1, verifyTokenExpiresAt: 1 } },
+    { $set: { emailVerified: true }, $unset: { verifyTokenHash: 1, verifyTokenExpiresAt: 1 } },
   );
   if (!user) throw new AppError('VERIFY_TOKEN_INVALID');
 }
@@ -53,7 +53,7 @@ export async function resendVerification(email: string): Promise<void> {
     {
       email,
       status: 'pending',
-      emailVerifiedAt: null,
+      emailVerified: false,
       $or: [{ verifyTokenExpiresAt: null }, { verifyTokenExpiresAt: { $lte: sentBefore } }],
     },
     { $set: fields },

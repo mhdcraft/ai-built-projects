@@ -70,7 +70,7 @@ export async function createUser(input: NewUser): Promise<UserDoc> {
     ...(input.password !== undefined && { passwordHash: await hashPassword(input.password) }),
     role: input.role ?? 'staff',
     status,
-    ...(input.verified && { emailVerifiedAt: new Date() }),
+    emailVerified: input.verified ?? false,
     ...(status === 'active' && { approvedAt: new Date() }),
     ...(input.telegram && {
       telegramUserId: input.telegram.userId,
@@ -85,7 +85,7 @@ export async function createUser(input: NewUser): Promise<UserDoc> {
  * account, so signing up again from that account may replace it.
  */
 export function isReplaceableSignup(user: UserDoc): boolean {
-  return user.status === 'pending' && !user.emailVerifiedAt && !user.passwordHash;
+  return user.status === 'pending' && !user.emailVerified && !user.passwordHash;
 }
 
 /** Null when the user stopped being replaceable in the meantime. */
@@ -94,7 +94,7 @@ export async function replaceSignup(
   input: { name: string; email: string; chatId: string; username?: string },
 ): Promise<UserDoc | null> {
   return User.findOneAndUpdate(
-    { _id: userId, status: 'pending', emailVerifiedAt: null, passwordHash: null },
+    { _id: userId, status: 'pending', emailVerified: false, passwordHash: null },
     {
       $set: {
         name: input.name,
@@ -132,7 +132,7 @@ export async function ensureAdmin(input: { name: string; email: string; password
   }
   existing.role = 'admin';
   existing.status = 'active';
-  existing.emailVerifiedAt ??= new Date();
+  existing.emailVerified = true;
   existing.approvedAt ??= new Date();
   if (existing.isModified()) await existing.save();
   return { user: existing, created: false };

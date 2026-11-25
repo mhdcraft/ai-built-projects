@@ -9,7 +9,7 @@ export function serializeUser(user: UserDoc): UserDto {
     email: user.email,
     role: user.role,
     status: user.status,
-    emailVerified: user.emailVerifiedAt != null,
+    emailVerified: user.emailVerified,
     telegramLinked: user.telegramUserId != null,
     telegramUsername: user.telegramUsername ?? null,
     hasPassword: user.passwordHash != null,

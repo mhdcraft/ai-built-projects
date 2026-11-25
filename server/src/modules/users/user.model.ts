@@ -15,7 +15,7 @@ const userSchema = new Schema(
     status: { type: String, enum: USER_STATUSES, default: 'pending', required: true },
     approvedBy: { type: Schema.Types.ObjectId, ref: 'User' },
     approvedAt: { type: Date },
-    emailVerifiedAt: { type: Date },
+    emailVerified: { type: Boolean, default: false, required: true },
     verifyTokenHash: { type: String },
     verifyTokenExpiresAt: { type: Date },
     resetTokenHash: { type: String },

@@ -47,6 +47,6 @@ export function assertActive(user: UserDoc): void {
   if (user.status === 'rejected') throw new AppError('ACCOUNT_REJECTED');
   if (user.status === 'pending') {
     // Verifying is the one thing a pending user can do themselves, so it is reported first.
-    throw new AppError(user.emailVerifiedAt ? 'ACCOUNT_PENDING' : 'EMAIL_NOT_VERIFIED');
+    throw new AppError(user.emailVerified ? 'ACCOUNT_PENDING' : 'EMAIL_NOT_VERIFIED');
   }
 }

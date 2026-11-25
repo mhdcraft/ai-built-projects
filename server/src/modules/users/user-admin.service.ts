@@ -68,7 +68,7 @@ async function changeStatus(
 
   // The expected status is part of the filter, so of two Admins acting at once only one wins.
   const user = await User.findOneAndUpdate(
-    { _id: userId, status: from, ...(activates && { emailVerifiedAt: { $ne: null } }) },
+    { _id: userId, status: from, ...(activates && { emailVerified: true }) },
     {
       $set: {
         status: to,
@@ -80,7 +80,7 @@ async function changeStatus(
   if (!user) {
     const current = await User.findById(userId);
     if (!current) throw new AppError('NOT_FOUND');
-    if (activates && current.status === from && !current.emailVerifiedAt) {
+    if (activates && current.status === from && !current.emailVerified) {
       throw new AppError('EMAIL_NOT_VERIFIED', { message: 'ایمیل این کاربر هنوز تأیید نشده است' });
     }
     throw new AppError('VALIDATION_ERROR', { message: STATUS_CHANGED_FA });
