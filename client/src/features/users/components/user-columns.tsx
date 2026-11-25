@@ -1,8 +1,8 @@
 import type { UserDto } from '@inv/shared';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Badge } from '@/components/ui/badge';
 import { formatJalali } from '@/lib/format';
-import { ROLE_LABELS_FA, USER_STATUS_LABELS_FA } from '../labels';
+import { ROLE_LABELS_FA } from '../labels';
+import { EmailVerifiedBadge, UserStatusBadge } from './user-badges';
 import { RowActions, type UserRowAction } from './row-actions';
 
 /** An Admin cannot act on their own account, so that row has no buttons. */
@@ -18,9 +18,7 @@ export function userColumns(
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
           <span dir="ltr">{row.original.email}</span>
-          <Badge variant={row.original.emailVerified ? 'secondary' : 'outline'}>
-            {row.original.emailVerified ? 'تأیید شده' : 'تأیید نشده'}
-          </Badge>
+          <EmailVerifiedBadge verified={row.original.emailVerified} />
         </div>
       ),
     },
@@ -34,7 +32,7 @@ export function userColumns(
       },
     },
     { id: 'role', header: 'نقش', cell: ({ row }) => ROLE_LABELS_FA[row.original.role] },
-    { id: 'status', header: 'وضعیت', cell: ({ row }) => USER_STATUS_LABELS_FA[row.original.status] },
+    { id: 'status', header: 'وضعیت', cell: ({ row }) => <UserStatusBadge status={row.original.status} /> },
     { id: 'createdAt', header: 'تاریخ ثبت‌نام', cell: ({ row }) => formatJalali(row.original.createdAt) },
     {
       id: 'actions',

@@ -15,7 +15,10 @@ function PendingBadge() {
   const count = usePendingCount();
   if (count === 0) return null;
   return (
-    <Badge className="ms-auto" aria-label={`${formatNumber(count)} ثبت‌نام در انتظار`}>
+    <Badge
+      className="ms-auto bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+      aria-label={`${formatNumber(count)} ثبت‌نام در انتظار`}
+    >
       {formatNumber(count)}
     </Badge>
   );
