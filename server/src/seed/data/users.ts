@@ -3,8 +3,7 @@ import type { NewUser } from '../../modules/users/user.service.js';
 type SeedUser = Omit<NewUser, 'password'>;
 
 /**
- * Dev demo users (slice 1: everyone is active and verified; later slices add pending, rejected and
- * Telegram-only users). The first one is the default dev Admin: log in with `admin@example.test`
+ * Dev demo users (later slices add rejected and Telegram-only users). The first one is the default dev Admin: log in with `admin@example.test`
  * and SEED_USER_PASSWORD.
  */
 export const SEED_USERS: readonly SeedUser[] = [
@@ -22,4 +21,8 @@ export const SEED_USERS: readonly SeedUser[] = [
   { name: 'مریم کریمی', email: 'staff2@example.test', role: 'staff', status: 'active', verified: true },
   { name: 'حسین موسوی', email: 'staff3@example.test', role: 'staff', status: 'active', verified: true },
   { name: 'زهرا نوری', email: 'staff4@example.test', role: 'staff', status: 'active', verified: true },
+  // Sign-ups waiting for an Admin; the last one has not verified their email yet.
+  { name: 'رضا حیدری', email: 'pending1@example.test', role: 'staff', status: 'pending', verified: true },
+  { name: 'نرگس صادقی', email: 'pending2@example.test', role: 'staff', status: 'pending', verified: true },
+  { name: 'امیر جعفری', email: 'pending3@example.test', role: 'staff', status: 'pending', verified: false },
 ];
