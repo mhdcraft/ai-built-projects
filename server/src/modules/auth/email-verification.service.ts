@@ -25,8 +25,10 @@ function mail(user: UserDoc, token: string): void {
 /** Stores a fresh token (replacing any older one) and emails its link. */
 export async function issueVerification(user: UserDoc): Promise<void> {
   const { token, fields } = newVerification();
-  await User.updateOne({ _id: user._id }, { $set: fields });
-  mail(user, token);
+  // The address is part of the filter: if a parallel sign-up replacement changed it, a link mailed
+  // to the old one must not verify the new one.
+  const { matchedCount } = await User.updateOne({ _id: user._id, email: user.email }, { $set: fields });
+  if (matchedCount > 0) mail(user, token);
 }
 
 /** Single use: one atomic update both checks the token and removes it. */
