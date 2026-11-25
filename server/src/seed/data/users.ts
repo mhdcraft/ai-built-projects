@@ -1,9 +1,12 @@
 import type { NewUser } from '../../modules/users/user.service.js';
 
-type SeedUser = Omit<NewUser, 'password'>;
+type SeedUser = Omit<NewUser, 'password'> & {
+  /** No password: this person can only log in through Telegram. */
+  telegramOnly?: boolean;
+};
 
 /**
- * Dev demo users (later slices add rejected and Telegram-only users). The first one is the default dev Admin: log in with `admin@example.test`
+ * Dev demo users (a later slice adds rejected users). The first one is the default dev Admin: log in with `admin@example.test`
  * and SEED_USER_PASSWORD.
  */
 export const SEED_USERS: readonly SeedUser[] = [
@@ -21,6 +24,15 @@ export const SEED_USERS: readonly SeedUser[] = [
   { name: 'مریم کریمی', email: 'staff2@example.test', role: 'staff', status: 'active', verified: true },
   { name: 'حسین موسوی', email: 'staff3@example.test', role: 'staff', status: 'active', verified: true },
   { name: 'زهرا نوری', email: 'staff4@example.test', role: 'staff', status: 'active', verified: true },
+  {
+    name: 'کیان رستمی',
+    email: 'staff5@example.test',
+    role: 'staff',
+    status: 'active',
+    verified: true,
+    telegramOnly: true,
+    telegram: { userId: '900000002', chatId: '900000002', username: 'kian_demo' },
+  },
   // Sign-ups waiting for an Admin; the last one has not verified their email yet.
   { name: 'رضا حیدری', email: 'pending1@example.test', role: 'staff', status: 'pending', verified: true },
   { name: 'نرگس صادقی', email: 'pending2@example.test', role: 'staff', status: 'pending', verified: true },
