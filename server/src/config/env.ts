@@ -8,7 +8,7 @@ const optionalString = z.preprocess((v) => (v === '' ? undefined : v), z.string(
 // Variables used by later slices (Telegram, mail) and the admin seed are optional here; each task
 // tightens its own variables when it starts using them.
 export const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z.enum(['development', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   MONGO_URI: z.string().min(1),
   APP_URL: z.url().default('http://localhost:5173'),

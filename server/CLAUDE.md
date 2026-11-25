@@ -25,8 +25,7 @@ server/src/
     ├── <feature>.service.ts    # business rules live here
     ├── <feature>.controller.ts # parse req -> call service -> serialize
     ├── <feature>.routes.ts
-    ├── <feature>.serializer.ts # doc -> DTO (role-aware)
-    └── <feature>.test.ts
+    └── <feature>.serializer.ts # doc -> DTO (role-aware)
 ```
 
 Every feature router is registered in `src/routes/index.ts`; app.ts only mounts `apiRouter` at `/api`. No CORS: the client is same-origin (Vite proxy in dev, reverse proxy in production).
@@ -75,7 +74,7 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 
 - `movements.service.ts` exports `applyMovement(productId, type, change, meta, actor)`. It is the **only** code that writes `Product.quantity`.
 - First the conditional, atomic single-document `findOneAndUpdate` with `$inc` (for decreases also `quantity: { $gte: -change }` and `isArchived: false`), returning the new document; then insert the movement with `quantityBefore/After`, `unitPrice`, `unitCost`, `createdBy`.
-- If the movement insert fails, apply the opposite `$inc` to undo the quantity change, then rethrow. This compensation keeps "quantity = sum of movements"; test it.
+- If the movement insert fails, apply the opposite `$inc` to undo the quantity change, then rethrow. This compensation keeps "quantity = sum of movements".
 - No match → `INSUFFICIENT_STOCK` or `PRODUCT_ARCHIVED`. Never read-then-write quantity outside the atomic update.
 - Low-stock alerts run **after** the movement is saved, fire-and-forget, errors logged only.
 
@@ -95,13 +94,6 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 
 - Declare `/products/archived`, `/products/next-sku` and `/suppliers/archived`, `/suppliers/options` **before** `/:id` routes.
 - Express 5 forwards rejected promises to the error handler; do not wrap handlers in try/catch just to call `next`.
-
-## Testing
-
-- Vitest + Supertest against `createApp()`; MongoDB via `MongoMemoryServer` (standalone, like production).
-- Each test file seeds what it needs with factories in `test/factories.ts`; factories create quantity through `applyMovement`, never directly.
-- Must-test rules: concurrency on ship, kg precision, role-based field stripping, archived guards, alert crossing logic, token and OTP expiry.
-- Stub `lib/telegram.ts` and `lib/mailer.ts` in tests and assert on calls.
 
 ## Seed data
 
