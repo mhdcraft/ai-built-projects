@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -16,11 +16,38 @@ async function fillSignup(password: string, confirm: string) {
   await user.click(screen.getByRole('button', { name: 'ثبت‌نام' }));
 }
 
+const MISMATCH = 'تکرار رمز عبور با رمز عبور یکسان نیست';
+
 describe('Sign up page', () => {
   it('blocks mismatching passwords on the client', async () => {
     renderRoutes(routes, '/signup');
     await fillSignup('Password123!', 'Different123!');
     expect(await screen.findByText('تکرار رمز عبور با رمز عبور یکسان نیست')).toBeInTheDocument();
+  });
+
+  it('checks the confirmation as soon as it is left, even with other fields empty', async () => {
+    renderRoutes(routes, '/signup');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('رمز عبور'), 'Password123!');
+    await user.type(screen.getByLabelText('تکرار رمز عبور'), 'Different123!');
+    await user.tab();
+    expect(await screen.findByText(MISMATCH)).toBeInTheDocument();
+  });
+
+  it('rechecks the confirmation while the password is being edited', async () => {
+    renderRoutes(routes, '/signup');
+    const user = userEvent.setup();
+    const password = await screen.findByLabelText('رمز عبور');
+    await user.type(password, 'Password123!');
+    // Not confirmed yet: no complaint about the confirmation.
+    expect(screen.queryByText('تکرار رمز عبور را وارد کنید')).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('تکرار رمز عبور'), 'Password123!');
+    await user.tab();
+
+    await user.type(password, 'x');
+    expect(await screen.findByText(MISMATCH)).toBeInTheDocument();
+    await user.type(password, '{Backspace}');
+    await waitFor(() => expect(screen.queryByText(MISMATCH)).not.toBeInTheDocument());
   });
 
   it('shows DUPLICATE_EMAIL on the email field', async () => {

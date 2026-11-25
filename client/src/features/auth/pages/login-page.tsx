@@ -19,6 +19,7 @@ export function LoginPage() {
   const [accountMessage, setAccountMessage] = useState<string | null>(null);
 
   const form = useForm<LoginInput>({
+    mode: 'onTouched',
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });

@@ -45,6 +45,7 @@ client/src/
 ## Forms (React Hook Form + Zod)
 
 - `useForm({ resolver: zodResolver(sharedSchema) })` with the schema from `@inv/shared`. Never write a parallel local schema; extend with `.extend()` only for UI-only fields (for example password confirmation).
+- Every `useForm` sets `mode: 'onTouched'`: a field is validated when the user first leaves it, then on every change. A cross-field rule also needs `deps` on the other field.
 - Map API `error.fields` to `setError` on the matching fields; other errors go to a toast with `error.message`.
 - Number inputs accept Persian and Latin digits: normalize with `toLatinDigits` before validation.
 - Quantity inputs use the product's unit: step 1 for pcs and box, 0.01 for kg (inline popover step 0.5 for kg).

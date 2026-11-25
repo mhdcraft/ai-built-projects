@@ -22,6 +22,22 @@ describe('Login page', () => {
     expect(await screen.findByText('ایمیل معتبر نیست')).toBeInTheDocument();
   });
 
+  it('validates a field when it is left, then on every keystroke', async () => {
+    renderRoutes(routes, '/login');
+    const user = userEvent.setup();
+    const email = await screen.findByLabelText('ایمیل');
+
+    await user.type(email, 'ali');
+    expect(screen.queryByText('ایمیل معتبر نیست')).not.toBeInTheDocument();
+    await user.tab();
+    expect(await screen.findByText('ایمیل معتبر نیست')).toBeInTheDocument();
+
+    await user.type(email, '@example.test');
+    await waitFor(() => expect(screen.queryByText('ایمیل معتبر نیست')).not.toBeInTheDocument());
+    await user.type(email, '@');
+    expect(await screen.findByText('ایمیل معتبر نیست')).toBeInTheDocument();
+  });
+
   it('puts API field errors on the matching field', async () => {
     server.use(
       http.post('/api/auth/login', () =>

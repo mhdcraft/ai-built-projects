@@ -26,9 +26,13 @@ export function SignupPage() {
   const [done, setDone] = useState(false);
 
   const form = useForm<SignupFormValues, unknown, z.output<typeof signupFormSchema>>({
+    mode: 'onTouched',
     resolver: zodResolver(signupFormSchema),
     defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
+
+  // Editing the password rechecks the match, but only once the confirmation has been visited.
+  const { confirmPassword: confirmTouched } = form.formState.touchedFields;
 
   const onSubmit = form.handleSubmit(({ name, email, password }) => {
     signup.mutate(
@@ -96,6 +100,7 @@ export function SignupPage() {
           <FormField
             control={form.control}
             name="password"
+            rules={{ deps: confirmTouched ? ['confirmPassword'] : [] }}
             render={({ field }) => (
               <FormItem>
                 <FormLabel>رمز عبور</FormLabel>
