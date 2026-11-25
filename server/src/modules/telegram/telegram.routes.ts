@@ -5,7 +5,7 @@ import { webhookCallback } from 'grammy';
 import { env } from '../../config/env.js';
 import { AppError } from '../../errors/app-error.js';
 import { sha256 } from '../../lib/crypto.js';
-import { bot } from '../../lib/telegram.js';
+import { bot, logUpdateFailure } from '../../lib/telegram.js';
 import { createRateLimiter } from '../../middleware/rate-limit.js';
 import { validate } from '../../middleware/validate.js';
 import * as controller from './telegram.controller.js';
@@ -54,5 +54,15 @@ const requireWebhookSecret: RequestHandler = (req, _res, next) => {
 
 // Only in webhook mode: creating the callback also stops the bot from being polled.
 if (env.TELEGRAM_MODE === 'webhook') {
-  telegramWebhookRoutes.post('/webhook', requireWebhookSecret, webhookCallback(bot, 'express'));
+  const handleUpdate = webhookCallback(bot, 'express');
+  // `bot.catch` covers polling only. Left to the error handler, the raw error would put the bot token
+  // in the logs; like polling, a failed update is logged and dropped rather than redelivered.
+  telegramWebhookRoutes.post('/webhook', requireWebhookSecret, async (req, res) => {
+    try {
+      await handleUpdate(req, res);
+    } catch (err) {
+      logUpdateFailure(err);
+      if (!res.headersSent) res.status(200).end();
+    }
+  });
 }

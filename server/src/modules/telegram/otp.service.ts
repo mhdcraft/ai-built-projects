@@ -1,5 +1,6 @@
 import type { OtpPurpose, TelegramStartInput, TelegramVerifyInput } from '@inv/shared';
-import type { Types } from 'mongoose';
+import { randomBytes } from 'node:crypto';
+import { Types } from 'mongoose';
 import { env } from '../../config/env.js';
 import { AppError } from '../../errors/app-error.js';
 import { randomCode, randomToken, sha256 } from '../../lib/crypto.js';
@@ -52,6 +53,9 @@ export async function startRequest({ purpose }: TelegramStartInput) {
   if (purpose === 'link') throw new AppError('VALIDATION_ERROR');
   const token = randomToken();
   const request = await OtpRequest.create({
+    // The id is the browser's only handle on public routes, and a default ObjectId is guessable
+    // from a neighbouring one.
+    _id: new Types.ObjectId(randomBytes(12)),
     purpose,
     tokenHash: sha256(token),
     expiresAt: new Date(Date.now() + REQUEST_TTL_MS),
@@ -152,7 +156,16 @@ export async function resendCode(requestId: string) {
   if (request.resendAvailableAt && request.resendAvailableAt.getTime() > Date.now()) {
     throw new AppError('RATE_LIMITED');
   }
-  if (!(await sendCode(request._id))) throw new AppError('OTP_EXPIRED');
+  if (!(await sendCode(request._id))) {
+    // Either a parallel call just sent a code, or the request is too old for another one.
+    const current = await OtpRequest.findById(requestId);
+    if (current?.resendAvailableAt && current.resendAvailableAt.getTime() > Date.now()) {
+      throw new AppError('RATE_LIMITED');
+    }
+    throw new AppError('OTP_EXPIRED', {
+      message: 'برای این درخواست کد تازه‌ای فرستاده نمی‌شود؛ از ابتدا شروع کنید',
+    });
+  }
   return getStatus(requestId);
 }
 

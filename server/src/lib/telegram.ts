@@ -1,4 +1,4 @@
-import { Bot } from 'grammy';
+import { Bot, BotError } from 'grammy';
 import { env } from '../config/env.js';
 import { logger } from './logger.js';
 import { isOutboundSuppressed } from './outbound.js';
@@ -14,9 +14,13 @@ function reason(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-bot.catch(({ error }) => {
-  logger.error({ reason: reason(error) }, 'Telegram update failed');
-});
+/** The only way a bot error may be logged. A grammY `BotError` also carries the token. */
+export function logUpdateFailure(err: unknown): void {
+  const cause = err instanceof BotError ? err.error : err;
+  logger.error({ reason: reason(cause) }, 'Telegram update failed');
+}
+
+bot.catch(logUpdateFailure);
 
 /** Never throws: a failed message is logged and must not fail the request that sent it. */
 export async function sendMessage(chatId: string, text: string): Promise<void> {
