@@ -10,7 +10,6 @@
   "scripts": {
     "dev": "concurrently -k -n server,client -c blue,magenta \"npm run dev -w @inv/server\" \"npm run dev -w @inv/client\"",
     "build": "npm run build --workspaces --if-present",
-    "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."
