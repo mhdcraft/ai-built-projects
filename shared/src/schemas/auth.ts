@@ -69,6 +69,8 @@ export const telegramStatusSchema = z.object({
   status: z.enum(OTP_STATUSES),
   /** When the code can be sent again; present once a code was sent. */
   resendAvailableAt: isoDate.optional(),
+  /** Resends still allowed on this request; present once a code was sent. */
+  resendsLeft: z.number().int().min(0).optional(),
   /** Name from the Telegram profile, used to prefill the sign-up form. */
   telegramName: z.string().optional(),
 });
