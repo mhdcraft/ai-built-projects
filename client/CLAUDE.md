@@ -23,8 +23,6 @@ client/src/
 │   ├── query-keys.ts       # key factories per resource
 │   ├── format.ts           # toPersianDigits, toLatinDigits, formatToman, formatQuantity, formatJalali
 │   ├── url-state.ts        # useUrlState for search/filter/sort/pagination in the query string
-│   └── messages.fa.ts      # fallback Persian messages by error code
-└── mocks/                  # MSW handlers for tests
 ```
 
 ## Data fetching (TanStack Query)
@@ -76,12 +74,6 @@ client/src/
 ## Mocks
 
 - Development runs against the real server with seeded data (`npm run seed -w @inv/server -- --reset`); there is no mock mode.
-- MSW handlers in `src/mocks/handlers/<feature>.ts` are for tests only. They return data that passes the shared DTO schemas. Each feature task adds handlers for its own endpoints.
-
-## Testing
-
-- Vitest + React Testing Library + MSW. Test behaviour, not implementation: forms show field errors, tables send the right query params, Admin-only UI hidden for Staff, optimistic rollback on error.
-- Render helper `renderWithProviders` wraps QueryClient, router and direction provider.
 
 ## Env (`client/.env.example`)
 

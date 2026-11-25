@@ -1,7 +1,7 @@
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vitest/config';
+import { defineConfig } from 'vite';
 
 const API_TARGET = 'http://localhost:4000';
 
@@ -18,11 +18,5 @@ export default defineConfig({
       '/api': API_TARGET,
       '/uploads': API_TARGET,
     },
-  },
-  test: {
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: ['./src/test/setup.ts'],
-    css: false,
   },
 });

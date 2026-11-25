@@ -7,7 +7,6 @@ import { createQueryClient } from './query-client';
 
 interface ProvidersProps {
   children: ReactNode;
-  /** Tests pass their own client so each test starts with an empty cache. */
   queryClient?: QueryClient;
 }
 
