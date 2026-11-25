@@ -54,7 +54,8 @@ export function UserActionDialog({ user, action, onClose }: UserActionDialogProp
   return (
     <ConfirmDialog
       open
-      onOpenChange={(open) => !open && onClose()}
+      // Escape must not close it mid-request: unmounting would drop the success or error toast.
+      onOpenChange={(open) => !open && !mutation.isPending && onClose()}
       title={COPY[action].title}
       description={description}
       confirmLabel={COPY[action].confirm}

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { password, profileUpdateSchema, type UserDto } from '@inv/shared';
+import { profileUpdateSchema, type UserDto } from '@inv/shared';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -14,7 +14,7 @@ import { applyFieldErrors, toastError } from '../form-errors';
 const passwordFormSchema = z
   .object({
     currentPassword: profileUpdateSchema.shape.currentPassword.unwrap(),
-    newPassword: password,
+    newPassword: profileUpdateSchema.shape.newPassword.unwrap(),
     confirmPassword: z.string().min(1, 'تکرار رمز عبور را وارد کنید'),
   })
   .refine((v) => v.newPassword === v.confirmPassword, {

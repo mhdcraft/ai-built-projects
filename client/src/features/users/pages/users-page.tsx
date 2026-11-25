@@ -32,6 +32,14 @@ export function UsersPage() {
   const [searchText, setSearchText] = useState(search ?? '');
   const [target, setTarget] = useState<{ user: UserDto; action: UserRowAction } | null>(null);
 
+  // The URL also changes from outside (sidebar link, Back): the box must follow it, or the debounce
+  // below would write the old text back. Our own writes already match the box and leave it alone.
+  const [urlSearch, setUrlSearch] = useState(search);
+  if (search !== urlSearch) {
+    setUrlSearch(search);
+    if ((search ?? '') !== searchText.trim()) setSearchText(search ?? '');
+  }
+
   useEffect(() => {
     const next = searchText.trim();
     // Writing an unchanged search would send the reader back to page 1.
@@ -116,7 +124,15 @@ export function UsersPage() {
                 }
               />
             ) : (
-              <EmptyState icon={UsersIcon} title={EMPTY_TITLES[status]} />
+              <EmptyState
+                icon={UsersIcon}
+                title={EMPTY_TITLES[status]}
+                action={
+                  <Button variant="outline" onClick={() => void users.refetch()}>
+                    بارگذاری دوباره
+                  </Button>
+                }
+              />
             )
           }
         />

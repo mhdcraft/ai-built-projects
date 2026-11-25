@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { personName, type UserDto } from '@inv/shared';
+import { profileUpdateSchema, type UserDto } from '@inv/shared';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -11,7 +11,7 @@ import { useUpdateName } from '../api';
 import { applyFieldErrors, toastError } from '../form-errors';
 
 // The form always sends a name, unlike the API schema where it is optional.
-const nameFormSchema = z.object({ name: personName });
+const nameFormSchema = z.object({ name: profileUpdateSchema.shape.name.unwrap() });
 type NameFormValues = z.infer<typeof nameFormSchema>;
 
 export function ProfileNameForm({ user }: { user: UserDto }) {
