@@ -7,7 +7,7 @@ export const PASSWORD_MIN = 8;
 
 export const password = z
   .string({ error: 'رمز عبور را وارد کنید' })
-  .min(PASSWORD_MIN, `رمز عبور باید حداقل ${PASSWORD_MIN} کارکتر باشد`)
+  .min(PASSWORD_MIN, `رمز عبور باید حداقل ${PASSWORD_MIN.toLocaleString('fa-IR')} کارکتر باشد`)
   .max(128, 'رمز عبور بیش از حد طولانی است');
 
 export const personName = requiredText(2, 100);
