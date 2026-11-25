@@ -1,4 +1,5 @@
 import type { Role, UserStatus } from '@inv/shared';
+import type { Types } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
 import { hashPassword } from '../../lib/password.js';
 import { User, type UserDoc } from './user.model.js';
@@ -56,6 +57,39 @@ export async function createUser(input: NewUser): Promise<UserDoc> {
       ...(input.telegram.username && { telegramUsername: input.telegram.username }),
     }),
   });
+}
+
+/**
+ * A Telegram sign-up whose email nobody has confirmed. A mistyped address would strand its Telegram
+ * account, so signing up again from that account may replace it.
+ */
+export function isReplaceableSignup(user: UserDoc): boolean {
+  return user.status === 'pending' && !user.emailVerifiedAt && !user.passwordHash;
+}
+
+/** Null when the user stopped being replaceable in the meantime. */
+export async function replaceSignup(
+  userId: Types.ObjectId,
+  input: { name: string; email: string; chatId: string; username?: string },
+): Promise<UserDoc | null> {
+  return User.findOneAndUpdate(
+    { _id: userId, status: 'pending', emailVerifiedAt: null, passwordHash: null },
+    {
+      $set: {
+        name: input.name,
+        email: input.email,
+        telegramChatId: input.chatId,
+        ...(input.username && { telegramUsername: input.username }),
+      },
+      // In the same write: the link sent to the old address must never verify the new one.
+      $unset: {
+        verifyTokenHash: 1,
+        verifyTokenExpiresAt: 1,
+        ...(!input.username && { telegramUsername: 1 }),
+      },
+    },
+    { new: true },
+  );
 }
 
 /** Seeds use this: an existing user is left exactly as it is, so a second run changes nothing. */

@@ -12,6 +12,8 @@ import {
   createUser,
   findUserByEmail,
   findUserByTelegramId,
+  isReplaceableSignup,
+  replaceSignup,
   updateTelegramProfile,
 } from '../users/user.service.js';
 import { OtpRequest, type OtpRequestDoc } from './otp-request.model.js';
@@ -231,7 +233,8 @@ async function signUp(
   telegramUserId: string,
   { name, email }: TelegramVerifyInput,
 ): Promise<UserDoc> {
-  if (await findUserByTelegramId(telegramUserId)) throw new AppError('TELEGRAM_ALREADY_LINKED');
+  const owner = await findUserByTelegramId(telegramUserId);
+  if (owner && !isReplaceableSignup(owner)) throw new AppError('TELEGRAM_ALREADY_LINKED');
 
   // Matches only the first time, so repeating the step cannot keep the request alive.
   await OtpRequest.updateOne(
@@ -248,22 +251,20 @@ async function signUp(
     });
   }
   // Checked before consuming, so a taken address can be corrected without a new code.
-  if (await findUserByEmail(email)) {
+  const emailOwner = await findUserByEmail(email);
+  if (emailOwner && !emailOwner._id.equals(owner?._id)) {
     throw new AppError('DUPLICATE_EMAIL', { fields: { email: new AppError('DUPLICATE_EMAIL').message } });
   }
 
   await consume(request);
-  let user: UserDoc;
+  const chatId = request.telegramChatId ?? telegramUserId;
+  const username = request.telegramUsername ?? undefined;
+  let user: UserDoc | null;
   try {
-    user = await createUser({
-      name,
-      email,
-      telegram: {
-        userId: telegramUserId,
-        chatId: request.telegramChatId ?? telegramUserId,
-        username: request.telegramUsername ?? undefined,
-      },
-    });
+    user = owner
+      ? await replaceSignup(owner._id, { name, email, chatId, username })
+      : await createUser({ name, email, telegram: { userId: telegramUserId, chatId, username } });
+    if (!user) throw new AppError('TELEGRAM_ALREADY_LINKED');
   } catch (err) {
     await OtpRequest.updateOne({ _id: request._id }, { $unset: { consumedAt: 1 } });
     throw err;
