@@ -4,9 +4,9 @@ import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { z } from 'zod';
+import { PasswordInput } from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
 import { useChangePassword } from '../api';
 import { applyFieldErrors, toastError } from '../form-errors';
 
@@ -76,7 +76,7 @@ export function PasswordForm({ user }: { user: UserDto }) {
               <FormItem>
                 <FormLabel>{label}</FormLabel>
                 <FormControl>
-                  <Input type="password" dir="ltr" autoComplete={autoComplete} {...field} />
+                  <PasswordInput autoComplete={autoComplete} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
