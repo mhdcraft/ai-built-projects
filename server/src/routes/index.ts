@@ -3,6 +3,9 @@ import { Router } from 'express';
 import { authRoutes } from '../modules/auth/auth.routes.js';
 import { profileRoutes } from '../modules/auth/profile.routes.js';
 import { telegramAuthRoutes, telegramWebhookRoutes } from '../modules/telegram/telegram.routes.js';
+import { categoryRoutes } from '../modules/categories/category.routes.js';
+import { settingsRoutes } from '../modules/settings/settings.routes.js';
+import { supplierRoutes } from '../modules/suppliers/supplier.routes.js';
 import { userRoutes } from '../modules/users/user.routes.js';
 
 /**
@@ -22,9 +25,9 @@ apiRouter.use('/auth/telegram', telegramAuthRoutes);
 apiRouter.use('/telegram', telegramWebhookRoutes);
 apiRouter.use('/users', userRoutes);
 apiRouter.use('/profile', profileRoutes);
-// apiRouter.use('/categories', categoryRoutes);
-// apiRouter.use('/suppliers', supplierRoutes);
-// apiRouter.use('/settings', settingsRoutes);
+apiRouter.use('/categories', categoryRoutes);
+apiRouter.use('/suppliers', supplierRoutes);
+apiRouter.use('/settings', settingsRoutes);
 // apiRouter.use('/products', productRoutes);
 // apiRouter.use('/movements', movementRoutes);
 // apiRouter.use('/archived', archiveRoutes);
