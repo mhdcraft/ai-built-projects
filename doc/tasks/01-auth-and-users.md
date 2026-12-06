@@ -154,8 +154,10 @@ Left open by the review of slices 4 and 5:
 Changes asked for after slice 5:
 
 - A Telegram request allows 5 resends (`OtpRequest.sends`). A resend past the limit is `RATE_LIMITED` with its own message; the last code stays usable.
+- Profile: Telegram unlink (`DELETE /profile/telegram`, confirm dialog only, no password re-entry) replaces the old "linked once, never removed" rule; Telegram-only users are told to set a password first. The email shows a verified/unverified badge.
 - `User.emailVerifiedAt` (date) is replaced by `User.emailVerified` (boolean); the time of verification is no longer kept. There is no migration: an existing database is re-seeded or converted by hand.
 
 ## Contract changes
 
+- New error code `PASSWORD_REQUIRED` (409): unlinking Telegram needs a password so the user keeps a login method. Added to shared `ERROR_STATUS` and both Persian message maps.
 - `telegramStatusSchema` gained `resendsLeft`, so the page can disable the resend button once the limit is reached.

@@ -28,7 +28,8 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 - A never-verified `rejected` user cannot be re-activated (`EMAIL_NOT_VERIFIED`).
 - The Users list is searchable by name and email and shows the newest sign-up first.
 - Signing up with Telegram again, from the Telegram account of a `pending`, unverified, password-less user, replaces that user's name and email, cancels the old verification link and sends a new one.
-- Telegram can be linked once. It cannot be replaced or unlinked.
+- Telegram can be linked once at a time. A user with a password can unlink it from the profile (confirm dialog) and then link another account. Without a password unlinking is refused with `PASSWORD_REQUIRED` and the profile points to «set a password», so an account never loses its last login method.
+- The profile shows a «تأیید شده» / «تأیید نشده» badge for the email.
 - After a password change the client refreshes its session; other devices stay logged in.
 
 ### Telegram OTP (deep link or QR code)
@@ -118,6 +119,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 | POST | /auth/logout | Any | Clears cookies |
 | GET | /auth/me | Any | Current user |
 | PATCH | /profile | Any | `{ name?, currentPassword?, newPassword? }` |
+| DELETE | /profile/telegram | Any | Unlinks Telegram; `PASSWORD_REQUIRED` without a password, `TELEGRAM_NOT_LINKED` if none |
 | GET | /users?status=&page=&limit= | Admin | Users by status |
 | PATCH | /users/:id | Admin | `{ action: approve \| reject \| block \| reactivate, role? }` or `{ role }` |
 

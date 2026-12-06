@@ -58,6 +58,24 @@ export async function linkTelegram(
   );
 }
 
+/**
+ * Detaches Telegram from an active user. Needs a password so the account keeps a way to log in:
+ * PASSWORD_REQUIRED otherwise, TELEGRAM_NOT_LINKED when there is nothing to detach. One atomic
+ * update, so a concurrent change cannot slip between the check and the write.
+ */
+export async function unlinkTelegram(userId: string): Promise<UserDoc> {
+  // $unset, not null: the unique index only covers string values, and a freed ID can be linked again.
+  const updated = await User.findOneAndUpdate(
+    { _id: userId, status: 'active', telegramUserId: { $type: 'string' }, passwordHash: { $type: 'string' } },
+    { $unset: { telegramUserId: '', telegramChatId: '', telegramUsername: '' } },
+    { new: true },
+  );
+  if (updated) return updated;
+  const user = await User.findById(userId);
+  if (!user || user.telegramUserId == null) throw new AppError('TELEGRAM_NOT_LINKED');
+  throw new AppError('PASSWORD_REQUIRED');
+}
+
 /** Creates a user. A taken email is DUPLICATE_EMAIL. */
 export async function createUser(input: NewUser): Promise<UserDoc> {
   if (await findUserByEmail(input.email)) {

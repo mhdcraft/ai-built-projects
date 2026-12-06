@@ -142,6 +142,17 @@ function useProfileUpdate(afterSave?: () => Promise<void>) {
   });
 }
 
+export function useTelegramUnlink() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiClient.delete('/profile/telegram', { schema: userDto }),
+    onSuccess: (user: UserDto) => {
+      queryClient.setQueryData(meKey, user);
+      void queryClient.invalidateQueries({ queryKey: userKeys.all });
+    },
+  });
+}
+
 export function useUpdateName() {
   return useProfileUpdate();
 }

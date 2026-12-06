@@ -19,6 +19,7 @@ export const ERROR_MESSAGES_FA: Record<ErrorCode, string> = {
   DUPLICATE_NAME: 'این نام قبلاً ثبت شده است',
   DUPLICATE_EMAIL: 'این ایمیل قبلاً ثبت شده است',
   TELEGRAM_ALREADY_LINKED: 'این حساب تلگرام به کاربر دیگری متصل است',
+  PASSWORD_REQUIRED: 'برای حذف اتصال تلگرام ابتدا باید رمز عبور بسازید',
   INSUFFICIENT_STOCK: 'موجودی کافی نیست',
   PRODUCT_ARCHIVED: 'این کالا بایگانی شده است',
   SUPPLIER_ARCHIVED: 'این تأمین‌کننده بایگانی شده است',

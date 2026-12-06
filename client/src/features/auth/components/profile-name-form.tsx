@@ -8,6 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useUpdateName } from '../api';
+import { EmailVerifiedBadge } from './email-verified-badge';
 import { applyFieldErrors, toastError } from '../form-errors';
 
 // The form always sends a name, unlike the API schema where it is optional.
@@ -51,7 +52,10 @@ export function ProfileNameForm({ user }: { user: UserDto }) {
           )}
         />
         <div className="grid gap-2">
-          <Label htmlFor="profile-email">ایمیل</Label>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="profile-email">ایمیل</Label>
+            <EmailVerifiedBadge verified={user.emailVerified} />
+          </div>
           <Input id="profile-email" type="email" dir="ltr" value={user.email} readOnly disabled />
         </div>
         <Button type="submit" disabled={update.isPending || !form.formState.isDirty}>

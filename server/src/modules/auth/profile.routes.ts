@@ -20,3 +20,5 @@ profileRoutes.patch(
   passwordLimiter,
   controller.update,
 );
+
+profileRoutes.delete('/telegram', requireAuth, controller.unlinkTelegram);
