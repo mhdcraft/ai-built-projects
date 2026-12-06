@@ -1,18 +1,15 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { z } from 'zod';
 import { logger } from './lib/logger.js';
+import { UPLOADS_DIR } from './lib/uploads.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { apiRouter } from './routes/index.js';
 
 // Default Zod messages (for issues a shared schema has no custom text for) in Persian.
 z.config(z.locales.fa());
-
-export const UPLOADS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads');
 
 export function createApp(): Express {
   const app = express();

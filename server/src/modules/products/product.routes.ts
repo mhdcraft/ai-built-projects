@@ -21,3 +21,4 @@ productRoutes.patch(
   validate({ params: idParams, body: productUpdateSchema }),
   controller.update,
 );
+productRoutes.delete('/:id/image', validate({ params: idParams }), controller.removeImage);

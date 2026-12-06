@@ -35,6 +35,7 @@ export async function create(req: Request, res: Response) {
   const { doc, ...ctx } = await productService.createProduct(
     { _id: req.user?._id ?? '', role: roleOf(req) },
     req.body as ProductCreateInput,
+    req.file?.buffer,
   );
   res.status(201).json(serializeProduct(doc, roleOf(req), ctx));
 }
@@ -48,6 +49,12 @@ export async function update(req: Request, res: Response) {
     req.params['id'] as string,
     { _id: req.user?._id ?? '', role: roleOf(req) },
     req.body as ProductUpdateInput,
+    req.file?.buffer,
   );
+  res.json(serializeProduct(doc, roleOf(req), ctx));
+}
+
+export async function removeImage(req: Request, res: Response) {
+  const { doc, ...ctx } = await productService.removeProductImage(req.params['id'] as string);
   res.json(serializeProduct(doc, roleOf(req), ctx));
 }

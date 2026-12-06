@@ -13,6 +13,7 @@ import { quantityFilterFor } from '../../lib/stock-status.js';
 import { Category } from '../categories/category.model.js';
 import * as settingsService from '../settings/settings.service.js';
 import { Supplier } from '../suppliers/supplier.model.js';
+import { processImage, removeImage, saveImage } from './image.service.js';
 import { Product, type ProductDoc } from './product.model.js';
 import type { ProductView, SerializeContext } from './product.serializer.js';
 
@@ -135,11 +136,38 @@ export async function nextSku(): Promise<string> {
  * Quantity is never set here: a new product starts at 0 and `initialQuantity` is ignored until
  * sub-PRD 04 turns it into an `initial` movement. Staff cannot set a cost price.
  */
-export async function createProduct(actor: Actor, input: ProductCreateInput): Promise<ProductResult> {
+export async function createProduct(
+  actor: Actor,
+  input: ProductCreateInput,
+  image?: Buffer,
+): Promise<ProductResult> {
+  // Decode the image before anything is written, so a bad file leaves nothing behind.
+  const processed = image ? await processImage(image) : undefined;
   await assertCategoryExists(input.category);
   if (input.supplier) await assertSupplierActive(input.supplier);
 
-  const doc = await Product.create({
+  // The file is named by the product id, so the id is generated up front.
+  const _id = new Types.ObjectId();
+  const imageUrl = processed ? await saveImage(_id.toString(), processed) : undefined;
+  try {
+    await insertProduct(_id, actor, input, imageUrl);
+  } catch (error) {
+    // Nothing references the file yet (a duplicate title or SKU, for example): do not leave it behind.
+    if (imageUrl) await removeImage(_id.toString());
+    throw error;
+  }
+  return getProduct(_id.toString());
+}
+
+async function insertProduct(
+  _id: Types.ObjectId,
+  actor: Actor,
+  input: ProductCreateInput,
+  imageUrl: string | undefined,
+): Promise<void> {
+  await Product.create({
+    _id,
+    ...(imageUrl && { imageUrl }),
     title: input.title,
     sku: input.sku,
     description: input.description ?? '',
@@ -150,7 +178,6 @@ export async function createProduct(actor: Actor, input: ProductCreateInput): Pr
     costPrice: actor.role === 'admin' ? (input.costPrice ?? 0) : 0,
     createdBy: actor._id,
   });
-  return getProduct(doc._id.toString());
 }
 
 /**
@@ -162,7 +189,9 @@ export async function updateProduct(
   id: string,
   actor: Actor,
   input: ProductUpdateInput,
+  image?: Buffer,
 ): Promise<ProductResult> {
+  const processed = image ? await processImage(image) : undefined;
   const doc = await Product.findById(id);
   if (!doc) throw new AppError('NOT_FOUND');
   if (doc.isArchived) throw new AppError('PRODUCT_ARCHIVED');
@@ -190,5 +219,31 @@ export async function updateProduct(
 
   // A duplicate title or SKU surfaces as Mongo error 11000, which the error handler maps to a 409.
   await doc.save();
+  // After the save, so a refused edit never replaces the image.
+  if (processed) await attachImage(doc, processed);
+  return getProduct(id);
+}
+
+// Overwrites `uploads/products/<id>.webp` (the old file is replaced) and stores the new versioned URL.
+async function attachImage(doc: ProductDoc, processed: Buffer): Promise<void> {
+  doc.imageUrl = await saveImage(doc._id.toString(), processed);
+  await doc.save();
+}
+
+/** Seeds: puts an image on an existing product through the same path as an edit. */
+export async function setProductImage(id: string, image: Buffer): Promise<void> {
+  const processed = await processImage(image);
+  const doc = await Product.findById(id);
+  if (!doc) throw new AppError('NOT_FOUND');
+  await attachImage(doc, processed);
+}
+
+export async function removeProductImage(id: string): Promise<ProductResult> {
+  const doc = await Product.findById(id);
+  if (!doc) throw new AppError('NOT_FOUND');
+  if (doc.isArchived) throw new AppError('PRODUCT_ARCHIVED');
+  doc.imageUrl = undefined;
+  await doc.save();
+  await removeImage(id);
   return getProduct(id);
 }
