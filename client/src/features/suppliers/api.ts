@@ -21,7 +21,7 @@ export function useSuppliers(params: SuppliersQuery) {
 /** Active suppliers for searchable selects (Products, Receive). */
 export function useSupplierOptions() {
   return useQuery({
-    queryKey: [...supplierKeys.all, 'options'] as const,
+    queryKey: supplierKeys.options(),
     queryFn: () => apiClient.get('/suppliers/options', { schema: supplierOptionsDto }),
   });
 }

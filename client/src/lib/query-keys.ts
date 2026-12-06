@@ -17,7 +17,10 @@ export const authKeys = createQueryKeys('auth');
 export const telegramKeys = createQueryKeys('telegram');
 export const userKeys = createQueryKeys('users');
 export const categoryKeys = createQueryKeys('categories');
-export const supplierKeys = createQueryKeys('suppliers');
+export const supplierKeys = {
+  ...createQueryKeys('suppliers'),
+  options: () => ['suppliers', 'options'] as const,
+};
 export const settingsKeys = createQueryKeys('settings');
 export const productKeys = createQueryKeys('products');
 export const movementKeys = createQueryKeys('movements');

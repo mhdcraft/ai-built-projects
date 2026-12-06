@@ -25,7 +25,7 @@ import { toPersianDigits } from '@/lib/format';
 import { useSettings, useUpdateSettings } from '../api';
 
 // The preprocess in the shared schema makes the threshold's input type `unknown`; both fields are
-// always present in this form, so the values are typed from the DTO.
+// always present in this form, so they are shown as text and the schema parses them on submit.
 type FormValues = z.input<typeof settingsUpdateSchema>;
 
 function SettingsForm({ settings }: { settings: SettingsDto }) {

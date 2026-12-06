@@ -1,4 +1,5 @@
 import { Category } from '../modules/categories/category.model.js';
+import { createCategory } from '../modules/categories/category.service.js';
 import { Settings } from '../modules/settings/settings.model.js';
 import * as settingsService from '../modules/settings/settings.service.js';
 import { Supplier } from '../modules/suppliers/supplier.model.js';
@@ -19,7 +20,8 @@ export const catalogSeeder: Seeder = {
     let categories = 0;
     for (const { title, description } of SEED_CATEGORIES) {
       if (await Category.exists({ title }).collation(COLLATION)) continue;
-      await Category.create({ title, ...(description && { description }) });
+      // Through the service so seeds follow the same rules as the app.
+      await createCategory({ title, ...(description && { description }) });
       categories += 1;
     }
 
