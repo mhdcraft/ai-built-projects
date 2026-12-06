@@ -7,6 +7,7 @@ import {
   type ProductDto,
 } from '@inv/shared';
 import { WandSparklesIcon } from 'lucide-react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
@@ -27,8 +28,9 @@ import { useMe } from '@/features/auth/api';
 import { applyFieldErrors, toastError } from '@/features/auth/form-errors';
 import { useCategories } from '@/features/categories/api';
 import { formatQuantity } from '@/lib/format';
-import { useNextSku, useSaveProduct } from '../api';
+import { useNextSku, useRemoveProductImage, useSaveProduct } from '../api';
 import { changedFields, createFields, toFormData } from '../product-form-data';
+import { ProductImagePicker } from './product-image-picker';
 import { SupplierCombobox } from './supplier-combobox';
 
 // Prices are typed as text (Persian or Latin digits); the shared schema turns them into numbers.
@@ -50,6 +52,9 @@ export function ProductModal({ product, onClose }: { product?: ProductDto; onClo
   const categories = useCategories();
   const save = useSaveProduct(product?._id);
   const nextSku = useNextSku();
+  const removeImage = useRemoveProductImage();
+  const [image, setImage] = useState<File | null>(null);
+  const [imageRemoved, setImageRemoved] = useState(false);
 
   const form = useForm<FormValues, unknown, ProductCreateInput>({
     mode: 'onTouched',
@@ -74,14 +79,23 @@ export function ProductModal({ product, onClose }: { product?: ProductDto; onClo
 
   const onSubmit = form.handleSubmit((values) => {
     const fields = product ? changedFields(values, product, isAdmin) : createFields(values, isAdmin);
-    if (product && Object.keys(fields).length === 0) {
+    // A replacement image wins over a removal; otherwise a removal is its own request after the save.
+    const removeSaved = Boolean(product?.imageUrl) && imageRemoved && !image;
+    if (product && Object.keys(fields).length === 0 && !image && !removeSaved) {
       onClose();
       return;
     }
-    save.mutate(toFormData(fields), {
+    const finish = () => {
+      toast.success(product ? 'کالا ذخیره شد' : 'کالا ایجاد شد');
+      onClose();
+    };
+    save.mutate(toFormData(fields, image), {
       onSuccess: () => {
-        toast.success(product ? 'کالا ذخیره شد' : 'کالا ایجاد شد');
-        onClose();
+        if (product && removeSaved) {
+          removeImage.mutate(product._id, { onSuccess: finish, onError: toastError });
+        } else {
+          finish();
+        }
       },
       onError: (error) => {
         if (!applyFieldErrors(error, form.setError, FIELD_NAMES)) toastError(error);
@@ -98,6 +112,14 @@ export function ProductModal({ product, onClose }: { product?: ProductDto; onClo
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={onSubmit} className="space-y-4" noValidate>
+            <ProductImagePicker
+              currentUrl={product?.imageUrl ?? null}
+              file={image}
+              removed={imageRemoved}
+              onFileChange={setImage}
+              onRemovedChange={setImageRemoved}
+            />
+
             <FormField
               control={form.control}
               name="title"
@@ -282,8 +304,8 @@ export function ProductModal({ product, onClose }: { product?: ProductDto; onClo
               <Button type="button" variant="outline" onClick={onClose}>
                 انصراف
               </Button>
-              <Button type="submit" disabled={save.isPending}>
-                {save.isPending ? 'در حال ذخیره…' : 'ذخیره'}
+              <Button type="submit" disabled={save.isPending || removeImage.isPending}>
+                {save.isPending || removeImage.isPending ? 'در حال ذخیره…' : 'ذخیره'}
               </Button>
             </DialogFooter>
           </form>
