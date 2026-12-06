@@ -1,4 +1,11 @@
-import { productsListDto, type ProductCreateInput, type ProductsQuery, type Role } from '@inv/shared';
+import {
+  nextSkuDto,
+  productsListDto,
+  type ProductCreateInput,
+  type ProductsQuery,
+  type ProductUpdateInput,
+  type Role,
+} from '@inv/shared';
 import type { Request, Response } from 'express';
 import { serializeProduct } from './product.serializer.js';
 import * as productService from './product.service.js';
@@ -30,4 +37,17 @@ export async function create(req: Request, res: Response) {
     req.body as ProductCreateInput,
   );
   res.status(201).json(serializeProduct(doc, roleOf(req), ctx));
+}
+
+export async function getNextSku(_req: Request, res: Response) {
+  res.json(nextSkuDto.parse({ sku: await productService.nextSku() }));
+}
+
+export async function update(req: Request, res: Response) {
+  const { doc, ...ctx } = await productService.updateProduct(
+    req.params['id'] as string,
+    { _id: req.user?._id ?? '', role: roleOf(req) },
+    req.body as ProductUpdateInput,
+  );
+  res.json(serializeProduct(doc, roleOf(req), ctx));
 }

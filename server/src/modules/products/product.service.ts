@@ -3,9 +3,10 @@ import {
   toLatinDigits,
   type ProductCreateInput,
   type ProductsQuery,
+  type ProductUpdateInput,
   type Role,
 } from '@inv/shared';
-import type { FilterQuery, Types } from 'mongoose';
+import { Types, type FilterQuery } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
 import { findProductIdsWithMovements } from '../../lib/has-movements.js';
 import { quantityFilterFor } from '../../lib/stock-status.js';
@@ -117,6 +118,19 @@ async function assertSupplierActive(id: string) {
   }
 }
 
+const SKU_PREFIX = 'PRD-';
+
+/** The next free `PRD-NNNNNN`: highest numeric suffix + 1, counting archived products too. */
+export async function nextSku(): Promise<string> {
+  const [top] = await Product.aggregate<{ n: number }>([
+    { $match: { sku: /^PRD-\d{1,9}$/ } },
+    { $project: { n: { $toInt: { $substrCP: ['$sku', SKU_PREFIX.length, 9] } } } },
+    { $sort: { n: -1 } },
+    { $limit: 1 },
+  ]);
+  return `${SKU_PREFIX}${String((top?.n ?? 0) + 1).padStart(6, '0')}`;
+}
+
 /**
  * Quantity is never set here: a new product starts at 0 and `initialQuantity` is ignored until
  * sub-PRD 04 turns it into an `initial` movement. Staff cannot set a cost price.
@@ -137,4 +151,44 @@ export async function createProduct(actor: Actor, input: ProductCreateInput): Pr
     createdBy: actor._id,
   });
   return getProduct(doc._id.toString());
+}
+
+/**
+ * Edits a product. Quantity cannot arrive here (the shared schema is strict). Staff's `costPrice`
+ * is dropped, the unit is locked once movements exist, and an archived supplier is refused only
+ * when it is being newly set.
+ */
+export async function updateProduct(
+  id: string,
+  actor: Actor,
+  input: ProductUpdateInput,
+): Promise<ProductResult> {
+  const doc = await Product.findById(id);
+  if (!doc) throw new AppError('NOT_FOUND');
+  if (doc.isArchived) throw new AppError('PRODUCT_ARCHIVED');
+
+  if (input.unit !== undefined && input.unit !== doc.unit) {
+    const locked = await findProductIdsWithMovements([id]);
+    if (locked.has(id)) throw new AppError('UNIT_LOCKED');
+  }
+  if (input.category !== undefined && input.category !== doc.category.toString()) {
+    await assertCategoryExists(input.category);
+  }
+  if (input.supplier && input.supplier !== doc.supplier?.toString()) {
+    await assertSupplierActive(input.supplier);
+  }
+
+  if (input.title !== undefined) doc.title = input.title;
+  if (input.sku !== undefined) doc.sku = input.sku;
+  if (input.description !== undefined) doc.description = input.description;
+  if (input.category !== undefined) doc.category = new Types.ObjectId(input.category);
+  if (input.supplier === null) doc.supplier = undefined;
+  else if (input.supplier !== undefined) doc.supplier = new Types.ObjectId(input.supplier);
+  if (input.unit !== undefined) doc.unit = input.unit;
+  if (input.price !== undefined) doc.price = input.price;
+  if (input.costPrice !== undefined && actor.role === 'admin') doc.costPrice = input.costPrice;
+
+  // A duplicate title or SKU surfaces as Mongo error 11000, which the error handler maps to a 409.
+  await doc.save();
+  return getProduct(id);
 }
