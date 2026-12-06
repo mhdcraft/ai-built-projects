@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { createBrowserRouter } from 'react-router';
 import { meKey } from '@/features/auth/api';
+import { loginPathFor } from '@/features/auth/return-path';
 
 type Router = ReturnType<typeof createBrowserRouter>;
 
@@ -14,5 +15,5 @@ export function handleSessionExpired(queryClient: QueryClient, router: Router): 
 
   const { pathname, search } = router.state.location;
   if (pathname === '/login' || pathname === '/signup') return;
-  void router.navigate('/login', { replace: true, state: { from: { pathname, search } } });
+  void router.navigate(loginPathFor(pathname, search), { replace: true });
 }
