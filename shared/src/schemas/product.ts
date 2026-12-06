@@ -14,6 +14,7 @@ import {
   paginated,
   paginationQuery,
   searchParam,
+  sortOrderParam,
   sortParam,
   toman,
   unitPrecisionMessage,
@@ -81,7 +82,8 @@ export const productsQuerySchema = paginationQuery.extend({
   category: blankAsUndefined(objectId.optional()),
   supplier: supplierFilter,
   stockStatus: blankAsUndefined(stockStatusSchema.optional()),
-  sort: sortParam(['title', 'quantity', 'price', 'createdAt'], '-createdAt'),
+  sort: sortParam(['quantity', 'price', 'createdAt'], 'createdAt'),
+  order: sortOrderParam('desc'),
 });
 export type ProductsQuery = z.infer<typeof productsQuerySchema>;
 

@@ -9,6 +9,7 @@ import {
   paginated,
   paginationQuery,
   searchParam,
+  sortOrderParam,
   sortParam,
   toLatinDigits,
   uniqueNameText,
@@ -60,7 +61,8 @@ export type SupplierDto = z.infer<typeof supplierDto>;
 /** GET /suppliers: active suppliers only. */
 export const suppliersQuerySchema = paginationQuery.extend({
   search: searchParam,
-  sort: sortParam(['name', 'createdAt'], '-createdAt'),
+  sort: sortParam(['createdAt'], 'createdAt'),
+  order: sortOrderParam('desc'),
 });
 export type SuppliersQuery = z.infer<typeof suppliersQuerySchema>;
 

@@ -203,13 +203,18 @@ export const paginationQuery = z.object({
 export type PaginationQuery = z.infer<typeof paginationQuery>;
 
 /**
- * `sort` param limited to the given fields, each ascending (`title`) or descending (`-title`).
- * Example: `sortParam(['title', 'price'], '-createdAt')`.
+ * `sort` param: the field to sort by, limited to the given fields. Pair it with `sortOrderParam`.
+ * Example: `sortParam(['price', 'createdAt'], 'createdAt')` accepts `?sort=price`.
  */
-export function sortParam<const F extends string>(fields: readonly F[], fallback: F | `-${F}`) {
-  const values = fields.flatMap((f) => [f, `-${f}`]) as [F | `-${F}`, ...(F | `-${F}`)[]];
-  return z.enum(values).default(fallback as never);
+export function sortParam<const F extends string>(fields: readonly [F, ...F[]], fallback: F) {
+  return z.enum(fields).default(fallback);
 }
+
+/** `order` param: `asc` or `desc`. Example: `sortOrderParam('desc')` accepts `?order=asc`. */
+export function sortOrderParam(fallback: 'asc' | 'desc') {
+  return z.enum(['asc', 'desc']).default(fallback);
+}
+export type SortOrder = 'asc' | 'desc';
 
 /** Search box value: trimmed, blank → undefined. */
 export const searchParam = blankAsUndefined(z.string().trim().max(100).optional());

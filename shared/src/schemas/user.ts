@@ -1,7 +1,15 @@
 // Sub-PRD 01: users, Profile and the Users admin page.
 import { z } from 'zod';
 import { ROLES, USER_ACTIONS, USER_STATUSES } from '../enums.js';
-import { isoDate, objectId, paginated, paginationQuery, searchParam } from './common.js';
+import {
+  isoDate,
+  objectId,
+  paginated,
+  paginationQuery,
+  searchParam,
+  sortOrderParam,
+  sortParam,
+} from './common.js';
 import { password, personName } from './auth.js';
 
 export const roleSchema = z.enum(ROLES);
@@ -32,6 +40,8 @@ export type MeDto = UserDto;
 export const usersQuerySchema = paginationQuery.extend({
   status: userStatusSchema.default('pending'),
   search: searchParam,
+  sort: sortParam(['createdAt'], 'createdAt'),
+  order: sortOrderParam('desc'),
 });
 export type UsersQuery = z.infer<typeof usersQuerySchema>;
 
