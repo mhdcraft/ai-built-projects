@@ -8,7 +8,10 @@ const TITLE_COLLATION = { locale: 'fa' } as const;
 
 export async function listCategories(): Promise<{ doc: CategoryDoc; productCount: number }[]> {
   const docs = await Category.find().collation(TITLE_COLLATION).sort({ title: 1, _id: 1 });
-  const counts = await countActiveProductsBy('category', docs.map((d) => d._id.toString()));
+  const counts = await countActiveProductsBy(
+    'category',
+    docs.map((d) => d._id.toString()),
+  );
   return docs.map((doc) => ({ doc, productCount: counts.get(doc._id.toString()) ?? 0 }));
 }
 

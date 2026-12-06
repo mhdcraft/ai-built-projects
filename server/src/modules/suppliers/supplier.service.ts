@@ -20,7 +20,10 @@ function searchFilter(search: string | undefined): FilterQuery<SupplierDoc> {
 }
 
 async function withCounts(docs: SupplierDoc[]) {
-  const counts = await countActiveProductsBy('supplier', docs.map((d) => d._id.toString()));
+  const counts = await countActiveProductsBy(
+    'supplier',
+    docs.map((d) => d._id.toString()),
+  );
   return docs.map((doc) => ({ doc, productCount: counts.get(doc._id.toString()) ?? 0 }));
 }
 
@@ -41,7 +44,9 @@ export async function listSuppliers({ search, sort, page, limit }: SuppliersQuer
 }
 
 export async function listSupplierOptions() {
-  return Supplier.find({ isArchived: false }, { name: 1 }).collation({ locale: 'fa' }).sort({ name: 1, _id: 1 });
+  return Supplier.find({ isArchived: false }, { name: 1 })
+    .collation({ locale: 'fa' })
+    .sort({ name: 1, _id: 1 });
 }
 
 // A duplicate name surfaces as Mongo error 11000, which the error handler maps to DUPLICATE_NAME.

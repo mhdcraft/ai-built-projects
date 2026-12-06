@@ -2,6 +2,9 @@
 // fills these in with an `isArchived: false` aggregation; until then every count is 0.
 export type CountBy = 'category' | 'supplier';
 
-export async function countActiveProductsBy(_by: CountBy, ids: readonly string[]): Promise<Map<string, number>> {
+export async function countActiveProductsBy(
+  _by: CountBy,
+  ids: readonly string[],
+): Promise<Map<string, number>> {
   return new Map(ids.map((id) => [id, 0]));
 }
