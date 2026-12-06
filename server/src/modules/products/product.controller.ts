@@ -1,0 +1,33 @@
+import { productsListDto, type ProductCreateInput, type ProductsQuery, type Role } from '@inv/shared';
+import type { Request, Response } from 'express';
+import { serializeProduct } from './product.serializer.js';
+import * as productService from './product.service.js';
+
+// requireAuth runs before every product route, so `req.user` is always set.
+function roleOf(req: Request): Role {
+  return req.user?.role ?? 'staff';
+}
+
+export async function list(req: Request, res: Response) {
+  const role = roleOf(req);
+  const result = await productService.listProducts(req.query as unknown as ProductsQuery);
+  res.json(
+    productsListDto.parse({
+      ...result,
+      items: result.items.map(({ doc, ...ctx }) => serializeProduct(doc, role, ctx)),
+    }),
+  );
+}
+
+export async function getOne(req: Request, res: Response) {
+  const { doc, ...ctx } = await productService.getProduct(req.params['id'] as string);
+  res.json(serializeProduct(doc, roleOf(req), ctx));
+}
+
+export async function create(req: Request, res: Response) {
+  const { doc, ...ctx } = await productService.createProduct(
+    { _id: req.user?._id ?? '', role: roleOf(req) },
+    req.body as ProductCreateInput,
+  );
+  res.status(201).json(serializeProduct(doc, roleOf(req), ctx));
+}

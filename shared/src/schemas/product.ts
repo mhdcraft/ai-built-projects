@@ -13,11 +13,11 @@ import {
   optionalText,
   paginated,
   paginationQuery,
-  requiredText,
   searchParam,
   sortParam,
   toman,
   unitPrecisionMessage,
+  uniqueNameText,
   unitSchema,
 } from './common.js';
 import { productSupplierRef, supplierFilter, supplierIdInput } from './supplier.js';
@@ -32,7 +32,8 @@ export const skuSchema = z
 export const stockStatusSchema = z.enum(STOCK_STATUSES);
 
 const productFields = {
-  title: requiredText(2, 100),
+  // Persian look-alike letters are folded so «ي» and «ی» cannot create two products with one title.
+  title: uniqueNameText(2, 100),
   sku: skuSchema,
   description: optionalText(1000),
   category: objectId,
