@@ -1,5 +1,7 @@
-import { Badge } from '@/components/ui/badge';
+import { ToneBadge } from '@/components/tone-badge';
 
 export function EmailVerifiedBadge({ verified }: { verified: boolean }) {
-  return <Badge variant={verified ? 'secondary' : 'outline'}>{verified ? 'تأیید شده' : 'تأیید نشده'}</Badge>;
+  return (
+    <ToneBadge tone={verified ? 'success' : 'warning'}>{verified ? 'تأیید شده' : 'تأیید نشده'}</ToneBadge>
+  );
 }

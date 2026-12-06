@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
-import { Badge } from '@/components/ui/badge';
+import { ToneBadge } from '@/components/tone-badge';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api-client';
 import { useTelegramUnlink } from '../api';
@@ -43,9 +43,9 @@ export function LoginMethods({ user }: { user: UserDto }) {
           <dt>ایمیل و رمز عبور</dt>
           <dd className="flex items-center gap-2">
             <EmailVerifiedBadge verified={user.emailVerified} />
-            <Badge variant={user.hasPassword ? 'secondary' : 'outline'}>
+            <ToneBadge tone={user.hasPassword ? 'success' : 'warning'}>
               {user.hasPassword ? 'فعال' : 'بدون رمز عبور'}
-            </Badge>
+            </ToneBadge>
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
@@ -56,9 +56,9 @@ export function LoginMethods({ user }: { user: UserDto }) {
                 @{user.telegramUsername}
               </span>
             )}
-            <Badge variant={user.telegramLinked ? 'secondary' : 'outline'}>
+            <ToneBadge tone={user.telegramLinked ? 'success' : 'neutral'}>
               {user.telegramLinked ? 'متصل' : 'متصل نیست'}
-            </Badge>
+            </ToneBadge>
           </dd>
         </div>
       </dl>
