@@ -68,4 +68,4 @@ Initial quantity, Adjust stock, inline +/−, stock history (04); Archive (05).
 
 ## Contract changes
 
-None expected.
+- `shared/src/schemas/product.ts`: `title` now uses `uniqueNameText(2, 100)` instead of `requiredText(2, 100)`, so Persian look-alike letters (ي/ك) are folded and cannot create two products with the same title. Same rule as category titles and supplier names. It is this feature's own schema, and no other schema or error code changed.
