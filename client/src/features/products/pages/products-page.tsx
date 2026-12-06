@@ -1,6 +1,7 @@
 import { productsQuerySchema, STOCK_STATUSES } from '@inv/shared';
+import type { ProductDto } from '@inv/shared';
 import { PackageIcon, PlusIcon, SearchIcon, TriangleAlertIcon } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
@@ -15,9 +16,12 @@ import { STOCK_STATUS_LABELS_FA } from '@/lib/stock-status';
 import { useUrlState } from '@/lib/url-state';
 import { useProducts } from '../api';
 import { productColumns } from '../components/product-columns';
+import { ProductModal } from '../components/product-modal';
 import { useSearchBox } from '../use-search-box';
 
 const ALL = '__all__';
+
+type ModalState = { product?: ProductDto } | null;
 
 interface FilterSelectProps {
   label: string;
@@ -57,6 +61,7 @@ export function ProductsPage() {
   const products = useProducts(params);
   const categories = useCategories();
   const suppliers = useSupplierOptions();
+  const [modal, setModal] = useState<ModalState>(null);
   const [searchText, setSearchText] = useSearchBox(search, (value) => setParams({ search: value }));
 
   // A change elsewhere can leave the current page past the end; step back instead of an empty table.
@@ -69,13 +74,16 @@ export function ProductsPage() {
     if (products.error) toastError(products.error);
   }, [products.error]);
 
-  const columns = useMemo(() => productColumns({ isAdmin }), [isAdmin]);
+  const columns = useMemo(
+    () => productColumns({ isAdmin, onEdit: (product) => setModal({ product }) }),
+    [isAdmin],
+  );
   const categoryOptions = (categories.data ?? []).map((c) => ({ value: c._id, label: c.title }));
   const supplierOptions = (suppliers.data ?? []).map((s) => ({ value: s._id, label: s.name }));
   const hasFilters = Boolean(search || category || supplier || stockStatus);
 
   const newButton = (
-    <Button disabled title="به‌زودی فعال می‌شود">
+    <Button onClick={() => setModal({})}>
       <PlusIcon /> کالای جدید
     </Button>
   );
@@ -170,6 +178,8 @@ export function ProductsPage() {
           }
         />
       )}
+
+      {modal && <ProductModal product={modal.product} onClose={() => setModal(null)} />}
     </>
   );
 }

@@ -1,17 +1,26 @@
 import type { ProductDto } from '@inv/shared';
 import type { ColumnDef } from '@tanstack/react-table';
+import { EllipsisIcon, PencilIcon } from 'lucide-react';
 import { MoneyText } from '@/components/money-text';
 import { QuantityText } from '@/components/quantity-text';
 import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { formatJalali } from '@/lib/format';
 import { ProductThumbnail } from './product-thumbnail';
 
 interface ColumnOptions {
   isAdmin: boolean;
+  onEdit: (product: ProductDto) => void;
 }
 
-export function productColumns({ isAdmin }: ColumnOptions): ColumnDef<ProductDto, unknown>[] {
+export function productColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<ProductDto, unknown>[] {
   return [
     {
       id: 'image',
@@ -69,6 +78,25 @@ export function productColumns({ isAdmin }: ColumnOptions): ColumnDef<ProductDto
       id: 'createdAt',
       header: 'تاریخ ثبت',
       cell: ({ row }) => formatJalali(row.original.createdAt, { withTime: false }),
+    },
+    {
+      id: 'actions',
+      header: 'عملیات',
+      cell: ({ row }) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label={`عملیات ${row.original.title}`}>
+              <EllipsisIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem onSelect={() => onEdit(row.original)}>
+              <PencilIcon /> ویرایش
+            </DropdownMenuItem>
+            {/* Adjust stock and Stock history (04) and Archive (05) are added here. */}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
     },
   ];
 }
