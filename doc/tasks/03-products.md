@@ -1,6 +1,6 @@
 # 03 — Products
 
-Status: todo · Sub-PRD: [03-products](../prds/03-products.md) · Depends on: 02 · Branch: `feat/03-products`
+Status: in progress · Sub-PRD: [03-products](../prds/03-products.md) · Depends on: 02 · Branch: `feat/03-products`
 
 ## Goal
 
@@ -42,13 +42,13 @@ Initial quantity, Adjust stock, inline +/−, stock history (04); Archive (05).
 ## Acceptance
 
 - [ ] Search, every filter, sort and pagination work together on the server and survive a reload.
-- [ ] Stock-status filter follows the current threshold from Settings.
-- [ ] Staff responses never contain `costPrice`; Staff UI never shows it.
-- [ ] Image upload rejects files over 2 MB or of the wrong type; replacing an image deletes the old file.
+- [x] Stock-status filter follows the current threshold from Settings.
+- [x] Staff responses never contain `costPrice`; Staff UI never shows it.
+- [x] Image upload rejects files over 2 MB or of the wrong type; replacing an image deletes the old file.
 - [ ] Unit cannot be changed for a product with movements (verified in 04).
-- [ ] `PATCH` with `quantity` returns 400 `VALIDATION_ERROR`.
-- [ ] Seed creates about 60 products with mixed units, suppliers and images; a second run changes nothing; Products page shows them with working filters.
-- [ ] `npm run lint`, `npm run typecheck` pass.
+- [x] `PATCH` with `quantity` returns 400 `VALIDATION_ERROR`.
+- [x] Seed creates about 60 products with mixed units, suppliers and images; a second run changes nothing; Products page shows them with working filters.
+- [x] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 
