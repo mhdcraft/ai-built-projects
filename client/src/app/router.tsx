@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { RedirectIfAuthenticated, RequireAuth, RequireRole } from '@/features/auth/components/guards';
 import { LoginPage } from '@/features/auth/pages/login-page';
 import { ProfilePage } from '@/features/auth/pages/profile-page';
@@ -12,7 +12,7 @@ import { PlaceholderPage } from './placeholder-page';
 
 // Pages without a feature yet render a placeholder; each feature task swaps its own in.
 const appPages: { path: string; title: string }[] = [
-  { path: '/', title: 'داشبورد' },
+  { path: '/dashboard', title: 'داشبورد' },
   { path: '/products', title: 'کالاها' },
   { path: '/products/:id', title: 'جزئیات کالا' },
   { path: '/categories', title: 'دسته‌بندی‌ها' },
@@ -57,6 +57,7 @@ export const routes: RouteObject[] = [
       {
         element: <AppShell />,
         children: [
+          { path: '/', element: <Navigate to="/dashboard" replace /> },
           ...appPages.map(placeholder),
           { path: '/profile', element: <ProfilePage /> },
           {

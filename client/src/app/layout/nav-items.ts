@@ -19,7 +19,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'داشبورد', to: '/', icon: LayoutDashboardIcon },
+  { label: 'داشبورد', to: '/dashboard', icon: LayoutDashboardIcon },
   { label: 'کالاها', to: '/products', icon: PackageIcon },
   { label: 'دسته‌بندی‌ها', to: '/categories', icon: TagsIcon },
   { label: 'تأمین‌کنندگان', to: '/suppliers', icon: TruckIcon },

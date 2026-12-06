@@ -4,5 +4,5 @@ import { useLocation } from 'react-router';
 export function useReturnPath(): string {
   const state = useLocation().state as { from?: { pathname?: string; search?: string } } | null;
   const from = state?.from;
-  return from?.pathname ? `${from.pathname}${from.search ?? ''}` : '/';
+  return from?.pathname ? `${from.pathname}${from.search ?? ''}` : '/dashboard';
 }

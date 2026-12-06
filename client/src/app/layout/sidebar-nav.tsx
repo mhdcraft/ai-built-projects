@@ -35,7 +35,6 @@ export function SidebarNav({ onNavigate }: SidebarNavProps) {
         <NavLink
           key={to}
           to={to}
-          end={to === '/'}
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(

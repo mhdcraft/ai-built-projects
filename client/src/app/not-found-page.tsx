@@ -12,7 +12,7 @@ export function NotFoundPage() {
         description="آدرس واردشده وجود ندارد."
         action={
           <Button asChild>
-            <Link to="/">بازگشت به داشبورد</Link>
+            <Link to="/dashboard">بازگشت به داشبورد</Link>
           </Button>
         }
       />

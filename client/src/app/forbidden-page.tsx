@@ -11,7 +11,7 @@ export function ForbiddenPage() {
       description="این صفحه فقط برای مدیران در دسترس است."
       action={
         <Button asChild variant="outline">
-          <Link to="/">بازگشت به داشبورد</Link>
+          <Link to="/dashboard">بازگشت به داشبورد</Link>
         </Button>
       }
     />
