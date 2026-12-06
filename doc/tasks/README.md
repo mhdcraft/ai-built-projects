@@ -6,7 +6,7 @@ One task per feature. Each task is **full-stack**: a single session builds the s
 | --- | --- | --- | --- | --- | --- |
 | T00 | [Foundations](T00-foundations.md) | [00](../prds/00-foundations.md) | — | `feat/00-foundations` | done |
 | 01 | [Auth and users](01-auth-and-users.md) | [01](../prds/01-auth-and-users.md) | T00 | `feat/01-auth-and-users` | in progress |
-| 02 | [Categories, suppliers and settings](02-catalog-and-settings.md) | [02](../prds/02-catalog-and-settings.md) | 01 | `feat/02-catalog-and-settings` | todo |
+| 02 | [Categories, suppliers and settings](02-catalog-and-settings.md) | [02](../prds/02-catalog-and-settings.md) | 01 | `feat/02-catalog-and-settings` | done |
 | 03 | [Products](03-products.md) | [03](../prds/03-products.md) | 02 | `feat/03-products` | todo |
 | 04 | [Stock movements and low-stock alerts](04-stock-movements.md) | [04](../prds/04-stock-movements.md) | 03 | `feat/04-stock-movements` | todo |
 | 05 | [Archive](05-archive.md) | [05](../prds/05-archive.md) | 04 | `feat/05-archive` | todo |

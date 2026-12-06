@@ -27,6 +27,8 @@ export interface DataTableProps<T> {
   onSortChange?: (sort: string | undefined) => void;
   /** Shown when the list is empty, usually <EmptyState> with a call to action. */
   emptyState: ReactNode;
+  /** Makes rows clickable (e.g. open the products of a supplier). Buttons inside a row must stop propagation. */
+  onRowClick?: (row: T) => void;
 }
 
 /** Server-side table: pagination, sorting and filtering all happen in the API (state lives in the URL). */
@@ -44,6 +46,7 @@ export function DataTable<T>({
   onLimitChange,
   onSortChange,
   emptyState,
+  onRowClick,
 }: DataTableProps<T>) {
   const sorting = sortToState(sort);
   // TanStack Table v8 returns unmemoizable functions; React Compiler skips this component, which is fine here.
@@ -125,7 +128,11 @@ export function DataTable<T>({
               </TableRow>
             )}
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                className={onRowClick ? 'cursor-pointer' : undefined}
+                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id} className="whitespace-nowrap">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

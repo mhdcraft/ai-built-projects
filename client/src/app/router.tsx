@@ -4,6 +4,9 @@ import { LoginPage } from '@/features/auth/pages/login-page';
 import { ProfilePage } from '@/features/auth/pages/profile-page';
 import { SignupPage } from '@/features/auth/pages/signup-page';
 import { VerifyEmailPage } from '@/features/auth/pages/verify-email-page';
+import { CategoriesPage } from '@/features/categories/pages/categories-page';
+import { SettingsPage } from '@/features/settings/pages/settings-page';
+import { SuppliersPage } from '@/features/suppliers/pages/suppliers-page';
 import { UsersPage } from '@/features/users/pages/users-page';
 import { AppShell } from './layout/app-shell';
 import { AuthLayout } from './layout/auth-layout';
@@ -15,13 +18,9 @@ const appPages: { path: string; title: string }[] = [
   { path: '/dashboard', title: 'داشبورد' },
   { path: '/products', title: 'کالاها' },
   { path: '/products/:id', title: 'جزئیات کالا' },
-  { path: '/categories', title: 'دسته‌بندی‌ها' },
-  { path: '/suppliers', title: 'تأمین‌کنندگان' },
   { path: '/movements', title: 'گردش موجودی' },
   { path: '/archived', title: 'بایگانی' },
 ];
-
-const adminPages: { path: string; title: string }[] = [{ path: '/settings', title: 'تنظیمات' }];
 
 // Public pages that need no session. Their real pages come in later slices and tasks.
 const publicPages: { path: string; title: string }[] = [
@@ -59,10 +58,15 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', element: <Navigate to="/dashboard" replace /> },
           ...appPages.map(placeholder),
+          { path: '/categories', element: <CategoriesPage /> },
+          { path: '/suppliers', element: <SuppliersPage /> },
           { path: '/profile', element: <ProfilePage /> },
           {
             element: <RequireRole role="admin" />,
-            children: [{ path: '/users', element: <UsersPage /> }, ...adminPages.map(placeholder)],
+            children: [
+              { path: '/users', element: <UsersPage /> },
+              { path: '/settings', element: <SettingsPage /> },
+            ],
           },
         ],
       },
