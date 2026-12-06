@@ -119,4 +119,16 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
+  /* Tailwind v4 preflight resets buttons to the default cursor; restore the
+     pointer for every actionable control (disabled ones keep the default). */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  [role='menuitem'],
+  [role='option'],
+  [role='checkbox'],
+  [role='switch'],
+  summary {
+    cursor: pointer;
+  }
 }
