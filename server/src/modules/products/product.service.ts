@@ -63,6 +63,7 @@ export async function listProducts({
   supplier,
   stockStatus,
   sort,
+  order,
   page,
   limit,
 }: ProductsQuery) {
@@ -73,13 +74,12 @@ export async function listProducts({
   if (supplier) filter.supplier = supplier;
   if (stockStatus) filter.quantity = quantityFilterFor(stockStatus, lowStockThreshold);
 
-  const direction = sort.startsWith('-') ? -1 : 1;
-  const field = sort.replace(/^-/, '');
+  const direction = order === 'asc' ? 1 : -1;
   const [docs, total] = await Promise.all([
     Product.find(filter)
       .collation({ locale: 'fa' })
       // _id breaks ties so equal quantities or dates never shuffle between pages.
-      .sort({ [field]: direction, _id: direction })
+      .sort({ [sort]: direction, _id: direction })
       .skip((page - 1) * limit)
       .limit(limit)
       .populate<Pick<PopulatedRefs, 'category'>>('category', 'title')

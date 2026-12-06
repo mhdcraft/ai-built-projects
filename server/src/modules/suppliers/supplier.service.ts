@@ -27,15 +27,14 @@ async function withCounts(docs: SupplierDoc[]) {
   return docs.map((doc) => ({ doc, productCount: counts.get(doc._id.toString()) ?? 0 }));
 }
 
-export async function listSuppliers({ search, sort, page, limit }: SuppliersQuery) {
+export async function listSuppliers({ search, sort, order, page, limit }: SuppliersQuery) {
   const filter: FilterQuery<SupplierDoc> = { isArchived: false, ...searchFilter(search) };
-  const direction = sort.startsWith('-') ? -1 : 1;
-  const field = sort.replace(/^-/, '');
+  const direction = order === 'asc' ? 1 : -1;
   const [docs, total] = await Promise.all([
     Supplier.find(filter)
       .collation({ locale: 'fa' })
       // _id breaks ties so equal names or dates never shuffle between pages.
-      .sort({ [field]: direction, _id: direction })
+      .sort({ [sort]: direction, _id: direction })
       .skip((page - 1) * limit)
       .limit(limit),
     Supplier.countDocuments(filter),

@@ -28,12 +28,13 @@ const TRANSITIONS = {
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export async function listUsers({ status, search, page, limit }: UsersQuery) {
+export async function listUsers({ status, search, sort, order, page, limit }: UsersQuery) {
   const pattern = search && new RegExp(escapeRegex(search), 'i');
   const filter = { status, ...(pattern && { $or: [{ name: pattern }, { email: pattern }] }) };
+  const direction = order === 'asc' ? 1 : -1;
   const [items, total] = await Promise.all([
     User.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
+      .sort({ [sort]: direction, _id: direction })
       .skip((page - 1) * limit)
       .limit(limit),
     User.countDocuments(filter),
