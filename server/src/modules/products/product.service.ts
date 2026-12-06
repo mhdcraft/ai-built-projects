@@ -5,7 +5,7 @@ import {
   type ProductsQuery,
   type Role,
 } from '@inv/shared';
-import { Types, type FilterQuery } from 'mongoose';
+import type { FilterQuery, Types } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
 import { findProductIdsWithMovements } from '../../lib/has-movements.js';
 import { quantityFilterFor } from '../../lib/stock-status.js';
@@ -55,7 +55,15 @@ async function toResults(docs: ProductView[]): Promise<ProductResult[]> {
   }));
 }
 
-export async function listProducts({ search, category, supplier, stockStatus, sort, page, limit }: ProductsQuery) {
+export async function listProducts({
+  search,
+  category,
+  supplier,
+  stockStatus,
+  sort,
+  page,
+  limit,
+}: ProductsQuery) {
   // Read on every request so a Settings change applies at once (settings caches it in memory).
   const { lowStockThreshold } = await settingsService.get();
   const filter: FilterQuery<ProductDoc> = { isArchived: false, ...searchFilter(search) };

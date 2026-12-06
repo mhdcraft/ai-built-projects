@@ -5,6 +5,7 @@ import { ProfilePage } from '@/features/auth/pages/profile-page';
 import { SignupPage } from '@/features/auth/pages/signup-page';
 import { VerifyEmailPage } from '@/features/auth/pages/verify-email-page';
 import { CategoriesPage } from '@/features/categories/pages/categories-page';
+import { ProductsPage } from '@/features/products/pages/products-page';
 import { SettingsPage } from '@/features/settings/pages/settings-page';
 import { SuppliersPage } from '@/features/suppliers/pages/suppliers-page';
 import { UsersPage } from '@/features/users/pages/users-page';
@@ -16,7 +17,6 @@ import { PlaceholderPage } from './placeholder-page';
 // Pages without a feature yet render a placeholder; each feature task swaps its own in.
 const appPages: { path: string; title: string }[] = [
   { path: '/dashboard', title: 'داشبورد' },
-  { path: '/products', title: 'کالاها' },
   { path: '/products/:id', title: 'جزئیات کالا' },
   { path: '/movements', title: 'گردش موجودی' },
   { path: '/archived', title: 'بایگانی' },
@@ -58,6 +58,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', element: <Navigate to="/dashboard" replace /> },
           ...appPages.map(placeholder),
+          { path: '/products', element: <ProductsPage /> },
           { path: '/categories', element: <CategoriesPage /> },
           { path: '/suppliers', element: <SuppliersPage /> },
           { path: '/profile', element: <ProfilePage /> },
