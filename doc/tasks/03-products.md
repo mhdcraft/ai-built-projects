@@ -52,4 +52,20 @@ Initial quantity, Adjust stock, inline +/−, stock history (04); Archive (05).
 
 ## Decisions
 
+- `initialQuantity` (already in the shared create schema) is ignored in 03: no form field, the service never writes it, quantity stays 0. 04 wires it to an `initial` movement.
+- `hasMovements(productId)` is a stub returning `false`, used by the serializer and the `UNIT_LOCKED` check. 04 replaces its body.
+- `lib/product-counts.ts` keeps its signature and becomes a `$group` aggregation on `isArchived: false`.
+- Products follow the supplier convention: title is Persian-normalised on write; the search term is normalised and digit-folded, matched with an escaped `$regex` on title and SKU.
+- Sort keeps the shared schema, adds an `_id` tie-break and uses the `fa` collation for title.
+- The low-stock threshold is read per request; one helper defines the stock-status rule for both the filter and `serializeProduct`.
+- Create generates the `_id` up front and decodes the image with sharp before any database write, so a bad image leaves nothing behind (`INVALID_IMAGE`).
+- `imageUrl` stores a versioned URL (`/uploads/products/<id>.webp?v=<ts>`), set when the image changes, to bust browser caching.
+- `SUPPLIER_ARCHIVED` fires only when `supplier` is in the PATCH payload and differs from the stored one. The Edit form shows an archived current supplier as a disabled «Archived» option and omits the field if untouched.
+- `GET /products/:id` returns archived products; `PATCH` and `DELETE /image` on one return 409 `PRODUCT_ARCHIVED`.
+- Staff `costPrice` is silently ignored: 0 on create, untouched on edit, no field in the Staff form.
+- `next-sku` is the highest numeric `PRD-` suffix + 1, counting archived products; a race falls back to `DUPLICATE_SKU`.
+- The seed is a hand-written fixture in `seed/data/products.ts` (explicit unit, prices, supplier, image flag per row).
+
 ## Contract changes
+
+None expected.

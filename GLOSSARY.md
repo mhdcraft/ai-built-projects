@@ -36,5 +36,14 @@ One attempt to log in, sign up or link through Telegram. It belongs to the first
 **One-time code**:
 The short-lived code the bot sends for a Telegram request, typed back on the website.
 
+**Product**:
+An item in the catalog, identified by a unique title and a SKU, with a unit, a selling price and a quantity in stock. Its quantity only ever changes through recorded stock movements, never by editing the product.
+
+**SKU**:
+The product's unique, uppercase code. It stays unique even against archived products.
+
+**Stock status**:
+Whether a product is **Out of stock** (quantity 0), **Low stock** (above 0 and at or below the low-stock threshold) or **In stock** (above the threshold). Always worked out from the current quantity and threshold, never kept on the product.
+
 **Session**:
 A logged-in User's period of access, kept alive without asking for the password again until they log out, are blocked, or stay away too long.
