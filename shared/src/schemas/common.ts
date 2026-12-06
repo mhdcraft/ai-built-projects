@@ -97,6 +97,22 @@ export function requiredText(min: number, max: number) {
     .max(max, `حداکثر ${max} کارکتر مجاز است`);
 }
 
+/**
+ * Folds Arabic look-alike letters (ي ك) into the Persian ones (ی ک) and collapses whitespace, so
+ * names that look the same are the same. A collation index only folds Latin case.
+ */
+export function normalizePersianText(value: string): string {
+  return value.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim();
+}
+
+/** Required unique-name text (category title, supplier name): normalised, then length-checked. */
+export function uniqueNameText(min: number, max: number) {
+  return z
+    .string({ error: 'این فیلد الزامی است' })
+    .transform(normalizePersianText)
+    .pipe(requiredText(min, max));
+}
+
 /** ISO 8601 date-time string (UTC), as the API sends and accepts dates. */
 export const isoDate = z.iso.datetime({ offset: true, error: 'تاریخ نامعتبر است' });
 

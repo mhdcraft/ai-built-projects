@@ -1,9 +1,9 @@
 // Sub-PRD 02: categories (cannot be deleted or archived).
 import { z } from 'zod';
-import { isoDate, objectId, optionalText, requiredText } from './common.js';
+import { isoDate, objectId, optionalText, uniqueNameText } from './common.js';
 
 export const categoryCreateSchema = z.object({
-  title: requiredText(2, 50),
+  title: uniqueNameText(2, 50),
   description: optionalText(300),
 });
 export type CategoryCreateInput = z.infer<typeof categoryCreateSchema>;

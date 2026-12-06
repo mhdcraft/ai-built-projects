@@ -8,10 +8,10 @@ import {
   optionalText,
   paginated,
   paginationQuery,
-  requiredText,
   searchParam,
   sortParam,
   toLatinDigits,
+  uniqueNameText,
 } from './common.js';
 
 /** Phone stored with Latin digits; accepts Persian digits, spaces, dashes and a leading +. */
@@ -28,7 +28,7 @@ export const phone = z.preprocess(
 const optionalEmail = z.union([z.literal(''), email]).optional();
 
 export const supplierCreateSchema = z.object({
-  name: requiredText(2, 100),
+  name: uniqueNameText(2, 100),
   contactPerson: optionalText(100),
   phone,
   email: optionalEmail,
