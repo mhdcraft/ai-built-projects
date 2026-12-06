@@ -1,7 +1,7 @@
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table';
-import { PAGE_SIZES } from '@inv/shared';
+import { PAGE_SIZES, type SortOrder } from '@inv/shared';
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,11 +20,12 @@ export interface DataTableProps<T> {
   limit: number;
   total: number;
   totalPages: number;
-  /** Current `sort` param, e.g. `-quantity`. Columns sort only when `enableSorting` is set on them. */
+  /** Current `sort` field and `order` params, e.g. `quantity` + `desc`. Columns sort only when `enableSorting` is set on them. */
   sort?: string;
+  order?: SortOrder;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
-  onSortChange?: (sort: string | undefined) => void;
+  onSortChange?: (change: { sort: string; order: SortOrder } | undefined) => void;
   /** Shown when the list is empty, usually <EmptyState> with a call to action. */
   emptyState: ReactNode;
   /** Makes rows clickable (e.g. open the products of a supplier). Buttons inside a row must stop propagation. */
@@ -42,24 +43,37 @@ export function DataTable<T>({
   total,
   totalPages,
   sort,
+  order,
   onPageChange,
   onLimitChange,
   onSortChange,
   emptyState,
   onRowClick,
 }: DataTableProps<T>) {
-  const sorting = sortToState(sort);
+  const sorting = sortToState(sort, order);
+  // TanStack only treats a column as sortable when it has an accessor; our columns are id-only because
+  // the server does the sorting, so give each sortable column a no-op accessor.
+  const tableColumns = useMemo(
+    () =>
+      columns.map((column) =>
+        column.enableSorting && !('accessorFn' in column || 'accessorKey' in column)
+          ? ({ ...column, accessorFn: () => null } as ColumnDef<T, unknown>)
+          : column,
+      ),
+    [columns],
+  );
   // TanStack Table v8 returns unmemoizable functions; React Compiler skips this component, which is fine here.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: data ?? [],
-    columns,
+    columns: tableColumns,
     getRowId,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
     manualSorting: true,
     manualFiltering: true,
-    enableSortingRemoval: true,
+    // Headers only flip asc/desc; the table never ends up unsorted.
+    enableSortingRemoval: false,
     enableSorting: Boolean(onSortChange),
     defaultColumn: { enableSorting: false },
     pageCount: totalPages,

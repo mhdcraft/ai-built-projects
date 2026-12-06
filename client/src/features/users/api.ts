@@ -19,7 +19,7 @@ export function useUsers(params: UsersQuery) {
 /** Sign-ups waiting for an Admin, for the sidebar badge. Admin only. */
 export function usePendingCount(): number {
   const query = useQuery({
-    ...usersQuery({ status: 'pending', page: 1, limit: 10 }),
+    ...usersQuery({ status: 'pending', page: 1, limit: 10, sort: 'createdAt', order: 'desc' }),
     // New sign-ups arrive without anything happening in this tab.
     refetchInterval: PENDING_REFETCH_MS,
   });

@@ -30,7 +30,6 @@ export function productColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<Pr
     {
       id: 'title',
       header: 'عنوان',
-      enableSorting: true,
       cell: ({ row }) => <span className="font-medium">{row.original.title}</span>,
     },
     { id: 'sku', header: 'کد کالا', cell: ({ row }) => <span dir="ltr">{row.original.sku}</span> },
@@ -77,6 +76,7 @@ export function productColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<Pr
     {
       id: 'createdAt',
       header: 'تاریخ ثبت',
+      enableSorting: true,
       cell: ({ row }) => formatJalali(row.original.createdAt, { withTime: false }),
     },
     {

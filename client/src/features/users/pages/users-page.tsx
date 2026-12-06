@@ -27,7 +27,7 @@ const EMPTY_TITLES: Record<UserStatus, string> = {
 export function UsersPage() {
   const { user: me } = useMe();
   const [params, setParams] = useUrlState(usersQuerySchema);
-  const { status, page, limit, search } = params;
+  const { status, page, limit, search, sort, order } = params;
   const users = useUsers(params);
   const [searchText, setSearchText] = useState(search ?? '');
   const [target, setTarget] = useState<{ user: UserDto; action: UserRowAction } | null>(null);
@@ -110,6 +110,9 @@ export function UsersPage() {
           limit={limit}
           total={users.data?.total ?? 0}
           totalPages={users.data?.totalPages ?? 0}
+          sort={sort}
+          order={order}
+          onSortChange={(next) => setParams({ sort: next?.sort, order: next?.order })}
           onPageChange={(next) => setParams({ page: next })}
           onLimitChange={(next) => setParams({ limit: next })}
           emptyState={

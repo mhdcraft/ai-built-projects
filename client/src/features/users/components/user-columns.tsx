@@ -33,7 +33,12 @@ export function userColumns(
     },
     { id: 'role', header: 'نقش', cell: ({ row }) => ROLE_LABELS_FA[row.original.role] },
     { id: 'status', header: 'وضعیت', cell: ({ row }) => <UserStatusBadge status={row.original.status} /> },
-    { id: 'createdAt', header: 'تاریخ ثبت‌نام', cell: ({ row }) => formatJalali(row.original.createdAt) },
+    {
+      id: 'createdAt',
+      header: 'تاریخ ثبت‌نام',
+      enableSorting: true,
+      cell: ({ row }) => formatJalali(row.original.createdAt),
+    },
     {
       id: 'actions',
       header: 'عملیات',

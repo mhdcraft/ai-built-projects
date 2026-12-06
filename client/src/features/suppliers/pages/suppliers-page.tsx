@@ -22,7 +22,7 @@ export function SuppliersPage() {
   const { isAdmin } = useMe();
   const navigate = useNavigate();
   const [params, setParams] = useUrlState(suppliersQuerySchema);
-  const { page, limit, search, sort } = params;
+  const { page, limit, search, sort, order } = params;
   const suppliers = useSuppliers(params);
   const [searchText, setSearchText] = useState(search ?? '');
   const [modal, setModal] = useState<ModalState>(null);
@@ -102,7 +102,8 @@ export function SuppliersPage() {
           total={suppliers.data?.total ?? 0}
           totalPages={suppliers.data?.totalPages ?? 0}
           sort={sort}
-          onSortChange={(next) => setParams({ sort: next })}
+          order={order}
+          onSortChange={(next) => setParams({ sort: next?.sort, order: next?.order })}
           onPageChange={(next) => setParams({ page: next })}
           onLimitChange={(next) => setParams({ limit: next })}
           onRowClick={(row) => void navigate(`/products?supplier=${row._id}`)}

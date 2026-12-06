@@ -57,7 +57,7 @@ const STATUS_OPTIONS = STOCK_STATUSES.map((status) => ({
 export function ProductsPage() {
   const { isAdmin } = useMe();
   const [params, setParams] = useUrlState(productsQuerySchema);
-  const { page, limit, search, sort, category, supplier, stockStatus } = params;
+  const { page, limit, search, sort, order, category, supplier, stockStatus } = params;
   const products = useProducts(params);
   const categories = useCategories();
   const suppliers = useSupplierOptions();
@@ -148,7 +148,8 @@ export function ProductsPage() {
           total={products.data?.total ?? 0}
           totalPages={products.data?.totalPages ?? 0}
           sort={sort}
-          onSortChange={(next) => setParams({ sort: next })}
+          order={order}
+          onSortChange={(next) => setParams({ sort: next?.sort, order: next?.order })}
           onPageChange={(next) => setParams({ page: next })}
           onLimitChange={(next) => setParams({ limit: next })}
           emptyState={

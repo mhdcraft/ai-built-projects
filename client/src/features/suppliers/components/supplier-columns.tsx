@@ -13,7 +13,7 @@ const dash = (value: string) => value || '—';
 
 export function supplierColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<SupplierDto, unknown>[] {
   return [
-    { id: 'name', header: 'نام', enableSorting: true, cell: ({ row }) => row.original.name },
+    { id: 'name', header: 'نام', cell: ({ row }) => row.original.name },
     { id: 'contactPerson', header: 'مسئول', cell: ({ row }) => dash(row.original.contactPerson) },
     {
       id: 'phone',
