@@ -25,7 +25,7 @@ const UNTOUCHED_EVERY = 8;
 const OUT_COUNT = 3;
 const LOW_COUNT = 15;
 
-type Target = 'in' | 'low' | 'out';
+export type Target = 'in' | 'low' | 'out';
 
 interface Planned {
   productId: string;
@@ -59,19 +59,34 @@ function shuffled<T>(random: SeedRandom, items: T[]): T[] {
   return items;
 }
 
-interface People {
+export interface People {
   admin: Actor;
   everyone: readonly Actor[];
   supplierIds: readonly string[];
 }
 
+/** The active users and suppliers that seeded movements are attributed to. */
+export async function loadPeople(): Promise<People> {
+  const [users, suppliers] = await Promise.all([
+    User.find({ status: 'active' }).sort({ email: 1 }),
+    Supplier.find({ isArchived: false }).sort({ name: 1 }),
+  ]);
+  const everyone = users.map((u) => ({ _id: u._id.toString(), role: u.role }));
+  const admin = everyone.find((u) => u.role === 'admin');
+  if (!admin) throw new Error('Seed users first: no active Admin.');
+  if (suppliers.length === 0) throw new Error('Seed the catalog first: no active supplier.');
+  return { admin, everyone, supplierIds: suppliers.map((s) => s._id.toString()) };
+}
+
 /** One product's 180 days up to `now`: initial stock, history, then a movement that lands on `target`. */
-function planProduct(
+export function planProduct(
   random: SeedRandom,
   product: ProductDoc,
   target: Target,
   people: People,
   now: number,
+  /** How many movements, as a range, between the opening and the closing one. */
+  moves: [number, number] = [20, 34],
 ): Planned[] {
   const { unit } = product;
   const productId = product._id.toString();
@@ -113,7 +128,7 @@ function planProduct(
   add('initial', amount(random, unit, 'initial'), start + random.int(0, 6 * 60) * 60_000, people.admin);
 
   // From the second day up to yesterday, in time order so the running quantity is the real one.
-  const times = Array.from({ length: random.int(20, 34) }, () =>
+  const times = Array.from({ length: random.int(...moves) }, () =>
     Math.floor(start + DAY_MS + random.next() * (HISTORY_DAYS - 2) * DAY_MS),
   ).sort((a, b) => a - b);
 
@@ -158,15 +173,7 @@ export const movementsSeeder: Seeder = {
       return;
     }
 
-    const [users, suppliers] = await Promise.all([
-      User.find({ status: 'active' }).sort({ email: 1 }),
-      Supplier.find({ isArchived: false }).sort({ name: 1 }),
-    ]);
-    const everyone = users.map((u) => ({ _id: u._id.toString(), role: u.role }));
-    const admin = everyone.find((u) => u.role === 'admin');
-    if (!admin) throw new Error('Seed users first: no active Admin.');
-    if (suppliers.length === 0) throw new Error('Seed the catalog first: no active supplier.');
-    const people = { admin, everyone, supplierIds: suppliers.map((s) => s._id.toString()) };
+    const people = await loadPeople();
 
     const stocked = products.filter((_, index) => index % UNTOUCHED_EVERY !== UNTOUCHED_EVERY - 1);
     const targets = shuffled<Target>(
