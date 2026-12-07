@@ -1,6 +1,6 @@
 # 05 — Archive
 
-Status: in progress · Sub-PRD: [05-archive](../prds/05-archive.md) · Depends on: 04 · Branch: `feat/05-archive`
+Status: done · Sub-PRD: [05-archive](../prds/05-archive.md) · Depends on: 04 · Branch: `feat/05-archive`
 
 ## Goal
 
@@ -39,7 +39,7 @@ Category archiving (not allowed); hard delete (never).
 ## Acceptance
 
 - [x] Staff see the Archived page with no Restore buttons, and get 403 if they call archive or restore.
-- [ ] An archived product disappears from Products, counts, selects and the Dashboard's current-stock figures, and reappears after restore. (Verified except the Dashboard, which task 06 builds.)
+- [x] An archived product disappears from Products, counts, selects and the Dashboard's current-stock figures, and reappears after restore.
 - [x] Stock history of an archived product still opens.
 - [x] An archived supplier cannot be chosen on Receive or as a default supplier.
 - [x] Seed archives about 5 products and 2 suppliers; the Archived page shows both tabs filled; a second run changes nothing.

@@ -1,6 +1,6 @@
 # 06 — Dashboard
 
-Status: in progress · Sub-PRD: [06-dashboard](../prds/06-dashboard.md) · Depends on: 04 (and 05 if merged, for archived exclusion) · Branch: `feat/06-dashboard`
+Status: done · Sub-PRD: [06-dashboard](../prds/06-dashboard.md) · Depends on: 04 (and 05 if merged, for archived exclusion) · Branch: `feat/06-dashboard`
 
 ## Goal
 
@@ -43,13 +43,13 @@ New movement types or editing; CSV export (non-goal).
 
 ## Acceptance
 
-- [ ] Figures match hand-calculated values on a hand-checked data set for 7, 30 and 90 days.
-- [ ] Staff responses contain no `stockValueAtCost`, `receivedValue` or `profit`, and Staff see no such cards.
-- [ ] Archived products are excluded from every current-stock figure and still counted in the history figures.
-- [ ] The chart has one point per day with no gaps.
-- [ ] With the normal seed, every dashboard block shows data and % changes for all three ranges.
-- [ ] With `--size=large`, list and dashboard endpoints respond in under 300 ms.
-- [ ] `npm run lint`, `npm run typecheck` pass.
+- [x] Figures match hand-calculated values on a hand-checked data set for 7, 30 and 90 days.
+- [x] Staff responses contain no `stockValueAtCost`, `receivedValue` or `profit`, and Staff see no such cards.
+- [x] Archived products are excluded from every current-stock figure and still counted in the history figures.
+- [x] The chart has one point per day with no gaps.
+- [x] With the normal seed, every dashboard block shows data and % changes for all three ranges.
+- [x] With `--size=large`, list and dashboard endpoints respond in under 300 ms.
+- [x] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 
@@ -69,6 +69,7 @@ New movement types or editing; CSV export (non-goal).
 - **Slow lists:** this task may add indexes or tune queries of earlier features, without changing behaviour.
 - **Cache:** saving Settings, a category or a supplier also refreshes the Dashboard queries (small edit in the task 02 hooks).
 - **Chart days:** grouped with `$dateToString` in the Tehran time zone; it gives the same days as the `$dateTrunc` the sub-PRD mentions, already as `YYYY-MM-DD`.
+- **Speed (101k movements, 10k products):** the `StockMovement` indexes on `type` and `occurredAt` gained `_id` (the list sort) and the money fields, and the Dashboard reads a period in six parallel time slices. Measured locally: slowest endpoint about 200 ms.
 
 ## Contract changes
 
