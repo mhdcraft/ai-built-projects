@@ -20,6 +20,9 @@ npm-debug.log*
 uploads/
 server/uploads/
 
+# Emails saved by MAIL_DRIVER=console (they hold live links)
+server/sent-emails/
+
 # OS / editor
 .DS_Store
 Thumbs.db

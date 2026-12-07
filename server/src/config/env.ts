@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-const booleanString = z.enum(['true', 'false']).transform((v) => v === 'true');
-
 /** Blank values in .env count as "not set", so optional variables can stay empty in .env.example. */
 const optionalString = z.preprocess((v) => (v === '' ? undefined : v), z.string().optional());
 
@@ -33,7 +31,8 @@ const envObject = z.object({
   SMTP_USER: optionalString,
   SMTP_PASS: optionalString,
   MAIL_FROM: optionalString,
-  MAIL_DRY_RUN: booleanString.default(true),
+  // console saves each email to server/sent-emails instead of sending it.
+  MAIL_DRIVER: z.enum(['console', 'smtp']).default('console'),
 
   ADMIN_NAME: optionalString,
   ADMIN_EMAIL: optionalString,
@@ -43,9 +42,10 @@ const envObject = z.object({
 });
 
 export const envSchema = envObject.superRefine((value, ctx) => {
-  // A production deploy that forgets MAIL_DRY_RUN would otherwise log links and never send mail.
-  if (value.NODE_ENV === 'production' && value.MAIL_DRY_RUN) {
-    ctx.addIssue({ code: 'custom', path: ['MAIL_DRY_RUN'], message: 'must be false in production' });
+  // A production deploy that forgets MAIL_DRIVER would never send mail, and would keep live
+  // password reset links on the server's disk.
+  if (value.NODE_ENV === 'production' && value.MAIL_DRIVER !== 'smtp') {
+    ctx.addIssue({ code: 'custom', path: ['MAIL_DRIVER'], message: 'must be smtp in production' });
   }
   // Without it anyone who finds the webhook URL could post fake bot updates.
   if (value.TELEGRAM_MODE === 'webhook' && !value.TELEGRAM_WEBHOOK_SECRET) {
@@ -55,10 +55,10 @@ export const envSchema = envObject.superRefine((value, ctx) => {
       message: 'is required when TELEGRAM_MODE=webhook',
     });
   }
-  if (value.MAIL_DRY_RUN) return;
+  if (value.MAIL_DRIVER !== 'smtp') return;
   for (const key of SMTP_KEYS) {
     if (!value[key]) {
-      ctx.addIssue({ code: 'custom', path: [key], message: 'is required when MAIL_DRY_RUN=false' });
+      ctx.addIssue({ code: 'custom', path: [key], message: 'is required when MAIL_DRIVER=smtp' });
     }
   }
 });
