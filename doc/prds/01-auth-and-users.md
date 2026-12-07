@@ -83,6 +83,7 @@ Transitions: sign-up â†’ `pending`; Admin approves (only after email verified) â
 | emailVerified | Boolean | Default `false`; `true` once verified. Required before approval |
 | verifyTokenHash / verifyTokenExpiresAt | String / Date | Verification link; cleared when used |
 | resetTokenHash / resetTokenExpiresAt | String / Date | Used by sub-PRD 07 |
+| sessionVersion | Number | Default `0`; raised on every password change. Tokens signed with an older value are refused (see 07) |
 
 **OtpRequest** (TTL-deleted)
 

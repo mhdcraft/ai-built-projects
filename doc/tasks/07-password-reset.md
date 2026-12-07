@@ -44,6 +44,7 @@ Telegram OTP for reset (not used).
 - A reset ends every session; a Profile password change ends the others. Tokens carry `User.sessionVersion`; tokens from before this count as version 0.
 - 60 s cooldown per email, like resend-verification.
 - Rate limits per IP: forgot 10 and reset 10 per 15 minutes.
+- A reset clears no cookies (the old ones are refused), so a browser logged in as another user stays logged in.
 - A reset link is checked when the form is submitted, not when the page opens.
 - `/forgot-password` and `/reset-password` are open with or without a session, and do not ask who is logged in.
 

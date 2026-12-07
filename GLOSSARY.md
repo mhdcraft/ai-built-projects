@@ -91,4 +91,4 @@ Income minus the cost of the goods shipped, at the cost price each Ship was reco
 An Admin bringing an Archived Product or Supplier back into use.
 
 **Session**:
-A logged-in User's period of access, kept alive without asking for the password again until they log out, are blocked, stay away too long, or the password is changed elsewhere.
+A logged-in User's period of access, kept alive without asking for the password again until they log out, are blocked, stay away too long, or the password changes. Changing it from the profile keeps that one Session.
