@@ -50,7 +50,10 @@ const productFields = {
 export const productCreateSchema = z
   .object({
     ...productFields,
-    initialQuantity: numberFromInput(z.number().min(0, 'مقدار نمی‌تواند منفی باشد')).default(0),
+    // The default sits inside, so a cleared form field means 0 too.
+    initialQuantity: numberFromInput(
+      z.number({ error: 'مقدار را وارد کنید' }).min(0, 'مقدار نمی‌تواند منفی باشد').default(0),
+    ),
   })
   .superRefine((v, ctx) => {
     if (!fitsUnitPrecision(v.initialQuantity, v.unit)) {

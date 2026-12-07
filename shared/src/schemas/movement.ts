@@ -70,17 +70,29 @@ export function movementChange(input: MovementCreateInput): number {
   }
 }
 
-/**
- * `movementCreateSchema` plus the precision rule of the product's unit. Use it in forms (the client
- * knows the unit) and on the server after loading the product.
- */
-export function movementCreateSchemaFor(unit: Unit) {
-  return movementCreateSchema.superRefine((v, ctx) => {
+function checkUnitPrecision(unit: Unit) {
+  return (v: MovementCreateInput, ctx: z.RefinementCtx) => {
     const field = v.type === 'adjustment' ? 'change' : 'quantity';
     if (!fitsUnitPrecision(Math.abs(movementChange(v)), unit)) {
       ctx.addIssue({ code: 'custom', path: [field], message: unitPrecisionMessage(unit) });
     }
-  });
+  };
+}
+
+/**
+ * `movementCreateSchema` plus the precision rule of the product's unit. Use it on the server after
+ * loading the product; the Receive and Ship forms use the single-type versions below.
+ */
+export function movementCreateSchemaFor(unit: Unit) {
+  return movementCreateSchema.superRefine(checkUnitPrecision(unit));
+}
+
+export function receiveMovementSchemaFor(unit: Unit) {
+  return receiveMovementSchema.superRefine(checkUnitPrecision(unit));
+}
+
+export function shipMovementSchemaFor(unit: Unit) {
+  return shipMovementSchema.superRefine(checkUnitPrecision(unit));
 }
 
 export const movementDto = z.object({
