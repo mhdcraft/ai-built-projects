@@ -2,6 +2,7 @@ import type { ProductDto } from '@inv/shared';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ArchiveIcon, ArrowLeftRightIcon, EllipsisIcon, HistoryIcon, PencilIcon } from 'lucide-react';
 import { MoneyText } from '@/components/money-text';
+import { SkuTag } from '@/components/sku-tag';
 import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,9 +40,18 @@ export function productColumns({
     {
       id: 'title',
       header: 'عنوان',
-      cell: ({ row }) => <span className="font-medium">{row.original.title}</span>,
+      meta: { pinned: true },
+      cell: ({ row }) => (
+        <span className="font-bold" title={row.original.title}>
+          {row.original.title}
+        </span>
+      ),
     },
-    { id: 'sku', header: 'کد کالا', cell: ({ row }) => <span dir="ltr">{row.original.sku}</span> },
+    {
+      id: 'sku',
+      header: 'کد کالا',
+      cell: ({ row }) => <SkuTag sku={row.original.sku} status={row.original.stockStatus} />,
+    },
     { id: 'category', header: 'دسته‌بندی', cell: ({ row }) => row.original.category.title },
     {
       id: 'supplier',

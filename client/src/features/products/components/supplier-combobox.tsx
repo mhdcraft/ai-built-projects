@@ -63,7 +63,7 @@ export function SupplierCombobox({
           aria-expanded={open}
           aria-label={label}
           disabled={disabled}
-          className="w-full justify-between font-normal"
+          className="w-full justify-between border-input font-normal"
         >
           <span className={cn('truncate', !selectedName && 'text-muted-foreground')}>
             {selectedName ?? (allowNone ? 'بدون تأمین‌کننده' : 'انتخاب تأمین‌کننده')}

@@ -4,10 +4,11 @@ import { PackageIcon, PlusIcon, SearchIcon, TriangleAlertIcon } from 'lucide-rea
 import { useEffect, useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
+import { FilterBar } from '@/components/filter-bar';
 import { FilterSelect } from '@/components/filter-select';
 import { PageHeader } from '@/components/page-header';
+import { SearchInput } from '@/components/search-input';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ArchiveDialog } from '@/features/archive/components/archive-dialog';
 import { useMe } from '@/features/auth/api';
 import { toastError } from '@/features/auth/form-errors';
@@ -67,6 +68,9 @@ export function ProductsPage() {
   const supplierOptions = (suppliers.data ?? []).map((s) => ({ value: s._id, label: s.name }));
   const hasFilters = Boolean(search || category || supplier || stockStatus);
 
+  const clearFilters = () =>
+    setParams({ search: '', category: undefined, supplier: undefined, stockStatus: undefined });
+
   const newButton = (
     <Button onClick={() => setModal({ kind: 'form' })}>
       <PlusIcon /> کالای جدید
@@ -77,22 +81,13 @@ export function ProductsPage() {
     <>
       <PageHeader title="کالاها" description="فهرست کالاهای فعال" actions={newButton} />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative w-full sm:w-72">
-          <SearchIcon
-            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            type="search"
-            className="ps-9"
-            placeholder="جستجوی عنوان یا کد کالا"
-            aria-label="جستجوی کالا"
-            maxLength={100}
-            value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
-          />
-        </div>
+      <FilterBar onClear={hasFilters ? clearFilters : undefined}>
+        <SearchInput
+          placeholder="جستجوی عنوان یا کد کالا"
+          aria-label="جستجوی کالا"
+          value={searchText}
+          onChange={(event) => setSearchText(event.target.value)}
+        />
         <FilterSelect
           label="فیلتر دسته‌بندی"
           allLabel="همه دسته‌بندی‌ها"
@@ -114,7 +109,7 @@ export function ProductsPage() {
           options={STATUS_OPTIONS}
           onChange={(value) => setParams({ stockStatus: value })}
         />
-      </div>
+      </FilterBar>
 
       {products.isError && !products.data ? (
         <EmptyState
@@ -143,17 +138,7 @@ export function ProductsPage() {
                 icon={SearchIcon}
                 title="کالایی با این جستجو یا فیلتر پیدا نشد"
                 action={
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      setParams({
-                        search: '',
-                        category: undefined,
-                        supplier: undefined,
-                        stockStatus: undefined,
-                      })
-                    }
-                  >
+                  <Button variant="outline" onClick={clearFilters}>
                     پاک کردن فیلترها
                   </Button>
                 }
