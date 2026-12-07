@@ -9,9 +9,9 @@ import { findUserById } from '../modules/users/user.service.js';
  * request is what makes blocking and role changes take effect on the very next call.
  */
 export async function authenticate(req: Request): Promise<UserDoc> {
-  const userId = verifyToken((req.cookies as Record<string, unknown> | undefined)?.[ACCESS_COOKIE], 'access');
-  const user = await findUserById(userId);
-  if (!user) throw new AppError('UNAUTHORIZED');
+  const claims = verifyToken((req.cookies as Record<string, unknown> | undefined)?.[ACCESS_COOKIE], 'access');
+  const user = await findUserById(claims.userId);
+  if (!user || user.sessionVersion !== claims.sessionVersion) throw new AppError('UNAUTHORIZED');
   if (user.status === 'pending') throw new AppError('ACCOUNT_PENDING');
   if (user.status === 'rejected') throw new AppError('ACCOUNT_REJECTED');
   return user;

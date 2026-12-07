@@ -27,11 +27,11 @@ export async function login(input: LoginInput): Promise<UserDoc> {
   return user;
 }
 
-/** A valid refresh token for a user who is still active. */
+/** A valid refresh token, not outdated by a password change, for a user who is still active. */
 export async function refresh(refreshToken: unknown): Promise<UserDoc> {
-  const userId = verifyToken(refreshToken, 'refresh');
-  const user = await findUserById(userId);
-  if (!user) throw new AppError('UNAUTHORIZED');
+  const claims = verifyToken(refreshToken, 'refresh');
+  const user = await findUserById(claims.userId);
+  if (!user || user.sessionVersion !== claims.sessionVersion) throw new AppError('UNAUTHORIZED');
   assertActive(user);
   return user;
 }

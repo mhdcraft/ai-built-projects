@@ -28,6 +28,6 @@ export async function verify(req: Request, res: Response) {
   const { purpose, user } = await otpService.verifyRequest(req.body as TelegramVerifyInput, () =>
     authenticate(req),
   );
-  if (purpose === 'login') setAuthCookies(res, user._id.toString());
+  if (purpose === 'login') setAuthCookies(res, user);
   res.status(purpose === 'signup' ? 201 : 200).json(serializeUser(user));
 }

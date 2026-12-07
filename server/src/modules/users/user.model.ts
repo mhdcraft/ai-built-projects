@@ -20,6 +20,8 @@ const userSchema = new Schema(
     verifyTokenExpiresAt: { type: Date },
     resetTokenHash: { type: String },
     resetTokenExpiresAt: { type: Date },
+    // Raised on every password change; tokens signed with an older value are refused.
+    sessionVersion: { type: Number, default: 0, required: true },
   },
   { timestamps: true },
 );

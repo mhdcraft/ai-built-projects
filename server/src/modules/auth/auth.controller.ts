@@ -22,7 +22,7 @@ export async function signup(req: Request, res: Response) {
 
 export async function login(req: Request, res: Response) {
   const user = await authService.login(req.body as LoginInput);
-  setAuthCookies(res, user._id.toString());
+  setAuthCookies(res, user);
   res.json(serializeUser(user));
 }
 
@@ -30,7 +30,7 @@ export async function refresh(req: Request, res: Response) {
   const user = await authService.refresh(
     (req.cookies as Record<string, unknown> | undefined)?.[REFRESH_COOKIE],
   );
-  setAuthCookies(res, user._id.toString());
+  setAuthCookies(res, user);
   res.status(204).end();
 }
 

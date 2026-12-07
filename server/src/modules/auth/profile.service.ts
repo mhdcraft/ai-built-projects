@@ -9,7 +9,10 @@ function currentPasswordError(message: string): AppError {
   return new AppError('VALIDATION_ERROR', { message, fields: { currentPassword: message } });
 }
 
-/** The user's own changes: name, and password (which needs the current one). */
+/**
+ * The user's own changes: name, and password (which needs the current one). A new password ends
+ * every session, so the caller must sign this one in again.
+ */
 export async function updateProfile(
   userId: string,
   { name, currentPassword, newPassword }: ProfileUpdateInput,
@@ -27,6 +30,7 @@ export async function updateProfile(
     // A reset link asked for before this change must not undo it.
     user.resetTokenHash = undefined;
     user.resetTokenExpiresAt = undefined;
+    user.sessionVersion += 1;
   }
   if (name !== undefined) user.name = name;
   await user.save();
