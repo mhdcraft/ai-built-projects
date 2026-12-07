@@ -13,8 +13,8 @@ import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 
 const SERIES = {
-  received: { label: 'ورود', color: 'var(--chart-2)' },
-  shipped: { label: 'خروج', color: 'var(--chart-1)' },
+  received: { label: 'ورود', color: 'var(--chart-received)' },
+  shipped: { label: 'خروج', color: 'var(--chart-shipped)' },
 };
 type SeriesKey = keyof typeof SERIES;
 

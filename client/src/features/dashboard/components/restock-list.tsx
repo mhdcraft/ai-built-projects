@@ -2,6 +2,7 @@ import { PackageCheckIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/empty-state';
 import { QuantityText } from '@/components/quantity-text';
+import { SkuTag } from '@/components/sku-tag';
 import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,11 +15,13 @@ import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 
 const HEADERS = ['تصویر', 'عنوان', 'کد کالا', 'موجودی', 'تأمین‌کننده', 'وضعیت'];
+// On a phone the quantity stays on screen while the other columns scroll under it.
+const HELD = 'max-sm:sticky max-sm:end-0 max-sm:border-s';
 
 export function RestockList() {
   const restock = useRestock();
   return (
-    <Card className="min-w-0">
+    <Card className="min-w-0 gap-0 pb-0">
       <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <CardTitle>نیازمند تأمین</CardTitle>
         {/* Products filters one status at a time, so there is a link for each. */}
@@ -31,7 +34,7 @@ export function RestockList() {
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-0">
         <QueryView
           query={restock}
           errorTitle="فهرست نیازمند تأمین دریافت نشد"
@@ -46,11 +49,14 @@ export function RestockList() {
           }
         >
           {(items) => (
-            <Table>
+            <Table className="[&_td]:py-1.5 [&_td:first-child]:ps-4 [&_th:first-child]:ps-4">
               <TableHeader>
                 <TableRow>
                   {HEADERS.map((header) => (
-                    <TableHead key={header} className="text-start">
+                    <TableHead
+                      key={header}
+                      className={header === 'موجودی' ? `${HELD} max-sm:bg-card` : undefined}
+                    >
                       {header}
                     </TableHead>
                   ))}
@@ -60,14 +66,16 @@ export function RestockList() {
                 {items.map((item) => (
                   <TableRow key={item._id}>
                     <TableCell>
-                      <ProductThumbnail imageUrl={item.imageUrl} />
+                      <span data-density="compact">
+                        <ProductThumbnail imageUrl={item.imageUrl} />
+                      </span>
                     </TableCell>
-                    <TableCell className="font-medium">{item.title}</TableCell>
+                    <TableCell className="max-w-40 truncate font-bold sm:max-w-none">{item.title}</TableCell>
                     <TableCell>
-                      <span dir="ltr">{item.sku}</span>
+                      <SkuTag sku={item.sku} status={item.stockStatus} />
                     </TableCell>
-                    <TableCell>
-                      <QuantityText value={item.quantity} unit={item.unit} />
+                    <TableCell className={`${HELD} max-sm:bg-card`}>
+                      <QuantityText value={item.quantity} unit={item.unit} className="font-bold" />
                     </TableCell>
                     <TableCell>
                       <span className="inline-flex items-center gap-2">

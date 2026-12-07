@@ -9,7 +9,7 @@ import { useStockValue } from '../api';
 import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 
-const SERIES = { value: { label: 'ارزش موجودی', color: 'var(--chart-2)' } };
+const SERIES = { value: { label: 'ارزش موجودی', color: 'var(--chart-value)' } };
 const ROW_HEIGHT = 36;
 
 export function StockValueChart() {

@@ -39,6 +39,7 @@ export function DashboardPage() {
 
       <div className="space-y-4">
         <KpiCards />
+        <RestockList />
         <SummaryCards days={days} />
         <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
           <MovementsChart
@@ -48,7 +49,6 @@ export function DashboardPage() {
           />
           <StockValueChart />
         </div>
-        <RestockList />
         <RecentMovements />
       </div>
     </>

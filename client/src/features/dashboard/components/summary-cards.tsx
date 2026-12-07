@@ -1,9 +1,10 @@
 import type { DashboardRange, PeriodValue } from '@inv/shared';
 import { ArrowDownIcon, ArrowLeftRightIcon, ArrowUpIcon } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
+import { MoneyFigure } from '@/components/money-figure';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMe } from '@/features/auth/api';
-import { formatNumber, formatToman } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useMovementSummary } from '../api';
 import { percentChange } from '../percent-change';
@@ -26,8 +27,8 @@ function Change({ period, judged }: ChangeProps) {
       <span
         className={cn(
           'inline-flex items-center gap-0.5 font-medium',
-          judged && percent > 0 && 'text-emerald-700 dark:text-emerald-400',
-          judged && percent < 0 && 'text-red-700 dark:text-red-400',
+          judged && percent > 0 && 'text-success',
+          judged && percent < 0 && 'text-danger',
         )}
       >
         {percent !== 0 && (
@@ -49,18 +50,15 @@ const CARDS = [
 export function SummaryCards({ days }: { days: DashboardRange }) {
   const { isAdmin } = useMe();
   const summary = useMovementSummary({ days });
-  const grid = cn('grid gap-3', isAdmin && 'sm:grid-cols-3');
+  const grid = cn(
+    'grid divide-y rounded-lg border bg-card',
+    isAdmin && 'sm:grid-cols-3 sm:divide-x sm:divide-y-0',
+  );
   return (
     <QueryView
       query={summary}
       errorTitle="خلاصه گردش دریافت نشد"
-      skeleton={
-        <div className={grid}>
-          {Array.from({ length: isAdmin ? 3 : 1 }, (_, i) => (
-            <Skeleton key={i} className="h-28 rounded-xl" />
-          ))}
-        </div>
-      }
+      skeleton={<Skeleton className={cn('rounded-lg', isAdmin ? 'h-72 sm:h-28' : 'h-28')} />}
       isEmpty={(data) => CARDS.every(({ key }) => !data[key]?.current && !data[key]?.previous)}
       empty={
         <EmptyState
@@ -85,7 +83,7 @@ export function SummaryCards({ days }: { days: DashboardRange }) {
                 <StatCard
                   key={key}
                   title={title}
-                  value={formatToman(period.current)}
+                  value={<MoneyFigure value={period.current} />}
                   hint={<Change period={period} judged={judged} />}
                 />
               )
