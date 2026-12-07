@@ -35,6 +35,7 @@ const category: Column = {
 const type: Column = {
   id: 'type',
   header: 'نوع',
+  meta: { card: 'badge' },
   cell: ({ row }) => <MovementTypeBadge type={row.original.type} />,
 };
 
@@ -87,6 +88,7 @@ const value: Column = {
 const description: Column = {
   id: 'description',
   header: 'توضیحات',
+  meta: { card: 'wide' },
   cell: ({ row }) => (
     <span className="block max-w-56 truncate" title={row.original.description}>
       {row.original.description || '—'}

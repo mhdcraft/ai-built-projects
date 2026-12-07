@@ -20,8 +20,9 @@ export function userColumns(
     {
       id: 'email',
       header: 'ایمیل',
+      meta: { card: 'wide' },
       cell: ({ row }) => (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span dir="ltr">{row.original.email}</span>
           <EmailVerifiedBadge verified={row.original.emailVerified} />
         </div>
@@ -37,7 +38,12 @@ export function userColumns(
       },
     },
     { id: 'role', header: 'نقش', cell: ({ row }) => ROLE_LABELS_FA[row.original.role] },
-    { id: 'status', header: 'وضعیت', cell: ({ row }) => <UserStatusBadge status={row.original.status} /> },
+    {
+      id: 'status',
+      header: 'وضعیت',
+      meta: { card: 'badge' },
+      cell: ({ row }) => <UserStatusBadge status={row.original.status} />,
+    },
     {
       id: 'createdAt',
       header: 'تاریخ ثبت‌نام',

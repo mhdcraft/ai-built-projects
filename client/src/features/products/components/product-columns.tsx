@@ -35,6 +35,7 @@ export function productColumns({
     {
       id: 'image',
       header: 'تصویر',
+      meta: { card: 'media' },
       cell: ({ row }) => <ProductThumbnail imageUrl={row.original.imageUrl} />,
     },
     {
@@ -87,10 +88,16 @@ export function productColumns({
     {
       id: 'quantity',
       header: 'موجودی',
+      meta: { card: 'footer' },
       enableSorting: true,
       cell: ({ row }) => <QuantityCell product={row.original} />,
     },
-    { id: 'status', header: 'وضعیت', cell: ({ row }) => <StatusBadge status={row.original.stockStatus} /> },
+    {
+      id: 'status',
+      header: 'وضعیت',
+      meta: { card: 'badge' },
+      cell: ({ row }) => <StatusBadge status={row.original.stockStatus} />,
+    },
     {
       id: 'createdAt',
       header: 'تاریخ ثبت',

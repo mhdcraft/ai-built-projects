@@ -66,6 +66,8 @@ export function StockHistoryModal({ product, onClose }: StockHistoryModalProps) 
             />
           ) : view === 'table' ? (
             <DataTable
+              // The timeline tab is the phone view; this one is asked for as a table.
+              cards={false}
               columns={columns}
               data={history.data?.items}
               isLoading={history.isPending}

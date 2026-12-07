@@ -34,6 +34,7 @@ export function supplierColumns({
     {
       id: 'email',
       header: 'ایمیل',
+      meta: { card: 'wide' },
       cell: ({ row }) => (row.original.email ? <span dir="ltr">{row.original.email}</span> : '—'),
     },
     { id: 'productCount', header: 'تعداد کالا', cell: ({ row }) => formatNumber(row.original.productCount) },

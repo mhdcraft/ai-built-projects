@@ -30,6 +30,7 @@ export function archivedProductColumns({
     {
       id: 'image',
       header: 'تصویر',
+      meta: { card: 'media' },
       cell: ({ row }) => <ProductThumbnail imageUrl={row.original.imageUrl} />,
     },
     {
