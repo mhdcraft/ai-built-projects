@@ -16,7 +16,7 @@ client/src/
 ├── components/             # shared app components: DataTable, PageHeader, ConfirmDialog,
 │                           # StatusBadge, ToneBadge, SkuTag, MoneyText, MoneyFigure,
 │                           # QuantityText, NumberInput, SearchInput, FilterBar, Pagination,
-│                           # JalaliDatePicker, EmptyState
+│                           # JalaliDatePicker, EmptyState, RecordCard
 ├── features/<feature>/     # auth, users, categories, suppliers, settings, products,
 │   ├── api.ts              # movements, archive, dashboard (TanStack Query hooks)
 │   ├── pages/              # route components
@@ -57,7 +57,7 @@ client/src/
 
 - One generic `DataTable` in `components/` with `manualPagination`, `manualSorting`, and `manualFiltering`. State comes from and goes to the URL via `useUrlState`.
 - Page sizes 10 / 20 / 50; default 10. Search inputs debounce 300 ms.
-- Every table has a loading skeleton, an empty state with a call to action, and horizontal scroll on mobile.
+- Every table has a loading skeleton and an empty state with a call to action. Below 640 px `DataTable` shows each row as a `RecordCard`, with a sort select in place of the headers: every column still appears. Place a column with `meta.card` (`media`, `badge`, `footer`, `wide`).
 
 ## RTL and Persian
 
