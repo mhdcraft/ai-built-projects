@@ -130,5 +130,9 @@ export type MovementsQuery = z.infer<typeof movementsQuerySchema>;
 export const productMovementsQuerySchema = paginationQuery;
 export type ProductMovementsQuery = z.infer<typeof productMovementsQuerySchema>;
 
+/** GET /movements/creators: everyone who has recorded a movement, for the «Created by» filter. */
+export const movementCreatorsDto = z.array(userRef);
+export type MovementCreatorsDto = z.infer<typeof movementCreatorsDto>;
+
 export const movementsListDto = paginated(movementDto);
 export type MovementsListDto = z.infer<typeof movementsListDto>;
