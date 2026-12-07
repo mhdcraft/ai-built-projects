@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { RedirectIfAuthenticated, RequireAuth, RequireRole } from '@/features/auth/components/guards';
+import { ArchivedPage } from '@/features/archive/pages/archived-page';
 import { LoginPage } from '@/features/auth/pages/login-page';
 import { ProfilePage } from '@/features/auth/pages/profile-page';
 import { SignupPage } from '@/features/auth/pages/signup-page';
@@ -19,7 +20,6 @@ import { PlaceholderPage } from './placeholder-page';
 const appPages: { path: string; title: string }[] = [
   { path: '/dashboard', title: 'داشبورد' },
   { path: '/products/:id', title: 'جزئیات کالا' },
-  { path: '/archived', title: 'بایگانی' },
 ];
 
 // Public pages that need no session. Their real pages come in later slices and tasks.
@@ -60,6 +60,7 @@ export const routes: RouteObject[] = [
           ...appPages.map(placeholder),
           { path: '/products', element: <ProductsPage /> },
           { path: '/movements', element: <MovementsPage /> },
+          { path: '/archived', element: <ArchivedPage /> },
           { path: '/categories', element: <CategoriesPage /> },
           { path: '/suppliers', element: <SuppliersPage /> },
           { path: '/profile', element: <ProfilePage /> },

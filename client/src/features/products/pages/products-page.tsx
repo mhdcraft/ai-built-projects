@@ -8,6 +8,7 @@ import { FilterSelect } from '@/components/filter-select';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ArchiveDialog } from '@/features/archive/components/archive-dialog';
 import { useMe } from '@/features/auth/api';
 import { toastError } from '@/features/auth/form-errors';
 import { useCategories } from '@/features/categories/api';
@@ -22,7 +23,9 @@ import { ProductModal } from '../components/product-modal';
 import { useSearchBox } from '../use-search-box';
 
 type ModalState =
-  { kind: 'form'; product?: ProductDto } | { kind: 'adjust' | 'history'; product: ProductDto } | null;
+  | { kind: 'form'; product?: ProductDto }
+  | { kind: 'adjust' | 'history' | 'archive'; product: ProductDto }
+  | null;
 
 const STATUS_OPTIONS = STOCK_STATUSES.map((status) => ({
   value: status,
@@ -56,6 +59,7 @@ export function ProductsPage() {
         onEdit: (product) => setModal({ kind: 'form', product }),
         onAdjust: (product) => setModal({ kind: 'adjust', product }),
         onHistory: (product) => setModal({ kind: 'history', product }),
+        onArchive: (product) => setModal({ kind: 'archive', product }),
       }),
     [isAdmin],
   );
@@ -167,6 +171,12 @@ export function ProductsPage() {
       )}
       {modal?.kind === 'history' && (
         <StockHistoryModal product={modal.product} onClose={() => setModal(null)} />
+      )}
+      {modal?.kind === 'archive' && (
+        <ArchiveDialog
+          target={{ resource: 'products', action: 'archive', item: modal.product }}
+          onClose={() => setModal(null)}
+        />
       )}
     </>
   );

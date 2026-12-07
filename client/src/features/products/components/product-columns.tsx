@@ -1,6 +1,6 @@
 import type { ProductDto } from '@inv/shared';
 import type { ColumnDef } from '@tanstack/react-table';
-import { ArrowLeftRightIcon, EllipsisIcon, HistoryIcon, PencilIcon } from 'lucide-react';
+import { ArchiveIcon, ArrowLeftRightIcon, EllipsisIcon, HistoryIcon, PencilIcon } from 'lucide-react';
 import { MoneyText } from '@/components/money-text';
 import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +20,7 @@ interface ColumnOptions {
   onEdit: (product: ProductDto) => void;
   onAdjust: (product: ProductDto) => void;
   onHistory: (product: ProductDto) => void;
+  onArchive: (product: ProductDto) => void;
 }
 
 export function productColumns({
@@ -27,6 +28,7 @@ export function productColumns({
   onEdit,
   onAdjust,
   onHistory,
+  onArchive,
 }: ColumnOptions): ColumnDef<ProductDto, unknown>[] {
   return [
     {
@@ -105,7 +107,11 @@ export function productColumns({
             <DropdownMenuItem onSelect={() => onHistory(row.original)}>
               <HistoryIcon /> تاریخچه موجودی
             </DropdownMenuItem>
-            {/* Archive (05) is added here. */}
+            {isAdmin && (
+              <DropdownMenuItem variant="destructive" onSelect={() => onArchive(row.original)}>
+                <ArchiveIcon /> بایگانی
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       ),

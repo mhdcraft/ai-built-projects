@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ArchiveDialog } from '@/features/archive/components/archive-dialog';
 import { useMe } from '@/features/auth/api';
 import { toastError } from '@/features/auth/form-errors';
 import { useUrlState } from '@/lib/url-state';
@@ -26,6 +27,7 @@ export function SuppliersPage() {
   const suppliers = useSuppliers(params);
   const [searchText, setSearchText] = useState(search ?? '');
   const [modal, setModal] = useState<ModalState>(null);
+  const [archiving, setArchiving] = useState<SupplierDto | null>(null);
 
   // The URL also changes from outside (Back, a link): the box must follow it, or the debounce below
   // would write the old text back.
@@ -53,7 +55,7 @@ export function SuppliersPage() {
   }, [suppliers.error]);
 
   const columns = useMemo(
-    () => supplierColumns({ isAdmin, onEdit: (supplier) => setModal({ supplier }) }),
+    () => supplierColumns({ isAdmin, onEdit: (supplier) => setModal({ supplier }), onArchive: setArchiving }),
     [isAdmin],
   );
 
@@ -126,6 +128,12 @@ export function SuppliersPage() {
       )}
 
       {modal && <SupplierModal supplier={modal.supplier} onClose={() => setModal(null)} />}
+      {archiving && (
+        <ArchiveDialog
+          target={{ resource: 'suppliers', action: 'archive', item: archiving }}
+          onClose={() => setArchiving(null)}
+        />
+      )}
     </>
   );
 }

@@ -1,17 +1,22 @@
 import type { SupplierDto } from '@inv/shared';
 import type { ColumnDef } from '@tanstack/react-table';
-import { PencilIcon } from 'lucide-react';
+import { ArchiveIcon, PencilIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatJalali, formatNumber, toPersianDigits } from '@/lib/format';
 
 interface ColumnOptions {
   isAdmin: boolean;
   onEdit: (supplier: SupplierDto) => void;
+  onArchive: (supplier: SupplierDto) => void;
 }
 
 const dash = (value: string) => value || '—';
 
-export function supplierColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<SupplierDto, unknown>[] {
+export function supplierColumns({
+  isAdmin,
+  onEdit,
+  onArchive,
+}: ColumnOptions): ColumnDef<SupplierDto, unknown>[] {
   return [
     { id: 'name', header: 'نام', cell: ({ row }) => row.original.name },
     { id: 'contactPerson', header: 'مسئول', cell: ({ row }) => dash(row.original.contactPerson) },
@@ -43,11 +48,9 @@ export function supplierColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<S
             <PencilIcon /> ویرایش
           </Button>
           {isAdmin && (
-            <span title="بایگانی به‌زودی فعال می‌شود">
-              <Button variant="outline" size="sm" disabled>
-                بایگانی
-              </Button>
-            </span>
+            <Button variant="outline" size="sm" onClick={() => onArchive(row.original)}>
+              <ArchiveIcon /> بایگانی
+            </Button>
           )}
         </div>
       ),
