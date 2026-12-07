@@ -2,7 +2,9 @@ import {
   neutralMessageDto,
   type EmailResendInput,
   type EmailTokenInput,
+  type ForgotPasswordInput,
   type LoginInput,
+  type ResetPasswordInput,
   type SignupInput,
 } from '@inv/shared';
 import type { Request, Response } from 'express';
@@ -10,8 +12,11 @@ import { clearAuthCookies, REFRESH_COOKIE, setAuthCookies } from '../../lib/toke
 import { serializeUser } from '../users/user.serializer.js';
 import * as authService from './auth.service.js';
 import * as verificationService from './email-verification.service.js';
+import * as passwordResetService from './password-reset.service.js';
 
 const RESEND_MESSAGE_FA = 'اگر حسابی با این ایمیل منتظر تأیید باشد، لینک تازه‌ای برای آن فرستاده می‌شود';
+
+const FORGOT_MESSAGE_FA = 'اگر این ایمیل ثبت شده باشد، پیوندی برای آن فرستاده می‌شود';
 
 // Bodies carry only the user DTO; tokens travel in httpOnly cookies and never in a body.
 
@@ -48,6 +53,19 @@ export async function verifyEmail(req: Request, res: Response) {
 export async function resendVerification(req: Request, res: Response) {
   await verificationService.resendVerification((req.body as EmailResendInput).email);
   res.json(neutralMessageDto.parse({ message: RESEND_MESSAGE_FA }));
+}
+
+/** Same answer for every address, like resend-verification. */
+export async function forgotPassword(req: Request, res: Response) {
+  await passwordResetService.requestPasswordReset(req.body as ForgotPasswordInput);
+  res.json(neutralMessageDto.parse({ message: FORGOT_MESSAGE_FA }));
+}
+
+export async function resetPassword(req: Request, res: Response) {
+  await passwordResetService.resetPassword(req.body as ResetPasswordInput);
+  // Every session of that user is over; drop the cookies of the browser that did it too.
+  clearAuthCookies(res);
+  res.status(204).end();
 }
 
 export async function me(req: Request, res: Response) {
