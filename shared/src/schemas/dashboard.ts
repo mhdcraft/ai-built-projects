@@ -43,7 +43,8 @@ export const movementsChartDto = z.array(
   z.object({
     /** `YYYY-MM-DD` in Asia/Tehran. */
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    received: z.number(),
+    /** Left out for Staff in `value` mode, where it is priced at cost. */
+    received: z.number().optional(),
     shipped: z.number(),
   }),
 );
