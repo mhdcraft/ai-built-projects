@@ -1,8 +1,16 @@
-import { idParams, productCreateSchema, productsQuerySchema, productUpdateSchema } from '@inv/shared';
+import {
+  idParams,
+  movementCreateSchema,
+  productCreateSchema,
+  productMovementsQuerySchema,
+  productsQuerySchema,
+  productUpdateSchema,
+} from '@inv/shared';
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/require-auth.js';
 import { uploadProductImage } from '../../middleware/upload.js';
 import { validate } from '../../middleware/validate.js';
+import * as movementController from '../movements/movement.controller.js';
 import * as controller from './product.controller.js';
 
 export const productRoutes: Router = Router();
@@ -22,3 +30,13 @@ productRoutes.patch(
   controller.update,
 );
 productRoutes.delete('/:id/image', validate({ params: idParams }), controller.removeImage);
+productRoutes.get(
+  '/:id/movements',
+  validate({ params: idParams, query: productMovementsQuerySchema }),
+  movementController.listForProduct,
+);
+productRoutes.post(
+  '/:id/movements',
+  validate({ params: idParams, body: movementCreateSchema }),
+  movementController.create,
+);

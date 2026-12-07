@@ -9,8 +9,10 @@ import {
 import { Types, type FilterQuery } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
 import { findProductIdsWithMovements } from '../../lib/has-movements.js';
+import { logger } from '../../lib/logger.js';
 import { quantityFilterFor } from '../../lib/stock-status.js';
 import { Category } from '../categories/category.model.js';
+import { applyMovement } from '../movements/movement.service.js';
 import * as settingsService from '../settings/settings.service.js';
 import { Supplier } from '../suppliers/supplier.model.js';
 import { processImage, removeImage, saveImage } from './image.service.js';
@@ -133,8 +135,8 @@ export async function nextSku(): Promise<string> {
 }
 
 /**
- * Quantity is never set here: a new product starts at 0 and `initialQuantity` is ignored until
- * sub-PRD 04 turns it into an `initial` movement. Staff cannot set a cost price.
+ * Quantity is never set here: a new product starts at 0 and `initialQuantity` becomes an `initial`
+ * movement. Staff cannot set a cost price.
  */
 export async function createProduct(
   actor: Actor,
@@ -156,7 +158,18 @@ export async function createProduct(
     if (imageUrl) await removeImage(_id.toString());
     throw error;
   }
+  if (input.initialQuantity > 0) await recordInitialStock(_id.toString(), input.initialQuantity, actor);
   return getProduct(_id.toString());
+}
+
+// The product exists by now and is never hard-deleted, so failing the request would only make a retry
+// hit a duplicate. It is returned with quantity 0, which the client notices and reports.
+async function recordInitialStock(productId: string, quantity: number, actor: Actor): Promise<void> {
+  try {
+    await applyMovement(productId, 'initial', quantity, {}, actor);
+  } catch (err) {
+    logger.error({ err, productId, quantity }, 'Initial stock was not recorded');
+  }
 }
 
 async function insertProduct(

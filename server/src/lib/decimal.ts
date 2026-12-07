@@ -6,6 +6,7 @@ export function decimalToNumber(value: Types.Decimal128 | number | null | undefi
   return typeof value === 'number' ? value : Number(value.toString());
 }
 
+/** Quantities carry at most 2 decimals; fixing them here keeps float noise out of the database. */
 export function numberToDecimal(value: number): Types.Decimal128 {
-  return Types.Decimal128.fromString(String(value));
+  return Types.Decimal128.fromString(value.toFixed(2));
 }
