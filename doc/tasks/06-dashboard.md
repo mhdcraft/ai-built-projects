@@ -67,7 +67,8 @@ New movement types or editing; CSV export (non-goal).
 - **Category chart:** categories with stock value above 0, biggest first.
 - **Large seed:** adds bulk data on top of the normal seed; a second run adds nothing.
 - **Slow lists:** this task may add indexes or tune queries of earlier features, without changing behaviour.
-- **Cache:** saving Settings or a category also refreshes the Dashboard queries (small edit in the task 02 hooks).
+- **Cache:** saving Settings, a category or a supplier also refreshes the Dashboard queries (small edit in the task 02 hooks).
+- **Chart days:** grouped with `$dateToString` in the Tehran time zone; it gives the same days as the `$dateTrunc` the sub-PRD mentions, already as `YYYY-MM-DD`.
 
 ## Contract changes
 
