@@ -2,6 +2,7 @@ import type { ProductDto, SupplierDto } from '@inv/shared';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { toastError } from '@/features/auth/form-errors';
+import { useProduct } from '@/features/products/api';
 import { formatNumber, formatQuantity } from '@/lib/format';
 import { useArchiveAction, type ArchiveRequest } from '../api';
 
@@ -45,7 +46,11 @@ export function ArchiveDialog({ target, onClose }: { target: ArchiveTarget; onCl
   const { resource, action } = target;
   const copy = COPY[resource][action];
   const name = target.resource === 'products' ? target.item.title : target.item.name;
-  const warning = warningFor(target);
+  // The row may be minutes old and someone else may have moved stock since: read the product again.
+  const fresh = useProduct(
+    target.resource === 'products' && action === 'archive' ? target.item._id : undefined,
+  ).data;
+  const warning = warningFor(target.resource === 'products' && fresh ? { ...target, item: fresh } : target);
 
   const confirm = () =>
     mutation.mutate(

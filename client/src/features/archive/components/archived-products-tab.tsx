@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { useMe } from '@/features/auth/api';
 import { StockHistoryModal } from '@/features/movements/components/stock-history-modal';
 import { useSearchBox } from '@/features/products/use-search-box';
-import { useArchivedProducts } from '../api';
+import { useArchivedProducts, type SetArchiveParams } from '../api';
 import { useListEffects } from '../use-list-effects';
 import { ArchiveDialog } from './archive-dialog';
 import { archivedProductColumns } from './archived-columns';
@@ -18,7 +18,7 @@ type ModalState = { kind: 'history' | 'restore'; product: ArchivedProductDto } |
 
 interface TabProps {
   params: ArchivedProductsQuery;
-  setParams: (patch: Record<string, string | number | undefined>) => void;
+  setParams: SetArchiveParams;
 }
 
 export function ArchivedProductsTab({ params, setParams }: TabProps) {

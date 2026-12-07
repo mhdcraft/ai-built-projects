@@ -3,6 +3,7 @@ import {
   archivedSuppliersListDto,
   productDto,
   supplierDto,
+  type ArchivedPageQuery,
   type ArchivedProductsQuery,
   type ArchivedSuppliersQuery,
 } from '@inv/shared';
@@ -33,8 +34,14 @@ export function useArchivedSuppliers(params: ArchivedSuppliersQuery) {
   });
 }
 
+/** What can be archived; the Archived page has one tab for each. */
+export type ArchiveResource = ArchivedPageQuery['tab'];
+
+/** How a tab of the Archived page writes its URL state. */
+export type SetArchiveParams = (patch: Record<string, string | number | undefined>) => void;
+
 export interface ArchiveRequest {
-  resource: 'products' | 'suppliers';
+  resource: ArchiveResource;
   action: 'archive' | 'restore';
   id: string;
 }

@@ -6,14 +6,14 @@ import { DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { useMe } from '@/features/auth/api';
-import { useArchivedSuppliers } from '../api';
+import { useArchivedSuppliers, type SetArchiveParams } from '../api';
 import { useListEffects } from '../use-list-effects';
 import { ArchiveDialog } from './archive-dialog';
 import { archivedSupplierColumns } from './archived-columns';
 
 interface TabProps {
   params: ArchivedSuppliersQuery;
-  setParams: (patch: Record<string, string | number | undefined>) => void;
+  setParams: SetArchiveParams;
 }
 
 export function ArchivedSuppliersTab({ params, setParams }: TabProps) {
