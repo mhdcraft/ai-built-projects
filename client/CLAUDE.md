@@ -10,10 +10,13 @@ client/src/
 ├── app/
 │   ├── router.tsx          # routes, RequireAuth, RequireRole('admin')
 │   ├── providers.tsx       # QueryClient, Toaster (sonner), DirectionProvider rtl
-│   └── layout/             # AppShell: right-side sidebar, header, mobile drawer
+│   └── layout/             # AppShell: collapsible right-side sidebar, header (Ctrl+K palette,
+│                           # alerts, theme, user menu), mobile drawer, AuthLayout
 ├── components/ui/          # shadcn components (generated; edit sparingly)
 ├── components/             # shared app components: DataTable, PageHeader, ConfirmDialog,
-│                           # StatusBadge, MoneyText, QuantityText, JalaliDatePicker, EmptyState
+│                           # StatusBadge, ToneBadge, SkuTag, MoneyText, MoneyFigure,
+│                           # QuantityText, NumberInput, SearchInput, FilterBar, Pagination,
+│                           # JalaliDatePicker, EmptyState
 ├── features/<feature>/     # auth, users, categories, suppliers, settings, products,
 │   ├── api.ts              # movements, archive, dashboard (TanStack Query hooks)
 │   ├── pages/              # route components
@@ -23,6 +26,7 @@ client/src/
 │   ├── query-keys.ts       # key factories per resource
 │   ├── format.ts           # toPersianDigits, toLatinDigits, formatToman, formatQuantity, formatJalali
 │   ├── url-state.ts        # useUrlState for search/filter/sort/pagination in the query string
+│   ├── preferences.ts      # theme, table density, sidebar state (per device, in localStorage)
 ```
 
 ## Data fetching (TanStack Query)
@@ -67,9 +71,20 @@ client/src/
 - shadcn/ui with `"tsx": true` in `components.json`. The `@/` import alias points to `src/` through `tsconfig.json` paths and `vite.config.ts`.
 - `npm run typecheck -w @inv/client` (`tsc --noEmit`) must pass; Vite itself does not type-check.
 - shadcn/ui for every primitive (Dialog, Popover, DropdownMenu, Select, Command for searchable selects, Tabs, Toggle Group, Badge, Skeleton, Sonner toasts, Chart).
-- Status badges: Out of stock red, Low stock amber, In stock green, always with text.
+- Status badges: Out of stock red, Low stock amber, In stock green, always with icon and text.
 - Destructive or irreversible actions (archive, restore, reject, block) use `ConfirmDialog`.
 - Admin-only fields and actions are not rendered for Staff (not just disabled), except Approve, which is disabled until the email is verified.
+
+## Design system
+
+- Tokens live in `src/index.css` (light and `.dark`). Use token classes (`bg-card`, `text-muted-foreground`, `text-success`), never raw colours.
+- Each colour has one meaning: `success` in stock / received, `info` shipped and links, `warning` low, `danger` out / destructive, `adjust` corrections. `marker` yellow and `bg-hazard` mean only «needs attention».
+- Tinted labels go through `ToneBadge`; stock status through `StatusBadge`, movement type through `MovementTypeBadge`, SKU through `SkuTag`.
+- Flat surfaces are separated by borders; only floating things (menus, dialogs, drawers) cast a shadow.
+- Typed amounts and quantities use `NumberInput` (Persian digits, grouped). Its value still goes through the shared schema, which strips the separators.
+- A wide table pins its name column with `meta: { pinned: true }`; the column with id `actions` is pinned automatically.
+- `tabular-nums` goes on figures that stack in a column (money), not on whole tables: it spreads the digits inside names and dates.
+- Check new screens in both themes and at 360 px.
 
 ## Mocks
 
