@@ -5,8 +5,10 @@ import {
   telegramStatusSchema,
   userDto,
   type EmailResendInput,
+  type ForgotPasswordInput,
   type LoginInput,
   type ProfileUpdateInput,
+  type ResetPasswordInput,
   type SignupInput,
   type TelegramStartInput,
   type TelegramVerifyInput,
@@ -71,6 +73,28 @@ export function useResendVerification() {
   return useMutation({
     mutationFn: (input: EmailResendInput) =>
       apiClient.post('/auth/email/resend', input, { schema: neutralMessageDto }),
+  });
+}
+
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: (input: ForgotPasswordInput) =>
+      apiClient.post('/auth/password/forgot', input, { schema: neutralMessageDto }),
+  });
+}
+
+export function useResetPassword() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: ResetPasswordInput) => {
+      await apiClient.post('/auth/password/reset', input);
+    },
+    // The server cleared this browser's session: forget who was logged in and their data. `me` is
+    // set rather than removed, or a later guard would stay on its skeleton.
+    onSuccess: () => {
+      queryClient.removeQueries({ predicate: (query) => query.queryHash !== JSON.stringify(meKey) });
+      queryClient.setQueryData(meKey, null);
+    },
   });
 }
 
