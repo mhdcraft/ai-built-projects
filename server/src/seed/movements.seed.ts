@@ -47,6 +47,8 @@ const AMOUNTS: Record<
   kg: { initial: [80, 400], receive: [40, 160], ship: [2, 48], fix: [1, 6], low: [4, 20], in: [24, 200] },
 };
 const STEP: Record<Unit, number> = { pcs: 1, box: 1, kg: 0.25 };
+/** Stock is topped up only below this, so it hovers instead of piling up over 180 days. */
+const REORDER_AT: Record<Unit, number> = { pcs: 30, box: 10, kg: 30 };
 
 const amount = (random: SeedRandom, unit: Unit, kind: keyof (typeof AMOUNTS)['pcs']) =>
   random.int(...AMOUNTS[unit][kind]) * STEP[unit];
@@ -123,7 +125,7 @@ function planProduct(
     Math.floor(start + DAY_MS + random.next() * (HISTORY_DAYS - 2) * DAY_MS),
   ).sort((a, b) => a - b);
 
-  for (const at of times) {
+  for (const [index, at] of times.entries()) {
     const roll = random.next();
     if (roll < 0.1) {
       const size = amount(random, unit, 'fix');
@@ -136,7 +138,10 @@ function planProduct(
       continue;
     }
     const size = amount(random, unit, 'ship');
-    if (roll < 0.38 || size > quantity) receive(amount(random, unit, 'receive'), at);
+    // Products that end low or out stop being topped up near the end, so they run down.
+    const winding = target !== 'in' && index >= times.length - 6;
+    if (size > quantity || (!winding && quantity < REORDER_AT[unit] && roll < 0.7))
+      receive(amount(random, unit, 'receive'), at);
     else ship(size, at);
   }
 
