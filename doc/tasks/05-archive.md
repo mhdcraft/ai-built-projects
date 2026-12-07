@@ -1,6 +1,6 @@
 # 05 — Archive
 
-Status: todo · Sub-PRD: [05-archive](../prds/05-archive.md) · Depends on: 04 · Branch: `feat/05-archive`
+Status: in progress · Sub-PRD: [05-archive](../prds/05-archive.md) · Depends on: 04 · Branch: `feat/05-archive`
 
 ## Goal
 
@@ -38,12 +38,12 @@ Category archiving (not allowed); hard delete (never).
 
 ## Acceptance
 
-- [ ] Staff see the Archived page with no Restore buttons, and get 403 if they call archive or restore.
-- [ ] An archived product disappears from Products, counts, selects and the Dashboard's current-stock figures, and reappears after restore.
-- [ ] Stock history of an archived product still opens.
-- [ ] An archived supplier cannot be chosen on Receive or as a default supplier.
-- [ ] Seed archives about 5 products and 2 suppliers; the Archived page shows both tabs filled; a second run changes nothing.
-- [ ] `npm run lint`, `npm run typecheck` pass.
+- [x] Staff see the Archived page with no Restore buttons, and get 403 if they call archive or restore.
+- [ ] An archived product disappears from Products, counts, selects and the Dashboard's current-stock figures, and reappears after restore. (Verified except the Dashboard, which task 06 builds.)
+- [x] Stock history of an archived product still opens.
+- [x] An archived supplier cannot be chosen on Receive or as a default supplier.
+- [x] Seed archives about 5 products and 2 suppliers; the Archived page shows both tabs filled; a second run changes nothing.
+- [x] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 
@@ -55,5 +55,9 @@ Category archiving (not allowed); hard delete (never).
 - The «Archived» tag on a supplier shows on products only, not on movement rows.
 - The Suppliers tab of the Archived page has no search.
 - The seed backdates product archives and ends those products’ movement history before the archive date, which needs a change in the 04 movements seeder. Suppliers are archived as of the seed run.
+- On a database that already has movements past a planned archive date (seeded before this task, no `--reset`), the seed archives that product as of now instead.
+- Fixed in passing: `ConfirmDialog` showed destructive actions (also reject and block) with a black button, not red.
 
 ## Contract changes
+
+- `shared/src/schemas/archive.ts` (this feature's file): added `archivedPageQuerySchema`, the Archived page's URL state (`tab` plus the products query).

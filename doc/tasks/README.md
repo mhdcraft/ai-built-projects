@@ -9,7 +9,7 @@ One task per feature. Each task is **full-stack**: a single session builds the s
 | 02 | [Categories, suppliers and settings](02-catalog-and-settings.md) | [02](../prds/02-catalog-and-settings.md) | 01 | `feat/02-catalog-and-settings` | done |
 | 03 | [Products](03-products.md) | [03](../prds/03-products.md) | 02 | `feat/03-products` | in progress |
 | 04 | [Stock movements and low-stock alerts](04-stock-movements.md) | [04](../prds/04-stock-movements.md) | 03 | `feat/04-stock-movements` | in progress |
-| 05 | [Archive](05-archive.md) | [05](../prds/05-archive.md) | 04 | `feat/05-archive` | todo |
+| 05 | [Archive](05-archive.md) | [05](../prds/05-archive.md) | 04 | `feat/05-archive` | in progress |
 | 06 | [Dashboard](06-dashboard.md) | [06](../prds/06-dashboard.md) | 04 | `feat/06-dashboard` | todo |
 | 07 | [Password reset (later)](07-password-reset.md) | [07](../prds/07-password-reset.md) | 01 | `feat/07-password-reset` | todo |
 
