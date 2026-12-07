@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useMe } from '@/features/auth/api';
 import { applyFieldErrors, toastError } from '@/features/auth/form-errors';
+import { useProduct } from '@/features/products/api';
 import { SupplierCombobox } from '@/features/products/components/supplier-combobox';
 import { useRecordMovement } from '../api';
 import { DateTimeField } from './date-time-field';
@@ -295,7 +296,9 @@ function ShipForm({ product, onClose }: FormProps) {
 }
 
 /** «تنظیم موجودی»: record a Receive or a Ship. */
-export function AdjustStockModal({ product, onClose }: FormProps) {
+export function AdjustStockModal({ product: row, onClose }: FormProps) {
+  // Read by id: a refused ship must show the current stock even if the row has left the list.
+  const product = useProduct(row._id).data ?? row;
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">

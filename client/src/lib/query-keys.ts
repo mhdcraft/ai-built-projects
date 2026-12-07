@@ -23,6 +23,9 @@ export const supplierKeys = {
 };
 export const settingsKeys = createQueryKeys('settings');
 export const productKeys = createQueryKeys('products');
-export const movementKeys = createQueryKeys('movements');
+export const movementKeys = {
+  ...createQueryKeys('movements'),
+  creators: () => ['movements', 'creators'] as const,
+};
 export const archivedKeys = createQueryKeys('archived');
 export const dashboardKeys = createQueryKeys('dashboard');

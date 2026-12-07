@@ -163,11 +163,7 @@ export function ProductsPage() {
 
       {modal?.kind === 'form' && <ProductModal product={modal.product} onClose={() => setModal(null)} />}
       {modal?.kind === 'adjust' && (
-        <AdjustStockModal
-          // The row as it is now, so a refused ship shows the stock it was refused against.
-          product={products.data?.items.find((p) => p._id === modal.product._id) ?? modal.product}
-          onClose={() => setModal(null)}
-        />
+        <AdjustStockModal product={modal.product} onClose={() => setModal(null)} />
       )}
       {modal?.kind === 'history' && (
         <StockHistoryModal product={modal.product} onClose={() => setModal(null)} />

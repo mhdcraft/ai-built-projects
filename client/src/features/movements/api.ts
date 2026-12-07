@@ -37,7 +37,8 @@ export function useRecordMovement(productId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: MovementCreateInput) => postMovement(productId, input),
-    onSettled: () => invalidateStock(queryClient),
+    // Not awaited: the modal closes first, so it never judges the input against the stock after it.
+    onSettled: () => void invalidateStock(queryClient),
   });
 }
 
@@ -96,7 +97,7 @@ export function useMovements(params: MovementsQuery) {
 
 export function useMovementCreators() {
   return useQuery({
-    queryKey: [...movementKeys.all, 'creators'],
+    queryKey: movementKeys.creators(),
     queryFn: () => apiClient.get('/movements/creators', { schema: movementCreatorsDto }),
   });
 }
