@@ -88,8 +88,7 @@ export async function getMovementSummary(days: DashboardRange) {
 
 export async function getMovementsChart(days: DashboardRange, metric: ChartMetric) {
   const { start, end, dates } = tehranRange(days);
-  const amount =
-    metric === 'units' ? movedQuantity : wholeToman({ $multiply: [movedQuantity, tradedPrice] });
+  const amount = metric === 'units' ? movedQuantity : wholeToman({ $multiply: [movedQuantity, tradedPrice] });
 
   const rows = await StockMovement.aggregate<{
     _id: { date: string; type: 'receive' | 'ship' };
