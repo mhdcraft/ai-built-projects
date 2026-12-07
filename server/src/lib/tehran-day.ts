@@ -1,4 +1,4 @@
-export const TEHRAN_TIME_ZONE = 'Asia/Tehran';
+import { BUSINESS_TIME_ZONE } from '@inv/shared';
 
 // Iran gave up daylight saving in 2022, so a Tehran day always starts at the same offset.
 const TEHRAN_OFFSET = '+03:30';
@@ -6,7 +6,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 // en-CA writes dates as YYYY-MM-DD.
 const dateFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: TEHRAN_TIME_ZONE,
+  timeZone: BUSINESS_TIME_ZONE,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',

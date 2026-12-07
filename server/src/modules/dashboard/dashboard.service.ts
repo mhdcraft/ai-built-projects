@@ -1,11 +1,19 @@
-import type { ChartMetric, DashboardRange } from '@inv/shared';
+import {
+  BUSINESS_TIME_ZONE,
+  type ChartMetric,
+  type DashboardRange,
+  type MovementType,
+  type StockStatus,
+} from '@inv/shared';
 import type { PipelineStage, Types } from 'mongoose';
-import { quantityFilterFor } from '../../lib/stock-status.js';
-import { TEHRAN_TIME_ZONE, tehranRange } from '../../lib/tehran-day.js';
+import { quantityFilterFor, restockQuantityFilter } from '../../lib/stock-status.js';
+import { tehranRange } from '../../lib/tehran-day.js';
 import { Category } from '../categories/category.model.js';
 import { StockMovement } from '../movements/movement.model.js';
 import { Product } from '../products/product.model.js';
 import * as settingsService from '../settings/settings.service.js';
+
+type TradeType = Extract<MovementType, 'receive' | 'ship'>;
 
 // Current-stock figures count active products only; history figures never filter on archiving, so
 // retiring a product leaves past totals alone.
@@ -26,7 +34,7 @@ const tradesBetween = (from: Date, to: Date): PipelineStage.Match => ({
 
 export async function getKpis() {
   const { lowStockThreshold } = await settingsService.get();
-  const withStatus = (status: 'low_stock' | 'out_of_stock') =>
+  const withStatus = (status: StockStatus) =>
     Product.countDocuments({ isArchived: false, quantity: quantityFilterFor(status, lowStockThreshold) });
 
   const [[totals], lowStock, outOfStock] = await Promise.all([
@@ -57,7 +65,7 @@ export async function getKpis() {
 export async function getMovementSummary(days: DashboardRange) {
   const { previousStart, start, end } = tehranRange(days);
   const rows = await StockMovement.aggregate<{
-    _id: { type: 'receive' | 'ship'; current: boolean };
+    _id: { type: TradeType; current: boolean };
     amount: number;
     margin: number;
   }>([
@@ -73,10 +81,10 @@ export async function getMovementSummary(days: DashboardRange) {
     },
   ]);
 
-  const total = (type: 'receive' | 'ship', field: 'amount' | 'margin') => {
-    const of = (current: boolean) =>
+  const total = (type: TradeType, field: 'amount' | 'margin') => {
+    const inPeriod = (current: boolean) =>
       rows.find((row) => row._id.type === type && row._id.current === current)?.[field] ?? 0;
-    return { current: of(true), previous: of(false) };
+    return { current: inPeriod(true), previous: inPeriod(false) };
   };
 
   return {
@@ -91,14 +99,14 @@ export async function getMovementsChart(days: DashboardRange, metric: ChartMetri
   const amount = metric === 'units' ? movedQuantity : wholeToman({ $multiply: [movedQuantity, tradedPrice] });
 
   const rows = await StockMovement.aggregate<{
-    _id: { date: string; type: 'receive' | 'ship' };
+    _id: { date: string; type: TradeType };
     total: number;
   }>([
     tradesBetween(start, end),
     {
       $group: {
         _id: {
-          date: { $dateToString: { date: '$occurredAt', format: '%Y-%m-%d', timezone: TEHRAN_TIME_ZONE } },
+          date: { $dateToString: { date: '$occurredAt', format: '%Y-%m-%d', timezone: BUSINESS_TIME_ZONE } },
           type: '$type',
         },
         total: { $sum: amount },
@@ -108,10 +116,13 @@ export async function getMovementsChart(days: DashboardRange, metric: ChartMetri
 
   const totals = new Map(rows.map((row) => [`${row._id.date} ${row._id.type}`, row.total]));
   // Summed kg quantities pick up float noise; quantities carry at most 2 decimals.
-  const of = (date: string, type: 'receive' | 'ship') =>
-    Number((totals.get(`${date} ${type}`) ?? 0).toFixed(2));
+  const dayTotal = (date: string, type: TradeType) => Number((totals.get(`${date} ${type}`) ?? 0).toFixed(2));
 
-  return dates.map((date) => ({ date, received: of(date, 'receive'), shipped: of(date, 'ship') }));
+  return dates.map((date) => ({
+    date,
+    received: dayTotal(date, 'receive'),
+    shipped: dayTotal(date, 'ship'),
+  }));
 }
 
 export async function getStockValueByCategory() {
@@ -138,8 +149,7 @@ export async function listRestock(limit: number) {
   const { lowStockThreshold } = await settingsService.get();
   const docs = await Product.find({
     isArchived: false,
-    // Out of stock and low stock together are everything up to the threshold.
-    quantity: { $lte: lowStockThreshold },
+    quantity: restockQuantityFilter(lowStockThreshold),
   })
     .collation({ locale: 'fa' })
     .sort({ quantity: 1, title: 1, _id: 1 })

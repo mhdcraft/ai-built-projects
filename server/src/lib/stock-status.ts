@@ -12,3 +12,8 @@ export function quantityFilterFor(status: StockStatus, threshold: number): Recor
   if (status === 'low_stock') return { $gt: 0, $lte: threshold };
   return { $gt: threshold };
 }
+
+/** Out of stock and low stock together: everything up to the threshold. */
+export function restockQuantityFilter(threshold: number): Record<string, number> {
+  return { $lte: threshold };
+}
