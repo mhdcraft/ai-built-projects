@@ -51,15 +51,15 @@ Archive and restore (05); dashboard figures (06).
 
 ## Acceptance
 
-- [ ] Two simultaneous ships for the last units: one succeeds, one gets `INSUFFICIENT_STOCK`; quantity never goes negative.
-- [ ] Every quantity change creates exactly one movement, and the sum of movements equals the product's quantity.
-- [ ] kg accepts 2.25 and rejects 2.255; pcs rejects 1.5; the inline step is 0.5 for kg.
-- [ ] Admin receive updates `costPrice`; Staff receive does not; Staff never see `unitCost`.
-- [ ] A movement on an archived product returns `PRODUCT_ARCHIVED`.
+- [x] Two simultaneous ships for the last units: one succeeds, one gets `INSUFFICIENT_STOCK`; quantity never goes negative.
+- [x] Every quantity change creates exactly one movement, and the sum of movements equals the product's quantity.
+- [x] kg accepts 2.25 and rejects 2.255; pcs rejects 1.5; the inline step is 0.5 for kg.
+- [x] Admin receive updates `costPrice`; Staff receive does not; Staff never see `unitCost`.
+- [x] A movement on an archived product returns `PRODUCT_ARCHIVED`.
 - [ ] Alerts are sent once per crossing, not when switched off, and a Telegram failure does not fail the request.
-- [ ] Inline popover rolls back on error and shows a toast.
-- [ ] Seed produces about 180 days of history; for every product the sum of movements equals its quantity; the stock mix covers in, low and out of stock; a second run changes nothing.
-- [ ] `npm run lint`, `npm run typecheck` pass.
+- [x] Inline popover rolls back on error and shows a toast.
+- [x] Seed produces about 180 days of history; for every product the sum of movements equals its quantity; the stock mix covers in, low and out of stock; a second run changes nothing.
+- [x] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 
@@ -76,6 +76,10 @@ Archive and restore (05); dashboard figures (06).
 - Date-time input is a Jalali calendar plus HH:mm. Untouched means now (`occurredAt` is not sent); picking a past day keeps the current time. No lower limit.
 - The optimistic inline update also updates the status badge; the date filter's `to` covers the whole day; the Movements page is fixed newest-first; `value` is rounded to whole Toman; Adjust stock opens on Receive and Ship is disabled at 0 stock; the product filter searches active products only.
 - Type labels: «موجودی اولیه», «ورود», «خروج», «اصلاح»; the modal is «تنظیم موجودی».
+- The cell's − button on a remainder smaller than one step (0.25 kg) opens the popover with that remainder, so it can be taken to zero.
 - The seed passes a service-only `recordedAt` (never accepted from the API) that becomes `createdAt`, so seeded history does not all look backdated. A few rows are left backdated.
 
 ## Contract changes
+
+- `shared/src/schemas/movement.ts` (this feature's file): added `movementCreatorsDto` for `GET /movements/creators`, and `receiveMovementSchemaFor` / `shipMovementSchemaFor` so each Adjust stock form validates with the shared schema plus the unit's precision.
+- `shared/src/schemas/product.ts` (feature 03's file): `initialQuantity` now treats a cleared field as 0 and has a Persian message; before, an empty string was a validation error in English.

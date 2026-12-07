@@ -45,7 +45,7 @@ Initial quantity, Adjust stock, inline +/−, stock history (04); Archive (05).
 - [x] Stock-status filter follows the current threshold from Settings.
 - [x] Staff responses never contain `costPrice`; Staff UI never shows it.
 - [x] Image upload rejects files over 2 MB or of the wrong type; replacing an image deletes the old file.
-- [ ] Unit cannot be changed for a product with movements (verified in 04).
+- [x] Unit cannot be changed for a product with movements (verified in 04).
 - [x] `PATCH` with `quantity` returns 400 `VALIDATION_ERROR`.
 - [x] Seed creates about 60 products with mixed units, suppliers and images; a second run changes nothing; Products page shows them with working filters.
 - [x] `npm run lint`, `npm run typecheck` pass.
