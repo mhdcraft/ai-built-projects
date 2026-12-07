@@ -5,6 +5,7 @@ import { Product, type ProductDoc } from '../modules/products/product.model.js';
 import type { Actor } from '../modules/products/product.service.js';
 import { Supplier } from '../modules/suppliers/supplier.model.js';
 import { User } from '../modules/users/user.model.js';
+import { SEED_ARCHIVED_PRODUCTS } from './data/archive.js';
 import {
   SEED_ADDITION_NOTES,
   SEED_CUSTOMERS,
@@ -64,7 +65,7 @@ interface People {
   supplierIds: readonly string[];
 }
 
-/** One product's 180 days: initial stock, the history, then a movement that lands on `target`. */
+/** One product's 180 days up to `now`: initial stock, history, then a movement that lands on `target`. */
 function planProduct(
   random: SeedRandom,
   product: ProductDoc,
@@ -177,7 +178,13 @@ export const movementsSeeder: Seeder = {
     // Everything is planned first and applied oldest first, so `quantityBefore` and `quantityAfter`
     // follow the timeline.
     const planned = stocked
-      .flatMap((product, i) => planProduct(random, product, targets[i] ?? 'in', people, now))
+      .flatMap((product, i) => {
+        // A product the archive seeder retires stops moving before the day it is archived.
+        const archived = SEED_ARCHIVED_PRODUCTS.find((a) => a.sku === product.sku);
+        if (!archived) return planProduct(random, product, targets[i] ?? 'in', people, now);
+        const target = archived.keepsStock ? 'in' : 'out';
+        return planProduct(random, product, target, people, now - archived.daysAgo * DAY_MS);
+      })
       .sort((a, b) => a.meta.occurredAt.getTime() - b.meta.occurredAt.getTime());
 
     for (const { productId, type, change, meta, actor } of planned) {
