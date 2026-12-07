@@ -66,6 +66,24 @@ When the stock actually moved, and when someone entered it. A movement is **back
 **Archived**:
 A Product or Supplier an Admin has retired. It is never deleted: its history stays, it is left out of lists, selections and current-stock figures, and it still reserves its title, SKU or name. What happened while it was active still counts.
 
+**Current-stock figure**:
+A number about what is in stock right now. It counts only products that are not Archived.
+
+**History figure**:
+A number about what happened over a period. It counts Archived products too.
+
+**Range**:
+The period history figures are shown for: the last 7, 30 or 90 Tehran calendar days, today so far included. The **previous range** is the same number of full days right before it.
+
+**Income**:
+What Ships in a Range sold for, at the selling price each had when recorded.
+
+**Received value**:
+What Receives in a Range cost, at each one's unit cost. Admin only.
+
+**Profit**:
+Income minus the cost of the goods shipped, at the cost price each Ship was recorded with. Admin only.
+
 **Restore**:
 An Admin bringing an Archived Product or Supplier back into use.
 

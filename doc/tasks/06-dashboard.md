@@ -1,6 +1,6 @@
 # 06 — Dashboard
 
-Status: todo · Sub-PRD: [06-dashboard](../prds/06-dashboard.md) · Depends on: 04 (and 05 if merged, for archived exclusion) · Branch: `feat/06-dashboard`
+Status: in progress · Sub-PRD: [06-dashboard](../prds/06-dashboard.md) · Depends on: 04 (and 05 if merged, for archived exclusion) · Branch: `feat/06-dashboard`
 
 ## Goal
 
@@ -53,4 +53,22 @@ New movement types or editing; CSV export (non-goal).
 
 ## Decisions
 
+- **Branch:** `feat/06-dashboard` starts from `feat/05-archive`, because `main` does not have tasks 01–05 yet.
+- **Range:** Tehran calendar days, today so far plus the N−1 days before; the previous range is the N full days before that. Cards and chart then add up. Early in the day the current range is a little shorter than the previous one.
+- **Value chart:** received is priced at `unitCost`, shipped at `unitPrice`, so the chart matches the cards. `received` is therefore left out for Staff in `value` mode.
+- **Units chart:** quantities of pcs, box and kg are added together; the chart says so.
+- **Chart contents:** `receive` and `ship` only.
+- **Time axis:** left to right, oldest first. Category bars grow left to right too.
+- **URL:** both `days` and `metric`.
+- **% change:** (current − previous) ÷ |previous| in whole percent, «—» when previous is 0. Green or red for Income and Profit; neutral for Received value and for 0%.
+- **Zero cost price:** the formulas apply as written, so shipping a product with no cost counts its whole price as profit.
+- **Rounding:** money is rounded per movement or product line and then summed, so totals match the values in Stock Movements.
+- **Restock list:** lowest quantity first, ties by title; rows are display only; separate «View all» links for low and out of stock, because Products filters one status at a time.
+- **Category chart:** categories with stock value above 0, biggest first.
+- **Large seed:** adds bulk data on top of the normal seed; a second run adds nothing.
+- **Slow lists:** this task may add indexes or tune queries of earlier features, without changing behaviour.
+- **Cache:** saving Settings or a category also refreshes the Dashboard queries (small edit in the task 02 hooks).
+
 ## Contract changes
+
+- `movementsChartDto.received` is optional (`shared/src/schemas/dashboard.ts`, this feature's own file): it is Admin-only in `value` mode.
