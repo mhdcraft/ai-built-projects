@@ -10,7 +10,7 @@ import {
 import type { Request, Response } from 'express';
 import { serializeProduct } from '../products/product.serializer.js';
 import { getProduct } from '../products/product.service.js';
-import { serializeMovement, type MovementView } from './movement.serializer.js';
+import { serializeCreator, serializeMovement, type MovementView } from './movement.serializer.js';
 import * as movementService from './movement.service.js';
 
 // requireAuth runs before every movement route, so `req.user` is always set.
@@ -60,5 +60,5 @@ export async function list(req: Request, res: Response) {
 
 export async function creators(_req: Request, res: Response) {
   const users = await movementService.listCreators();
-  res.json(movementCreatorsDto.parse(users.map((u) => ({ _id: u._id.toString(), name: u.name }))));
+  res.json(movementCreatorsDto.parse(users.map(serializeCreator)));
 }

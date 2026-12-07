@@ -1,4 +1,11 @@
-import { movementDto, type MovementDto, type MovementType, type Role, type Unit } from '@inv/shared';
+import {
+  movementDto,
+  type MovementDto,
+  type MovementType,
+  type Role,
+  type Unit,
+  type UserRef,
+} from '@inv/shared';
 import type { Types } from 'mongoose';
 import { decimalToNumber } from '../../lib/decimal.js';
 
@@ -56,4 +63,8 @@ export function serializeMovement(doc: MovementView, role: Role): MovementDto {
     createdBy: { _id: doc.createdBy._id.toString(), name: doc.createdBy.name },
     createdAt: doc.createdAt.toISOString(),
   });
+}
+
+export function serializeCreator(user: { _id: Types.ObjectId; name: string }): UserRef {
+  return { _id: user._id.toString(), name: user.name };
 }

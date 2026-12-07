@@ -5,23 +5,18 @@ import {
   type MovementsQuery,
   type MovementType,
   type ProductMovementsQuery,
-  type Role,
 } from '@inv/shared';
 import type { FilterQuery, Types } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
 import { decimalToNumber, numberToDecimal } from '../../lib/decimal.js';
 import { logger } from '../../lib/logger.js';
 import { Product } from '../products/product.model.js';
+import type { Actor } from '../products/product.service.js';
 import { Supplier } from '../suppliers/supplier.model.js';
 import { User } from '../users/user.model.js';
 import { checkAndNotify } from './alert.service.js';
 import { StockMovement, type MovementDoc } from './movement.model.js';
 import type { MovementView } from './movement.serializer.js';
-
-export interface MovementActor {
-  _id: string;
-  role: Role;
-}
 
 export interface MovementMeta {
   /** Defaults to now. */
@@ -45,7 +40,7 @@ export async function applyMovement(
   type: MovementType,
   change: number,
   meta: MovementMeta,
-  actor: MovementActor,
+  actor: Actor,
 ): Promise<MovementDoc> {
   // An Admin's receive carries the new cost price; the product takes it in the same update.
   const newCost = type === 'receive' && actor.role === 'admin' ? meta.unitCost : undefined;
@@ -139,7 +134,7 @@ async function receiveSupplier(sent: string | undefined, fallback: string | unde
 export async function recordMovement(
   productId: string,
   input: MovementCreateInput,
-  actor: MovementActor,
+  actor: Actor,
 ): Promise<MovementDoc> {
   const product = await Product.findById(productId, { unit: 1, supplier: 1, isArchived: 1 });
   if (!product) throw new AppError('NOT_FOUND');
@@ -174,7 +169,7 @@ export async function getMovement(id: Types.ObjectId): Promise<MovementView> {
   return doc as unknown as MovementView;
 }
 
-async function page(filter: FilterQuery<MovementDoc>, { page, limit }: ProductMovementsQuery) {
+async function findPage(filter: FilterQuery<MovementDoc>, { page, limit }: ProductMovementsQuery) {
   const [docs, total] = await Promise.all([
     StockMovement.find(filter)
       // _id breaks ties so movements with the same time never shuffle between pages.
@@ -192,7 +187,7 @@ async function page(filter: FilterQuery<MovementDoc>, { page, limit }: ProductMo
 /** One product's history. Archived products keep theirs, so they are not refused. */
 export async function listProductMovements(productId: string, query: ProductMovementsQuery) {
   if (!(await Product.exists({ _id: productId }))) throw new AppError('NOT_FOUND');
-  return page({ product: productId }, query);
+  return findPage({ product: productId }, query);
 }
 
 /** The global log. Movements of archived products stay in it. */
@@ -212,7 +207,7 @@ export async function listMovements(query: MovementsQuery) {
   } else if (product) {
     filter.product = product;
   }
-  return page(filter, query);
+  return findPage(filter, query);
 }
 
 export async function listCreators() {

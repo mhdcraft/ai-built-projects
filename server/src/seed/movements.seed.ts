@@ -1,11 +1,8 @@
 import type { MovementType, Unit } from '@inv/shared';
 import { StockMovement } from '../modules/movements/movement.model.js';
-import {
-  applyMovement,
-  type MovementActor,
-  type MovementMeta,
-} from '../modules/movements/movement.service.js';
+import { applyMovement, type MovementMeta } from '../modules/movements/movement.service.js';
 import { Product, type ProductDoc } from '../modules/products/product.model.js';
+import type { Actor } from '../modules/products/product.service.js';
 import { Supplier } from '../modules/suppliers/supplier.model.js';
 import { User } from '../modules/users/user.model.js';
 import {
@@ -34,7 +31,7 @@ interface Planned {
   type: MovementType;
   change: number;
   meta: MovementMeta & { occurredAt: Date };
-  actor: MovementActor;
+  actor: Actor;
 }
 
 // Amounts per unit; kg moves in quarters (12.5, 3.25), the others in whole numbers.
@@ -62,8 +59,8 @@ function shuffled<T>(random: SeedRandom, items: T[]): T[] {
 }
 
 interface People {
-  admin: MovementActor;
-  everyone: readonly MovementActor[];
+  admin: Actor;
+  everyone: readonly Actor[];
   supplierIds: readonly string[];
 }
 
@@ -81,13 +78,7 @@ function planProduct(
   const planned: Planned[] = [];
   let quantity = 0;
 
-  const add = (
-    type: MovementType,
-    change: number,
-    at: number,
-    actor: MovementActor,
-    meta: MovementMeta = {},
-  ) => {
+  const add = (type: MovementType, change: number, at: number, actor: Actor, meta: MovementMeta = {}) => {
     quantity += change;
     // A few rows are entered hours after they happened, to show the backdated marker.
     const backdated = (type === 'receive' || type === 'ship') && random.chance(0.02);
