@@ -24,10 +24,11 @@ const movementSchema = new Schema(
 );
 
 movementSchema.index({ product: 1, occurredAt: -1 });
-movementSchema.index({ type: 1, occurredAt: -1 });
+// `_id` completes the list sort. The money fields let the Dashboard sums be read from the index alone.
+movementSchema.index({ type: 1, occurredAt: -1, _id: -1, change: 1, unitPrice: 1, unitCost: 1 });
 movementSchema.index({ supplier: 1 });
 movementSchema.index({ createdBy: 1 });
-movementSchema.index({ occurredAt: -1 });
+movementSchema.index({ occurredAt: -1, _id: -1 });
 
 export type MovementDoc = HydratedDocument<InferSchemaType<typeof movementSchema>>;
 export const StockMovement = model('StockMovement', movementSchema);

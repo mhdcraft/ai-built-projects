@@ -27,10 +27,29 @@ const movedQuantity = { $abs: { $toDouble: '$change' } };
 // A receive is worth what it cost, a ship what it sold for.
 const tradedPrice = { $cond: [{ $eq: ['$type', 'receive'] }, '$unitCost', '$unitPrice'] };
 
-// `initial` and `adjustment` movements carry no money meaning and are not "received" or "shipped".
-const tradesBetween = (from: Date, to: Date): PipelineStage.Match => ({
-  $match: { type: { $in: ['receive', 'ship'] }, occurredAt: { $gte: from, $lte: to } },
-});
+// One aggregation runs on one core, and converting every quantity is slow over a long period, so the
+// period is read in slices side by side. Rows of different slices can share a group key: add them up.
+const SLICES = 6;
+
+async function aggregateTrades<Row>(from: Date, to: Date, group: PipelineStage.Group): Promise<Row[]> {
+  const step = (to.getTime() - from.getTime()) / SLICES;
+  const boundary = (i: number) => new Date(from.getTime() + Math.round(i * step));
+  const rows = await Promise.all(
+    Array.from({ length: SLICES }, (_, i) =>
+      StockMovement.aggregate<Row>([
+        {
+          $match: {
+            // `initial` and `adjustment` movements carry no money meaning and are not "received" or "shipped".
+            type: { $in: ['receive', 'ship'] },
+            occurredAt: { $gte: boundary(i), ...(i < SLICES - 1 ? { $lt: boundary(i + 1) } : { $lte: to }) },
+          },
+        },
+        group,
+      ]),
+    ),
+  );
+  return rows.flat();
+}
 
 export async function getKpis() {
   const { lowStockThreshold } = await settingsService.get();
@@ -64,26 +83,25 @@ export async function getKpis() {
 
 export async function getMovementSummary(days: DashboardRange) {
   const { previousStart, start, end } = tehranRange(days);
-  const rows = await StockMovement.aggregate<{
+  const rows = await aggregateTrades<{
     _id: { type: TradeType; current: boolean };
     amount: number;
     margin: number;
-  }>([
-    tradesBetween(previousStart, end),
-    {
-      $group: {
-        _id: { type: '$type', current: { $gte: ['$occurredAt', start] } },
-        amount: { $sum: wholeToman({ $multiply: [movedQuantity, tradedPrice] }) },
-        margin: {
-          $sum: wholeToman({ $multiply: [movedQuantity, { $subtract: ['$unitPrice', '$unitCost'] }] }),
-        },
+  }>(previousStart, end, {
+    $group: {
+      _id: { type: '$type', current: { $gte: ['$occurredAt', start] } },
+      amount: { $sum: wholeToman({ $multiply: [movedQuantity, tradedPrice] }) },
+      margin: {
+        $sum: wholeToman({ $multiply: [movedQuantity, { $subtract: ['$unitPrice', '$unitCost'] }] }),
       },
     },
-  ]);
+  });
 
   const total = (type: TradeType, field: 'amount' | 'margin') => {
     const inPeriod = (current: boolean) =>
-      rows.find((row) => row._id.type === type && row._id.current === current)?.[field] ?? 0;
+      rows
+        .filter((row) => row._id.type === type && row._id.current === current)
+        .reduce((sum, row) => sum + row[field], 0);
     return { current: inPeriod(true), previous: inPeriod(false) };
   };
 
@@ -98,23 +116,21 @@ export async function getMovementsChart(days: DashboardRange, metric: ChartMetri
   const { start, end, dates } = tehranRange(days);
   const amount = metric === 'units' ? movedQuantity : wholeToman({ $multiply: [movedQuantity, tradedPrice] });
 
-  const rows = await StockMovement.aggregate<{
-    _id: { date: string; type: TradeType };
-    total: number;
-  }>([
-    tradesBetween(start, end),
-    {
-      $group: {
-        _id: {
-          date: { $dateToString: { date: '$occurredAt', format: '%Y-%m-%d', timezone: BUSINESS_TIME_ZONE } },
-          type: '$type',
-        },
-        total: { $sum: amount },
+  const rows = await aggregateTrades<{ _id: { date: string; type: TradeType }; total: number }>(start, end, {
+    $group: {
+      _id: {
+        date: { $dateToString: { date: '$occurredAt', format: '%Y-%m-%d', timezone: BUSINESS_TIME_ZONE } },
+        type: '$type',
       },
+      total: { $sum: amount },
     },
-  ]);
+  });
 
-  const totals = new Map(rows.map((row) => [`${row._id.date} ${row._id.type}`, row.total]));
+  const totals = new Map<string, number>();
+  for (const { _id, total } of rows) {
+    const key = `${_id.date} ${_id.type}`;
+    totals.set(key, (totals.get(key) ?? 0) + total);
+  }
   // Summed kg quantities pick up float noise; quantities carry at most 2 decimals.
   const dayTotal = (date: string, type: TradeType) => Number((totals.get(`${date} ${type}`) ?? 0).toFixed(2));
 
