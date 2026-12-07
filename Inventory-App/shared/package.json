@@ -1,0 +1,22 @@
+{
+  "name": "@inv/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API contract shared by client and server: enums, error codes and Zod schemas (TypeScript source, no build step)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./errors": "./src/errors.ts",
+    "./enums": "./src/enums.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

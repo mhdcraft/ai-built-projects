@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/vazirmatn';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens. «Kardex»: the warehouse stock card is the base (cool paper, ledger bands, a running
+ * balance), rack labels carry stock status, and large money figures weight their leading digits.
+ * Colour has one meaning each: success = in stock / received, info = shipped, warning = low,
+ * danger = out / destructive, adjust = corrections. `marker` (floor-tape yellow) only means
+ * «needs attention» and is only ever a fill.
+ */
+@theme inline {
+  --font-sans: 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xs: 0.1875rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+
+  /* Flat surfaces are separated by borders; only things that float cast a shadow. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 4px 14px -4px var(--shadow-color);
+  --shadow-lg: 0 16px 40px -12px var(--shadow-color);
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-band: var(--band);
+  --color-destructive: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-adjust: var(--adjust);
+  --color-marker: var(--marker);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-received: var(--chart-received);
+  --color-chart-shipped: var(--chart-shipped);
+  --color-chart-value: var(--chart-value);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-marker: var(--sidebar-marker);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --shadow-color: rgb(22 35 47 / 0.22);
+
+  --background: #f2f5f6;
+  --foreground: #16232f;
+  --card: #ffffff;
+  --card-foreground: #16232f;
+  --popover: #ffffff;
+  --popover-foreground: #16232f;
+  --primary: #1c3a5e;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ecef;
+  --secondary-foreground: #16232f;
+  --muted: #e9eef1;
+  --muted-foreground: #4c5b67;
+  --accent: #edf2f4;
+  --accent-foreground: #16232f;
+  --band: #f7f9fa;
+  --border: #d6dee3;
+  --input: #7f8e9a;
+  --ring: #1f66a6;
+
+  --success: #146b48;
+  --warning: #7d5100;
+  --danger: #b3261e;
+  --info: #1c5f9c;
+  --adjust: #65558a;
+  --marker: #f2b705;
+
+  --chart-received: #17744f;
+  --chart-shipped: #2f78c4;
+  --chart-value: #0e7c7b;
+
+  --sidebar: #152a41;
+  --sidebar-foreground: #eef4f8;
+  --sidebar-muted: #a9bccd;
+  --sidebar-accent: #223c59;
+  --sidebar-border: #2a4260;
+  --sidebar-marker: #4fd1cc;
+}
+
+.dark {
+  color-scheme: dark;
+  --shadow-color: rgb(0 0 0 / 0.55);
+
+  --background: #0f171f;
+  --foreground: #e4ebf0;
+  --card: #17222c;
+  --card-foreground: #e4ebf0;
+  --popover: #1b2833;
+  --popover-foreground: #e4ebf0;
+  --primary: #8fb8e8;
+  --primary-foreground: #0d1a28;
+  --secondary: #22303d;
+  --secondary-foreground: #e4ebf0;
+  --muted: #22303d;
+  --muted-foreground: #a3b3c0;
+  --accent: #1f2d39;
+  --accent-foreground: #e4ebf0;
+  --band: #1b2833;
+  --border: #2c3b48;
+  --input: #647888;
+  --ring: #8fb8e8;
+
+  --success: #5cc79a;
+  --warning: #e3ae4b;
+  --danger: #f28b82;
+  --info: #7ab8ec;
+  --adjust: #b6a5de;
+
+  --chart-received: #199e70;
+  --chart-shipped: #3987e5;
+  --chart-value: #2a9d99;
+
+  --sidebar: #0a1118;
+  --sidebar-foreground: #e4ebf0;
+  --sidebar-muted: #93a5b5;
+  --sidebar-accent: #182632;
+  --sidebar-border: #1f2d39;
+  --sidebar-marker: #4fd1cc;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  /* Tailwind v4 preflight resets buttons to the default cursor; restore the
+     pointer for every actionable control (disabled ones keep the default). */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  [role='menuitem'],
+  [role='option'],
+  [role='checkbox'],
+  [role='switch'],
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Floor tape: the mark for «needs attention». */
+@utility bg-hazard {
+  background-image: repeating-linear-gradient(45deg, var(--marker) 0 4px, #16232f 4px 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Recharts 3 draws tick labels outside the group the shadcn chart styles, leaving them a fixed grey. */
+.recharts-cartesian-axis-tick-value {
+  fill: var(--muted-foreground);
+}
