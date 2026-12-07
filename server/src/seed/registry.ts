@@ -1,6 +1,7 @@
 import type { Logger } from 'pino';
 import type { SeedRandom } from './random.js';
 import { catalogSeeder } from './catalog.seed.js';
+import { movementsSeeder } from './movements.seed.js';
 import { productsSeeder } from './products.seed.js';
 import { usersSeeder } from './users.seed.js';
 
@@ -22,4 +23,4 @@ export interface Seeder {
  * Seeders in dependency order: users → catalog → products → movements → archive.
  * Each feature task appends its own `src/seed/<feature>.seed.ts` here.
  */
-export const seeders: Seeder[] = [usersSeeder, catalogSeeder, productsSeeder];
+export const seeders: Seeder[] = [usersSeeder, catalogSeeder, productsSeeder, movementsSeeder];
