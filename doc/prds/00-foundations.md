@@ -72,7 +72,7 @@ inventory-manager/
 - **Pagination:** server-side for every table. Default page size 10 (options 10, 20, 50). Search, filters and sort run in the API and are mirrored in the URL query string.
 - **Search:** case-insensitive and partial, with a 300 ms debounce.
 - **Feedback:** toasts for success and errors, skeletons while loading, an empty state with a call to action.
-- **Archived items:** hidden everywhere except the Archived page, including dropdowns, Dashboard figures and Stock Movements filters.
+- **Archived items:** hidden from every list except the Archived page, including dropdowns, Stock Movements filters and current-stock figures on the Dashboard. History (movement rows, income, received value, profit, movements chart, recent movements) still includes them.
 
 **Stock status** is derived from quantity and the low-stock threshold `T` (Settings, default 5). It is computed, never stored.
 

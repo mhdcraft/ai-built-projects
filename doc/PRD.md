@@ -124,7 +124,7 @@ These rules apply to every page.
 - **Pagination:** server-side for every table. The default page size is 10, with options 10, 20 and 50. Search, filters and sort run in the API and are kept in the URL query string so a filtered view can be shared or reloaded.
 - **Search:** case-insensitive and partial, with a 300 ms debounce.
 - **Feedback:** toast messages for success and errors, a skeleton while loading, and an empty state with a call to action.
-- **Archived items:** hidden from every page except Archived, including dropdowns, the Dashboard and the Stock Movements filters.
+- **Archived items:** hidden from every list except the Archived page, including dropdowns, the Stock Movements filters and current-stock figures on the Dashboard. History (movement rows, income, received value, profit, movements chart, recent movements) still includes them.
 
 **Stock status**
 
@@ -366,7 +366,7 @@ Quantity is a cached total: it changes only through the movement service, and it
 
 - Products and suppliers can be archived; categories cannot. Archiving sets `isArchived`, `archivedAt` and `archivedBy`; restoring clears them. Nothing is ever hard-deleted.
 - A product with stock above 0 can be archived; the confirm dialog warns «This product still has N units in stock».
-- Archived products are excluded from Products, Dashboard figures, category and supplier product counts and selection lists. They keep their quantity and history.
+- Archived products are excluded from Products, current-stock Dashboard figures, category and supplier product counts and selection lists. They keep their quantity and history, and their past movements still count in income, received value and profit.
 - An archived supplier stays linked to its products and past movements but cannot be picked for new receives or as a default supplier.
 
 **Uniqueness**

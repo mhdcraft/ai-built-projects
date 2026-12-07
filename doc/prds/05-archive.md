@@ -9,7 +9,7 @@ Archive and restore for products and suppliers, and the Archived page. Nothing i
 - Only Admins archive and restore. Staff can open the Archived page read-only.
 - Archiving sets `isArchived: true`, `archivedAt` and `archivedBy`; restoring clears them.
 - A product with stock above 0 can be archived; the confirm dialog warns «This product still has N units in stock» (N formatted with unit).
-- Archived products keep their quantity, image and history. They are excluded from Products, Dashboard figures, category and supplier product counts, and every selection list. Their movements stay in the Stock Movements log with an «Archived» tag.
+- Archived products keep their quantity, image and history. They are excluded from Products, current-stock Dashboard figures, category and supplier product counts, and every selection list. Their past movements still count in the Dashboard history figures (sub-PRD 06). Their movements stay in the Stock Movements log with an «Archived» tag.
 - Stock cannot change while a product is archived (`PRODUCT_ARCHIVED`, enforced in `applyMovement`).
 - An archived supplier stays linked to its products and past movements, but cannot be picked for a new receive or as a default supplier (`SUPPLIER_ARCHIVED`) and cannot be edited.
 - Archived products and suppliers still reserve their title, SKU and name, so restoring never creates a duplicate.
@@ -49,6 +49,6 @@ Declare the `/archived` routes before `/:id` in Express.
 ## Acceptance
 
 - [ ] Staff see the Archived page with no Restore buttons, and get 403 if they call archive or restore.
-- [ ] An archived product disappears from Products, counts, selects and the Dashboard, and reappears after restore.
+- [ ] An archived product disappears from Products, counts, selects and the Dashboard's current-stock figures, and reappears after restore.
 - [ ] Stock history of an archived product still opens.
 - [ ] An archived supplier cannot be chosen on Receive or as a default supplier.

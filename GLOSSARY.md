@@ -63,5 +63,11 @@ A signed correction to the count, up or down. It carries no money meaning. Not t
 **Occurred at / Recorded at**:
 When the stock actually moved, and when someone entered it. A movement is **backdated** when it occurred well before it was recorded.
 
+**Archived**:
+A Product or Supplier an Admin has retired. It is never deleted: its history stays, it is left out of lists, selections and current-stock figures, and it still reserves its title, SKU or name. What happened while it was active still counts.
+
+**Restore**:
+An Admin bringing an Archived Product or Supplier back into use.
+
 **Session**:
 A logged-in User's period of access, kept alive without asking for the password again until they log out, are blocked, or stay away too long.

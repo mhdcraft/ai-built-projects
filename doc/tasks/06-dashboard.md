@@ -45,7 +45,7 @@ New movement types or editing; CSV export (non-goal).
 
 - [ ] Figures match hand-calculated values on a hand-checked data set for 7, 30 and 90 days.
 - [ ] Staff responses contain no `stockValueAtCost`, `receivedValue` or `profit`, and Staff see no such cards.
-- [ ] Archived products are excluded from every figure.
+- [ ] Archived products are excluded from every current-stock figure and still counted in the history figures.
 - [ ] The chart has one point per day with no gaps.
 - [ ] With the normal seed, every dashboard block shows data and % changes for all three ranges.
 - [ ] With `--size=large`, list and dashboard endpoints respond in under 300 ms.

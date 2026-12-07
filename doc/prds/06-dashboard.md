@@ -6,7 +6,8 @@ KPI cards, movement value cards (income, received value, profit), charts, the re
 
 ## Rules
 
-- Every figure counts **active** products only, and movements by `occurredAt`.
+- **Current-stock** figures (total products, stock value, stock value at cost, low and out of stock, value by category, restock list) count **active** products only.
+- **History** figures (income, received value, profit, movements chart, recent movements) include archived products: archiving never changes past totals. Movements are counted by `occurredAt`.
 - A **range selector** (7, 30 default, or 90 days, kept in the URL) controls the movement value cards and the movements chart. Ranges end now; the "previous range" is the same length right before it.
 - Cards show a % change vs the previous range. If the previous value is 0, show «—» instead of a percentage.
 - Admin-only figures (stock value at cost, received value, profit) are left out of Staff responses and not rendered for Staff.
@@ -60,5 +61,5 @@ Recent movements reuse `GET /movements?limit=10`.
 
 - [ ] Figures match hand-calculated values on a hand-checked data set for 7, 30 and 90 days.
 - [ ] Staff responses contain no `stockValueAtCost`, `receivedValue` or `profit`, and Staff see no such cards.
-- [ ] Archived products are excluded from every figure.
+- [ ] Archived products are excluded from every current-stock figure and still counted in the history figures.
 - [ ] The chart has one point per day with no gaps.

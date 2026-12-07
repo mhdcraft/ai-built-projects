@@ -28,7 +28,7 @@ Admins archive and restore products and suppliers; everyone can view the Archive
 
 `archive.seed.ts`, through the archive services, `archivedBy` set to a seeded Admin:
 
-- **About 5 products** archived at different dates: 2 with stock still above 0 (to show the warning case on restore and archive), the rest at 0. They keep their movement history, so the Stock Movements page shows the «Archived» tag.
+- **About 5 products** archived at different dates: 2 with stock still above 0 (the archive warning case), the rest at 0. They keep their movement history, so the Stock Movements page shows the «Archived» tag.
 - **2 suppliers** archived: one still set as default supplier on a product (shows the «Archived» tag), one with past receives.
 - Idempotent: archiving an archived item is a no-op.
 
@@ -39,12 +39,21 @@ Category archiving (not allowed); hard delete (never).
 ## Acceptance
 
 - [ ] Staff see the Archived page with no Restore buttons, and get 403 if they call archive or restore.
-- [ ] An archived product disappears from Products, counts, selects and the Dashboard, and reappears after restore.
+- [ ] An archived product disappears from Products, counts, selects and the Dashboard's current-stock figures, and reappears after restore.
 - [ ] Stock history of an archived product still opens.
 - [ ] An archived supplier cannot be chosen on Receive or as a default supplier.
 - [ ] Seed archives about 5 products and 2 suppliers; the Archived page shows both tabs filled; a second run changes nothing.
 - [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
+
+- Branched from `feat/04-stock-movements`: tasks 01–04 are not yet merged into `main`.
+- Archiving does not rewrite history: current-stock figures exclude archived products, history figures (income, received value, profit, movements chart, recent movements) include them. PRD 00, 05, 06 and the full PRD are amended.
+- The supplier archive dialog warns how many active products use it as their default. Archiving is still allowed.
+- A duplicate title, SKU or name that belongs to an archived item says so in the field message, with the same error code.
+- Restore is a plain confirm with no stock warning.
+- The «Archived» tag on a supplier shows on products only, not on movement rows.
+- The Suppliers tab of the Archived page has no search.
+- The seed backdates product archives and ends those products’ movement history before the archive date, which needs a change in the 04 movements seeder. Suppliers are archived as of the seed run.
 
 ## Contract changes
