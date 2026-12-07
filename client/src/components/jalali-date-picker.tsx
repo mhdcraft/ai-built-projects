@@ -42,7 +42,7 @@ export function JalaliDatePicker({
             id={id}
             variant="outline"
             disabled={disabled}
-            className={cn('flex-1 justify-start font-normal', !value && 'text-muted-foreground')}
+            className={cn('flex-1 justify-start border-input font-normal', !value && 'text-muted-foreground')}
           >
             <CalendarIcon aria-hidden />
             {value ? formatJalali(value, { withTime: false }) : placeholder}

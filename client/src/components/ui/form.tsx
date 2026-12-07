@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { toPersianDigits } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Label as LabelPrimitive } from "radix-ui"
 import { Slot } from "radix-ui"
@@ -137,7 +138,8 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
 
 function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message ?? "") : props.children
+  // Some shared schema messages carry Latin digits; the screen speaks Persian ones.
+  const body = error ? toPersianDigits(String(error?.message ?? "")) : props.children
 
   if (!body) {
     return null

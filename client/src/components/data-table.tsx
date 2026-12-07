@@ -1,13 +1,46 @@
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table';
-import { PAGE_SIZES, type SortOrder } from '@inv/shared';
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import type { SortOrder } from '@inv/shared';
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Rows3Icon, Rows4Icon } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { formatNumber } from '@/lib/format';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useDensity } from '@/lib/preferences';
 import { sortToState, stateToSort } from '@/lib/table-sort';
+import { cn } from '@/lib/utils';
+
+// Wide tables scroll sideways with the row's name and its actions held in place. The actions column is
+// found by its id; the name column asks with `meta: { pinned: true }`.
+function pinClass(columnId: string, meta: unknown): string | undefined {
+  if (columnId === 'actions') return 'sm:sticky sm:end-0 sm:border-s';
+  if ((meta as { pinned?: boolean } | undefined)?.pinned)
+    return 'sticky start-0 max-w-44 truncate md:max-w-72';
+  return undefined;
+}
+
+function DensityToggle() {
+  const [density, setDensity] = useDensity();
+  return (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      spacing={1}
+      aria-label="تراکم جدول"
+      value={density}
+      onValueChange={(value) => (value === 'compact' || value === 'comfortable') && setDensity(value)}
+    >
+      <ToggleGroupItem value="comfortable" aria-label="ردیف‌های راحت" title="ردیف‌های راحت">
+        <Rows3Icon />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="compact" aria-label="ردیف‌های فشرده" title="ردیف‌های فشرده">
+        <Rows4Icon />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
 
 export interface DataTableProps<T> {
   columns: ColumnDef<T, unknown>[];
@@ -50,6 +83,7 @@ export function DataTable<T>({
   emptyState,
   onRowClick,
 }: DataTableProps<T>) {
+  const [density] = useDensity();
   const sorting = sortToState(sort, order);
   // TanStack only treats a column as sortable when it has an accessor; our columns are id-only because
   // the server does the sorting, so give each sortable column a no-op accessor.
@@ -89,19 +123,21 @@ export function DataTable<T>({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-md border">
-        <Table>
-          <TableHeader>
+      {/* The table scrolls inside its own frame, so the header stays put on long pages. */}
+      <div className="overflow-hidden rounded-lg border bg-card" data-density={density}>
+        <Table containerClassName="max-h-[max(28rem,calc(100svh-20.5rem))] overflow-auto">
+          <TableHeader className="sticky top-0 z-10 bg-band shadow-[0_1px_0_var(--border)]">
             {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id}>
+              <TableRow key={group.id} className="border-0 hover:bg-transparent">
                 {group.headers.map((header) => {
                   const sorted = header.column.getIsSorted();
                   const SortIcon =
                     sorted === 'asc' ? ArrowUpIcon : sorted === 'desc' ? ArrowDownIcon : ArrowUpDownIcon;
+                  const pin = pinClass(header.column.id, header.column.columnDef.meta);
                   return (
                     <TableHead
                       key={header.id}
-                      className="text-start whitespace-nowrap"
+                      className={cn(pin, pin && 'z-10 bg-band')}
                       aria-sort={
                         sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
                       }
@@ -110,11 +146,11 @@ export function DataTable<T>({
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="-ms-2"
+                          className={cn('-ms-2 h-7 px-2 text-xs font-semibold', sorted && 'text-foreground')}
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
-                          <SortIcon className="size-3.5" aria-hidden />
+                          <SortIcon className={cn('size-3.5', !sorted && 'opacity-50')} aria-hidden />
                         </Button>
                       ) : (
                         flexRender(header.column.columnDef.header, header.getContext())
@@ -138,20 +174,46 @@ export function DataTable<T>({
               ))}
             {isEmpty && (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={columns.length}>{emptyState}</TableCell>
+                <TableCell colSpan={columns.length} className="p-0">
+                  {/* Stays in view when the columns are wider than the screen. */}
+                  <div className="sticky start-0 w-[min(100%,100vw-2rem)] md:w-full">{emptyState}</div>
+                </TableCell>
               </TableRow>
             )}
             {table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
-                className={onRowClick ? 'cursor-pointer' : undefined}
+                className={cn(
+                  onRowClick &&
+                    'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                )}
+                tabIndex={onRowClick ? 0 : undefined}
                 onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                onKeyDown={
+                  onRowClick
+                    ? (event) => {
+                        // A key pressed on a button inside the row belongs to that button.
+                        if (event.key === 'Enter' && event.target === event.currentTarget)
+                          onRowClick(row.original);
+                      }
+                    : undefined
+                }
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id} className="whitespace-nowrap">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
+                {row.getVisibleCells().map((cell) => {
+                  const pin = pinClass(cell.column.id, cell.column.columnDef.meta);
+                  return (
+                    <TableCell
+                      key={cell.id}
+                      className={cn(
+                        density === 'compact' ? 'py-1' : 'py-2.5',
+                        pin,
+                        pin && 'bg-card group-hover/row:bg-accent',
+                      )}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
             ))}
           </TableBody>
@@ -159,47 +221,16 @@ export function DataTable<T>({
       </div>
 
       {!isEmpty && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <span>تعداد در صفحه</span>
-            <Select value={String(limit)} onValueChange={(v) => onLimitChange(Number(v))}>
-              <SelectTrigger size="sm" className="w-20" aria-label="تعداد در صفحه">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PAGE_SIZES.map((size) => (
-                  <SelectItem key={size} value={String(size)}>
-                    {formatNumber(size)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <span>از {formatNumber(total)} مورد</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="صفحه قبل"
-              disabled={page <= 1}
-              onClick={() => onPageChange(page - 1)}
-            >
-              <ChevronRightIcon />
-            </Button>
-            <span className="tabular-nums">
-              صفحه {formatNumber(page)} از {formatNumber(Math.max(totalPages, 1))}
-            </span>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label="صفحه بعد"
-              disabled={page >= totalPages}
-              onClick={() => onPageChange(page + 1)}
-            >
-              <ChevronLeftIcon />
-            </Button>
-          </div>
-        </div>
+        <Pagination
+          page={page}
+          limit={limit}
+          total={total}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+          onLimitChange={onLimitChange}
+        >
+          <DensityToggle />
+        </Pagination>
       )}
     </div>
   );
