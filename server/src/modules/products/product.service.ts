@@ -9,7 +9,7 @@ import {
 } from '@inv/shared';
 import { Types, type FilterQuery } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
-import { throwWithArchivedHint } from '../../lib/archived-duplicate.js';
+import { rethrowWithArchivedHint, UNIQUE_COLLATION } from '../../lib/archived-duplicate.js';
 import { findProductIdsWithMovements } from '../../lib/has-movements.js';
 import { logger } from '../../lib/logger.js';
 import { quantityFilterFor } from '../../lib/stock-status.js';
@@ -166,9 +166,9 @@ async function assertSupplierActive(id: string) {
 
 const SKU_PREFIX = 'PRD-';
 
-const hintArchivedProduct = (error: unknown, values: { title?: string; sku?: string }) =>
-  throwWithArchivedHint(error, values, (filter) =>
-    Product.exists({ ...filter, isArchived: true }).collation({ locale: 'en', strength: 2 }),
+const rethrowProductClash = (error: unknown, values: { title?: string; sku?: string }) =>
+  rethrowWithArchivedHint(error, values, (filter) =>
+    Product.exists({ ...filter, isArchived: true }).collation(UNIQUE_COLLATION),
   );
 
 /** The next free `PRD-NNNNNN`: highest numeric suffix + 1, counting archived products too. */
@@ -204,7 +204,7 @@ export async function createProduct(
   } catch (error) {
     // Nothing references the file yet (a duplicate title or SKU, for example): do not leave it behind.
     if (imageUrl) await removeImage(_id.toString());
-    await hintArchivedProduct(error, input);
+    await rethrowProductClash(error, input);
   }
   if (input.initialQuantity > 0) await recordInitialStock(_id.toString(), input.initialQuantity, actor);
   return getProduct(_id.toString());
@@ -279,7 +279,7 @@ export async function updateProduct(
   if (input.costPrice !== undefined && actor.role === 'admin') doc.costPrice = input.costPrice;
 
   // A duplicate title or SKU surfaces as Mongo error 11000, which the error handler maps to a 409.
-  await doc.save().catch((error: unknown) => hintArchivedProduct(error, input));
+  await doc.save().catch((error: unknown) => rethrowProductClash(error, input));
   // After the save, so a refused edit never replaces the image.
   if (processed) await attachImage(doc, processed);
   return getProduct(id);

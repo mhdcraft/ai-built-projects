@@ -9,7 +9,9 @@ import {
 import type { Types } from 'mongoose';
 import type { SupplierDoc } from './supplier.model.js';
 
-export function serializeSupplier(doc: SupplierDoc, productCount: number): SupplierDto {
+type SupplierView = Omit<SupplierDoc, 'archivedAt' | 'archivedBy'>;
+
+export function serializeSupplier(doc: SupplierView, productCount: number): SupplierDto {
   return supplierDto.parse({
     _id: doc._id.toString(),
     name: doc.name,
@@ -30,7 +32,7 @@ export function serializeSupplierOption(doc: Pick<SupplierDoc, '_id' | 'name'>):
 }
 
 /** A supplier from the Archived list, with who archived it populated. */
-export type ArchivedSupplierView = Omit<SupplierDoc, 'archivedAt' | 'archivedBy'> & {
+export type ArchivedSupplierView = SupplierView & {
   archivedAt: Date;
   archivedBy: { _id: Types.ObjectId; name: string };
 };
@@ -40,7 +42,7 @@ export function serializeArchivedSupplier(
   productCount: number,
 ): ArchivedSupplierDto {
   return archivedSupplierDto.parse({
-    ...serializeSupplier(doc as unknown as SupplierDoc, productCount),
+    ...serializeSupplier(doc, productCount),
     archivedAt: doc.archivedAt.toISOString(),
     archivedBy: { _id: doc.archivedBy._id.toString(), name: doc.archivedBy.name },
   });

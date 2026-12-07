@@ -10,11 +10,14 @@ const HINTS = {
 
 type UniqueField = keyof typeof HINTS;
 
+/** The collation of the unique indexes: a clash ignores letter case. */
+export const UNIQUE_COLLATION = { locale: 'en', strength: 2 } as const;
+
 /**
  * Archived items still reserve their title, SKU and name but show in no active list, so a clash with
  * one says where it is. Always throws: the hint, or else the original error.
  */
-export async function throwWithArchivedHint(
+export async function rethrowWithArchivedHint(
   error: unknown,
   values: Partial<Record<UniqueField, string>>,
   isArchivedValue: (filter: Partial<Record<UniqueField, string>>) => PromiseLike<unknown>,

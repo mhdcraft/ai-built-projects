@@ -1,3 +1,4 @@
+import { StockMovement } from '../modules/movements/movement.model.js';
 import { Product } from '../modules/products/product.model.js';
 import { archiveProduct } from '../modules/products/product.service.js';
 import { Supplier } from '../modules/suppliers/supplier.model.js';
@@ -19,7 +20,11 @@ export const archiveSeeder: Seeder = {
     for (const { sku, daysAgo } of SEED_ARCHIVED_PRODUCTS) {
       const product = await Product.findOne({ sku }, { _id: 1 });
       if (!product) throw new Error(`Seed products first: "${sku}" is missing.`);
-      await archiveProduct(product._id.toString(), actor, new Date(Date.now() - daysAgo * DAY_MS));
+      const backdated = new Date(Date.now() - daysAgo * DAY_MS);
+      // A database seeded before this seeder existed has movements up to today: never date the
+      // archive before the product's last one.
+      const movedSince = await StockMovement.exists({ product: product._id, occurredAt: { $gt: backdated } });
+      await archiveProduct(product._id.toString(), actor, movedSince ? new Date() : backdated);
     }
     for (const name of SEED_ARCHIVED_SUPPLIERS) {
       const supplier = await Supplier.findOne({ name }, { _id: 1 });

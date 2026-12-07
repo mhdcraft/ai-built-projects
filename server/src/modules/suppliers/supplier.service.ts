@@ -8,7 +8,7 @@ import {
 } from '@inv/shared';
 import type { FilterQuery } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
-import { throwWithArchivedHint } from '../../lib/archived-duplicate.js';
+import { rethrowWithArchivedHint, UNIQUE_COLLATION } from '../../lib/archived-duplicate.js';
 import { countActiveProductsBy } from '../../lib/product-counts.js';
 import { Supplier, type SupplierDoc } from './supplier.model.js';
 import type { ArchivedSupplierView } from './supplier.serializer.js';
@@ -57,15 +57,15 @@ async function withCount(doc: SupplierDoc) {
   return item;
 }
 
-const hintArchivedSupplier = (error: unknown, values: { name?: string }) =>
-  throwWithArchivedHint(error, values, (filter) =>
-    Supplier.exists({ ...filter, isArchived: true }).collation({ locale: 'en', strength: 2 }),
+const rethrowSupplierClash = (error: unknown, values: { name?: string }) =>
+  rethrowWithArchivedHint(error, values, (filter) =>
+    Supplier.exists({ ...filter, isArchived: true }).collation(UNIQUE_COLLATION),
   );
 
 // A duplicate name surfaces as Mongo error 11000, which the error handler maps to DUPLICATE_NAME.
 export async function createSupplier(actorId: string, input: SupplierCreateInput) {
   const doc = await Supplier.create({ ...input, createdBy: actorId }).catch((error: unknown) =>
-    hintArchivedSupplier(error, input),
+    rethrowSupplierClash(error, input),
   );
   return withCount(doc);
 }
@@ -75,7 +75,7 @@ export async function updateSupplier(id: string, input: SupplierUpdateInput) {
   if (!doc) throw new AppError('NOT_FOUND');
   if (doc.isArchived) throw new AppError('SUPPLIER_ARCHIVED');
   doc.set(input);
-  await doc.save().catch((error: unknown) => hintArchivedSupplier(error, input));
+  await doc.save().catch((error: unknown) => rethrowSupplierClash(error, input));
   return withCount(doc);
 }
 
