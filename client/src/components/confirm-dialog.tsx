@@ -9,7 +9,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { buttonVariants } from '@/components/ui/button';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -52,7 +51,7 @@ export function ConfirmDialog({
           <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             disabled={pending}
-            className={destructive ? buttonVariants({ variant: 'destructive' }) : undefined}
+            variant={destructive ? 'destructive' : 'default'}
             onClick={(event) => {
               // Keep the dialog open while the action runs; the caller closes it on success.
               event.preventDefault();
