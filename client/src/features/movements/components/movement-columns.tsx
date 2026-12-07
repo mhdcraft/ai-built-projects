@@ -1,10 +1,9 @@
 import { UNIT_LABELS_FA, type MovementDto } from '@inv/shared';
 import type { ColumnDef } from '@tanstack/react-table';
 import { MoneyText } from '@/components/money-text';
-import { ToneBadge } from '@/components/tone-badge';
 import { Badge } from '@/components/ui/badge';
-import { MOVEMENT_TYPE_LABELS_FA, MOVEMENT_TYPE_TONES } from '../labels';
 import { MovementDate } from './movement-date';
+import { MovementTypeBadge } from './movement-type-badge';
 import { SignedQuantity, Transition } from './stock-change';
 
 type Column = ColumnDef<MovementDto, unknown>;
@@ -18,6 +17,7 @@ const date: Column = {
 const product: Column = {
   id: 'product',
   header: 'کالا',
+  meta: { pinned: true },
   cell: ({ row }) => (
     <span className="inline-flex items-center gap-2 font-medium">
       {row.original.product.title}
@@ -35,18 +35,14 @@ const category: Column = {
 const type: Column = {
   id: 'type',
   header: 'نوع',
-  cell: ({ row }) => (
-    <ToneBadge tone={MOVEMENT_TYPE_TONES[row.original.type]}>
-      {MOVEMENT_TYPE_LABELS_FA[row.original.type]}
-    </ToneBadge>
-  ),
+  cell: ({ row }) => <MovementTypeBadge type={row.original.type} />,
 };
 
 const change: Column = {
   id: 'change',
   header: 'تغییر',
   cell: ({ row }) => (
-    <span className="whitespace-nowrap">
+    <span className="font-bold whitespace-nowrap">
       <SignedQuantity value={row.original.change} unit={row.original.product.unit} />{' '}
       {UNIT_LABELS_FA[row.original.product.unit]}
     </span>

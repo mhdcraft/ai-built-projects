@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
+import { FilterBar } from '@/components/filter-bar';
 import { FilterSelect } from '@/components/filter-select';
 import { JalaliDatePicker } from '@/components/jalali-date-picker';
 import { PageHeader } from '@/components/page-header';
@@ -70,7 +71,7 @@ export function MovementsPage() {
     <>
       <PageHeader title="گردش موجودی" description="همه ورودها، خروج‌ها و اصلاحات" />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <FilterBar onClear={hasFilters ? () => setParams(NO_FILTERS) : undefined}>
         <ToggleGroup
           type="multiple"
           variant="outline"
@@ -125,7 +126,7 @@ export function MovementsPage() {
           maxDate={new Date()}
           clearable
         />
-      </div>
+      </FilterBar>
 
       {movements.isError && !movements.data ? (
         <EmptyState

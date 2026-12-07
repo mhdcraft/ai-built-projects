@@ -11,6 +11,6 @@ export const MOVEMENT_TYPE_LABELS_FA: Record<MovementType, string> = {
 export const MOVEMENT_TYPE_TONES: Record<MovementType, BadgeTone> = {
   initial: 'neutral',
   receive: 'success',
-  ship: 'warning',
-  adjustment: 'neutral',
+  ship: 'info',
+  adjustment: 'adjust',
 };

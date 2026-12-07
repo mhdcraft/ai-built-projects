@@ -73,7 +73,7 @@ export function QuantityCell({ product }: { product: ProductDto }) {
           >
             <MinusIcon />
           </Button>
-          <QuantityText value={quantity} unit={unit} className="min-w-16 text-center" />
+          <QuantityText value={quantity} unit={unit} className="min-w-20 text-center font-bold" />
           <Button
             variant="outline"
             size="icon-xs"

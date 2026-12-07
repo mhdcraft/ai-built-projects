@@ -47,7 +47,7 @@ export function ProductFilter({ value, onChange }: ProductFilterProps) {
           role="combobox"
           aria-expanded={open}
           aria-label="فیلتر کالا"
-          className="w-full justify-between font-normal sm:w-56"
+          className="w-full justify-between border-input font-normal sm:w-56"
         >
           <span className="truncate">{value ? (selected.data?.title ?? '…') : 'همه کالاها'}</span>
           <ChevronsUpDownIcon className="size-4 shrink-0 opacity-50" aria-hidden />

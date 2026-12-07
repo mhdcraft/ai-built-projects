@@ -8,9 +8,11 @@ import {
   type receiveMovementSchema,
   type shipMovementSchema,
 } from '@inv/shared';
+import { ArrowDownToLineIcon, ArrowUpFromLineIcon } from 'lucide-react';
 import { useForm, useWatch, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
+import { NumberInput } from '@/components/number-input';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -46,7 +48,10 @@ function amountOf(value: unknown): number {
 /** «current → result», updated while typing. */
 function Preview({ product, change }: { product: ProductDto; change: number }) {
   return (
-    <p className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm" aria-live="polite">
+    <p
+      className="flex items-center gap-2 rounded-md border border-s-4 border-s-primary bg-band px-3 py-2.5 text-base"
+      aria-live="polite"
+    >
       <span className="text-muted-foreground">موجودی:</span>
       <Transition
         from={product.quantity}
@@ -175,7 +180,7 @@ function ReceiveForm({ product, onClose }: FormProps) {
             <FormItem>
               <FormLabel>مقدار ({UNIT_LABELS_FA[product.unit]})</FormLabel>
               <FormControl>
-                <Input dir="ltr" inputMode="decimal" {...field} value={String(field.value ?? '')} />
+                <NumberInput inputMode="decimal" autoFocus {...field} value={String(field.value ?? '')} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -211,7 +216,7 @@ function ReceiveForm({ product, onClose }: FormProps) {
               <FormItem>
                 <FormLabel>قیمت خرید واحد (تومان)</FormLabel>
                 <FormControl>
-                  <Input dir="ltr" inputMode="numeric" {...field} value={String(field.value ?? '')} />
+                  <NumberInput inputMode="numeric" {...field} value={String(field.value ?? '')} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -263,7 +268,7 @@ function ShipForm({ product, onClose }: FormProps) {
             <FormItem>
               <FormLabel>مقدار ({UNIT_LABELS_FA[product.unit]})</FormLabel>
               <FormControl>
-                <Input dir="ltr" inputMode="decimal" {...field} value={String(field.value ?? '')} />
+                <NumberInput inputMode="decimal" autoFocus {...field} value={String(field.value ?? '')} />
               </FormControl>
               <FormMessage />
               {tooMuch && (
@@ -308,9 +313,13 @@ export function AdjustStockModal({ product: row, onClose }: FormProps) {
         </DialogHeader>
         <Tabs defaultValue="receive">
           <TabsList className="w-full">
-            <TabsTrigger value="receive">ورود</TabsTrigger>
+            <TabsTrigger value="receive">
+              <ArrowDownToLineIcon className="text-success" aria-hidden />
+              ورود
+            </TabsTrigger>
             {/* Nothing to ship from an empty shelf. */}
             <TabsTrigger value="ship" disabled={product.quantity <= 0}>
+              <ArrowUpFromLineIcon className="text-info" aria-hidden />
               خروج
             </TabsTrigger>
           </TabsList>
