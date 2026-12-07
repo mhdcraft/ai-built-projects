@@ -43,10 +43,6 @@ Each folder is a **standalone project** with its own README, dependencies and se
 
 > New projects land here over time. ⭐ Star or 👀 watch the repo to follow along!
 
-### 📦 Inventory App
-
-![Inventory App dashboard](./Inventory-App/docs/images/dashboard.png)
-
 ---
 
 ## 🛠 How the projects are built
