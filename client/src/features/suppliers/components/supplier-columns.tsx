@@ -18,7 +18,12 @@ export function supplierColumns({
   onArchive,
 }: ColumnOptions): ColumnDef<SupplierDto, unknown>[] {
   return [
-    { id: 'name', header: 'نام', cell: ({ row }) => row.original.name },
+    {
+      id: 'name',
+      header: 'نام',
+      meta: { pinned: true },
+      cell: ({ row }) => <span className="font-bold">{row.original.name}</span>,
+    },
     { id: 'contactPerson', header: 'مسئول', cell: ({ row }) => dash(row.original.contactPerson) },
     {
       id: 'phone',
@@ -44,11 +49,11 @@ export function supplierColumns({
       cell: ({ row }) => (
         // Clicks here must not also open the supplier's products.
         <div className="flex items-center gap-2" onClick={(event) => event.stopPropagation()}>
-          <Button variant="outline" size="sm" onClick={() => onEdit(row.original)}>
+          <Button variant="ghost" size="sm" onClick={() => onEdit(row.original)}>
             <PencilIcon /> ویرایش
           </Button>
           {isAdmin && (
-            <Button variant="outline" size="sm" onClick={() => onArchive(row.original)}>
+            <Button variant="ghost" size="sm" onClick={() => onArchive(row.original)}>
               <ArchiveIcon /> بایگانی
             </Button>
           )}

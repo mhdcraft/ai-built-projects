@@ -139,7 +139,7 @@ export function SignupPage() {
 
       <p className="text-center text-sm text-muted-foreground">
         قبلاً ثبت‌نام کرده‌اید؟{' '}
-        <Link to="/login" className="text-primary hover:underline">
+        <Link to="/login" className="font-bold text-info underline-offset-4 hover:underline">
           ورود
         </Link>
       </p>

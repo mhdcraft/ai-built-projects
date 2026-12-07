@@ -3,6 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { ArchiveRestoreIcon, HistoryIcon } from 'lucide-react';
 import { MoneyText } from '@/components/money-text';
 import { QuantityText } from '@/components/quantity-text';
+import { SkuTag } from '@/components/sku-tag';
 import { Button } from '@/components/ui/button';
 import { ProductThumbnail } from '@/features/products/components/product-thumbnail';
 import { formatJalali, toPersianDigits } from '@/lib/format';
@@ -34,9 +35,14 @@ export function archivedProductColumns({
     {
       id: 'title',
       header: 'عنوان',
-      cell: ({ row }) => <span className="font-medium">{row.original.title}</span>,
+      meta: { pinned: true },
+      cell: ({ row }) => (
+        <span className="font-bold" title={row.original.title}>
+          {row.original.title}
+        </span>
+      ),
     },
-    { id: 'sku', header: 'کد کالا', cell: ({ row }) => <span dir="ltr">{row.original.sku}</span> },
+    { id: 'sku', header: 'کد کالا', cell: ({ row }) => <SkuTag sku={row.original.sku} /> },
     { id: 'category', header: 'دسته‌بندی', cell: ({ row }) => row.original.category.title },
     { id: 'price', header: 'قیمت', cell: ({ row }) => <MoneyText value={row.original.price} /> },
     {
@@ -77,6 +83,7 @@ export function archivedSupplierColumns({
     {
       id: 'name',
       header: 'نام',
+      meta: { pinned: true },
       cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
     },
     {

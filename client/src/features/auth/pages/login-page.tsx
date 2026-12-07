@@ -117,7 +117,7 @@ export function LoginPage() {
           )}
 
           <p className="text-center text-sm">
-            <Link to="/forgot-password" className="text-primary hover:underline">
+            <Link to="/forgot-password" className="font-bold text-info underline-offset-4 hover:underline">
               رمز عبور را فراموش کرده‌اید؟
             </Link>
           </p>
@@ -126,7 +126,7 @@ export function LoginPage() {
 
       <p className="text-center text-sm text-muted-foreground">
         حساب ندارید؟{' '}
-        <Link to="/signup" className="text-primary hover:underline">
+        <Link to="/signup" className="font-bold text-info underline-offset-4 hover:underline">
           ثبت‌نام
         </Link>
       </p>

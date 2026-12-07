@@ -17,7 +17,7 @@ type ModalState = { category?: CategoryDto } | null;
 function CategoryCard({ category, onEdit }: { category: CategoryDto; onEdit: () => void }) {
   return (
     <Card className="relative transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-muted/40">
-      <CardHeader className="flex-row items-start justify-between gap-2">
+      <CardHeader className="flex-nowrap">
         <CardTitle className="text-base">
           {/* The link stretches over the whole card; the Edit button sits above it. */}
           <Link
@@ -30,7 +30,7 @@ function CategoryCard({ category, onEdit }: { category: CategoryDto; onEdit: () 
         <Button
           variant="ghost"
           size="icon"
-          className="relative z-10 -me-2 -mt-2 size-8"
+          className="relative z-10 -me-2 size-8 shrink-0"
           aria-label={`ویرایش ${category.title}`}
           onClick={onEdit}
         >

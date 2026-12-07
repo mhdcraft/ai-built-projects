@@ -11,7 +11,12 @@ export function userColumns(
   onAction: (user: UserDto, action: UserRowAction) => void,
 ): ColumnDef<UserDto, unknown>[] {
   return [
-    { id: 'name', header: 'نام', cell: ({ row }) => row.original.name },
+    {
+      id: 'name',
+      header: 'نام',
+      meta: { pinned: true },
+      cell: ({ row }) => <span className="font-bold">{row.original.name}</span>,
+    },
     {
       id: 'email',
       header: 'ایمیل',

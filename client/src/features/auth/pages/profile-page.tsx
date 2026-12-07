@@ -13,7 +13,7 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader title="پروفایل" />
-      <div className="grid max-w-xl gap-6">
+      <div className="grid max-w-5xl items-start gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>مشخصات</CardTitle>

@@ -71,7 +71,7 @@ export function LoginMethods({ user }: { user: UserDto }) {
             <p className="text-sm text-muted-foreground">
               برای حذف اتصال تلگرام ابتدا باید رمز عبور بسازید.{' '}
               <Link
-                className="text-primary underline"
+                className="text-info underline"
                 to={`/forgot-password?email=${encodeURIComponent(user.email)}`}
               >
                 ساختن رمز عبور
