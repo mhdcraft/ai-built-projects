@@ -83,11 +83,8 @@ export function setSessionExpiredHandler(handler: () => void): void {
 
 let refreshInFlight: Promise<void> | null = null;
 
-/**
- * New session cookies, used after a 401 and after a password change. Parallel callers wait for one
- * refresh call.
- */
-export function refreshSession(): Promise<void> {
+/** New session cookies after a 401. Parallel callers wait for one refresh call. */
+function refreshSession(): Promise<void> {
   refreshInFlight ??= http
     .post('/auth/refresh')
     .then(() => undefined)

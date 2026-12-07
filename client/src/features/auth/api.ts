@@ -14,7 +14,7 @@ import {
 } from '@inv/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { apiClient, refreshSession } from '@/lib/api-client';
+import { apiClient } from '@/lib/api-client';
 import { authKeys, telegramKeys, userKeys } from '@/lib/query-keys';
 
 export const meKey = [...authKeys.all, 'me'] as const;
@@ -126,14 +126,10 @@ export function useTelegramVerify({ onVerified }: { onVerified?: () => void } = 
   });
 }
 
-function useProfileUpdate(afterSave?: () => Promise<void>) {
+function useProfileUpdate() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: ProfileUpdateInput) => {
-      const user = await apiClient.patch('/profile', input, { schema: userDto });
-      await afterSave?.();
-      return user;
-    },
+    mutationFn: (input: ProfileUpdateInput) => apiClient.patch('/profile', input, { schema: userDto }),
     onSuccess: (user: UserDto) => {
       queryClient.setQueryData(meKey, user);
       // The Users page shows names too.
@@ -157,10 +153,9 @@ export function useUpdateName() {
   return useProfileUpdate();
 }
 
+/** The response carries new session cookies: the server signs every other device out. */
 export function useChangePassword() {
-  // The password is already changed, so a failed refresh must not report the change as failed; an
-  // expired session shows itself on the next request.
-  return useProfileUpdate(() => refreshSession().catch(() => undefined));
+  return useProfileUpdate();
 }
 
 export function useLogout() {
