@@ -24,10 +24,21 @@ interface SupplierComboboxProps {
    */
   current: ProductSupplierRef | null;
   disabled?: boolean;
+  /** Accessible name of the select. */
+  label?: string;
+  /** False where a supplier is required (Receive): there is no «no supplier» choice. */
+  allowNone?: boolean;
 }
 
 /** Searchable default-supplier select over the active suppliers (`/suppliers/options`). */
-export function SupplierCombobox({ value, onChange, current, disabled }: SupplierComboboxProps) {
+export function SupplierCombobox({
+  value,
+  onChange,
+  current,
+  disabled,
+  label = 'تأمین‌کننده پیش‌فرض',
+  allowNone = true,
+}: SupplierComboboxProps) {
   const [open, setOpen] = useState(false);
   const options = useSupplierOptions();
 
@@ -50,12 +61,12 @@ export function SupplierCombobox({ value, onChange, current, disabled }: Supplie
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          aria-label="تأمین‌کننده پیش‌فرض"
+          aria-label={label}
           disabled={disabled}
           className="w-full justify-between font-normal"
         >
           <span className={cn('truncate', !selectedName && 'text-muted-foreground')}>
-            {selectedName ?? 'بدون تأمین‌کننده'}
+            {selectedName ?? (allowNone ? 'بدون تأمین‌کننده' : 'انتخاب تأمین‌کننده')}
             {archivedCurrent?._id === value && value !== '' && ' (بایگانی‌شده)'}
           </span>
           <ChevronsUpDownIcon className="size-4 shrink-0 opacity-50" aria-hidden />
@@ -67,10 +78,15 @@ export function SupplierCombobox({ value, onChange, current, disabled }: Supplie
           <CommandList>
             <CommandEmpty>تأمین‌کننده‌ای پیدا نشد</CommandEmpty>
             <CommandGroup>
-              <CommandItem value="__none__ بدون تأمین‌کننده" onSelect={() => choose('')}>
-                <CheckIcon className={cn('size-4', value === '' ? 'opacity-100' : 'opacity-0')} aria-hidden />
-                بدون تأمین‌کننده
-              </CommandItem>
+              {allowNone && (
+                <CommandItem value="__none__ بدون تأمین‌کننده" onSelect={() => choose('')}>
+                  <CheckIcon
+                    className={cn('size-4', value === '' ? 'opacity-100' : 'opacity-0')}
+                    aria-hidden
+                  />
+                  بدون تأمین‌کننده
+                </CommandItem>
+              )}
               {archivedCurrent && (
                 // Kept visible but not selectable: an archived supplier cannot be newly set.
                 <CommandItem value={`${archivedCurrent.name} بایگانی`} disabled>

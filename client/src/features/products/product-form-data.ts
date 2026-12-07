@@ -14,6 +14,7 @@ export function createFields(values: ProductCreateInput, isAdmin: boolean): Prod
     unit: values.unit,
     price: values.price,
     ...(isAdmin && values.costPrice !== undefined && { costPrice: values.costPrice }),
+    ...(values.initialQuantity > 0 && { initialQuantity: values.initialQuantity }),
   };
 }
 

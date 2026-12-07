@@ -4,13 +4,15 @@ import { PackageIcon, PlusIcon, SearchIcon, TriangleAlertIcon } from 'lucide-rea
 import { useEffect, useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
+import { FilterSelect } from '@/components/filter-select';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMe } from '@/features/auth/api';
 import { toastError } from '@/features/auth/form-errors';
 import { useCategories } from '@/features/categories/api';
+import { AdjustStockModal } from '@/features/movements/components/adjust-stock-modal';
+import { StockHistoryModal } from '@/features/movements/components/stock-history-modal';
 import { useSupplierOptions } from '@/features/suppliers/api';
 import { STOCK_STATUS_LABELS_FA } from '@/lib/stock-status';
 import { useUrlState } from '@/lib/url-state';
@@ -19,35 +21,8 @@ import { productColumns } from '../components/product-columns';
 import { ProductModal } from '../components/product-modal';
 import { useSearchBox } from '../use-search-box';
 
-const ALL = '__all__';
-
-type ModalState = { product?: ProductDto } | null;
-
-interface FilterSelectProps {
-  label: string;
-  allLabel: string;
-  value: string | undefined;
-  options: { value: string; label: string }[];
-  onChange: (value: string | undefined) => void;
-}
-
-function FilterSelect({ label, allLabel, value, options, onChange }: FilterSelectProps) {
-  return (
-    <Select value={value ?? ALL} onValueChange={(next) => onChange(next === ALL ? undefined : next)}>
-      <SelectTrigger className="w-full sm:w-44" aria-label={label}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ALL}>{allLabel}</SelectItem>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
+type ModalState =
+  { kind: 'form'; product?: ProductDto } | { kind: 'adjust' | 'history'; product: ProductDto } | null;
 
 const STATUS_OPTIONS = STOCK_STATUSES.map((status) => ({
   value: status,
@@ -75,7 +50,13 @@ export function ProductsPage() {
   }, [products.error]);
 
   const columns = useMemo(
-    () => productColumns({ isAdmin, onEdit: (product) => setModal({ product }) }),
+    () =>
+      productColumns({
+        isAdmin,
+        onEdit: (product) => setModal({ kind: 'form', product }),
+        onAdjust: (product) => setModal({ kind: 'adjust', product }),
+        onHistory: (product) => setModal({ kind: 'history', product }),
+      }),
     [isAdmin],
   );
   const categoryOptions = (categories.data ?? []).map((c) => ({ value: c._id, label: c.title }));
@@ -83,7 +64,7 @@ export function ProductsPage() {
   const hasFilters = Boolean(search || category || supplier || stockStatus);
 
   const newButton = (
-    <Button onClick={() => setModal({})}>
+    <Button onClick={() => setModal({ kind: 'form' })}>
       <PlusIcon /> کالای جدید
     </Button>
   );
@@ -180,7 +161,17 @@ export function ProductsPage() {
         />
       )}
 
-      {modal && <ProductModal product={modal.product} onClose={() => setModal(null)} />}
+      {modal?.kind === 'form' && <ProductModal product={modal.product} onClose={() => setModal(null)} />}
+      {modal?.kind === 'adjust' && (
+        <AdjustStockModal
+          // The row as it is now, so a refused ship shows the stock it was refused against.
+          product={products.data?.items.find((p) => p._id === modal.product._id) ?? modal.product}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.kind === 'history' && (
+        <StockHistoryModal product={modal.product} onClose={() => setModal(null)} />
+      )}
     </>
   );
 }

@@ -1,8 +1,7 @@
 import type { ProductDto } from '@inv/shared';
 import type { ColumnDef } from '@tanstack/react-table';
-import { EllipsisIcon, PencilIcon } from 'lucide-react';
+import { ArrowLeftRightIcon, EllipsisIcon, HistoryIcon, PencilIcon } from 'lucide-react';
 import { MoneyText } from '@/components/money-text';
-import { QuantityText } from '@/components/quantity-text';
 import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,15 +11,23 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { QuantityCell } from '@/features/movements/components/quantity-cell';
 import { formatJalali } from '@/lib/format';
 import { ProductThumbnail } from './product-thumbnail';
 
 interface ColumnOptions {
   isAdmin: boolean;
   onEdit: (product: ProductDto) => void;
+  onAdjust: (product: ProductDto) => void;
+  onHistory: (product: ProductDto) => void;
 }
 
-export function productColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<ProductDto, unknown>[] {
+export function productColumns({
+  isAdmin,
+  onEdit,
+  onAdjust,
+  onHistory,
+}: ColumnOptions): ColumnDef<ProductDto, unknown>[] {
   return [
     {
       id: 'image',
@@ -69,8 +76,7 @@ export function productColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<Pr
       id: 'quantity',
       header: 'موجودی',
       enableSorting: true,
-      // The inline +/− buttons of task 04 go next to the quantity.
-      cell: ({ row }) => <QuantityText value={row.original.quantity} unit={row.original.unit} />,
+      cell: ({ row }) => <QuantityCell product={row.original} />,
     },
     { id: 'status', header: 'وضعیت', cell: ({ row }) => <StatusBadge status={row.original.stockStatus} /> },
     {
@@ -93,7 +99,13 @@ export function productColumns({ isAdmin, onEdit }: ColumnOptions): ColumnDef<Pr
             <DropdownMenuItem onSelect={() => onEdit(row.original)}>
               <PencilIcon /> ویرایش
             </DropdownMenuItem>
-            {/* Adjust stock and Stock history (04) and Archive (05) are added here. */}
+            <DropdownMenuItem onSelect={() => onAdjust(row.original)}>
+              <ArrowLeftRightIcon /> تنظیم موجودی
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onHistory(row.original)}>
+              <HistoryIcon /> تاریخچه موجودی
+            </DropdownMenuItem>
+            {/* Archive (05) is added here. */}
           </DropdownMenuContent>
         </DropdownMenu>
       ),

@@ -1,13 +1,22 @@
 import { nextSkuDto, productDto, productsListDto, type ProductsQuery } from '@inv/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import { categoryKeys, productKeys, supplierKeys } from '@/lib/query-keys';
+import { categoryKeys, dashboardKeys, movementKeys, productKeys, supplierKeys } from '@/lib/query-keys';
 
 export function useProducts(params: ProductsQuery) {
   return useQuery({
     queryKey: productKeys.list(params),
     queryFn: () => apiClient.get('/products', { query: params, schema: productsListDto }),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** One product by id, archived ones included. Idle without an id. */
+export function useProduct(id: string | undefined) {
+  return useQuery({
+    queryKey: productKeys.detail(id ?? ''),
+    queryFn: () => apiClient.get(`/products/${id}`, { schema: productDto }),
+    enabled: Boolean(id),
   });
 }
 
@@ -28,6 +37,9 @@ export function useSaveProduct(id: string | undefined) {
         queryClient.invalidateQueries({ queryKey: productKeys.all }),
         queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
         queryClient.invalidateQueries({ queryKey: supplierKeys.all }),
+        // A create with an initial quantity records a movement.
+        queryClient.invalidateQueries({ queryKey: movementKeys.all }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
       ]),
   });
 }

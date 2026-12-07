@@ -35,8 +35,18 @@ import { SupplierCombobox } from './supplier-combobox';
 
 // Prices are typed as text (Persian or Latin digits); the shared schema turns them into numbers.
 type FormValues = z.input<typeof productCreateSchema>;
-type FieldName = 'title' | 'sku' | 'description' | 'category' | 'supplier' | 'unit' | 'price' | 'costPrice';
+type FieldName =
+  | 'title'
+  | 'sku'
+  | 'description'
+  | 'category'
+  | 'supplier'
+  | 'unit'
+  | 'price'
+  | 'costPrice'
+  | 'initialQuantity';
 const FIELD_NAMES: FieldName[] = [
+  'initialQuantity',
   'title',
   'sku',
   'description',
@@ -68,6 +78,7 @@ export function ProductModal({ product, onClose }: { product?: ProductDto; onClo
       unit: product?.unit ?? 'pcs',
       price: product ? String(product.price) : '',
       costPrice: product?.costPrice !== undefined ? String(product.costPrice) : '',
+      initialQuantity: '0',
     },
   });
 
@@ -85,16 +96,18 @@ export function ProductModal({ product, onClose }: { product?: ProductDto; onClo
       onClose();
       return;
     }
-    const finish = () => {
-      toast.success(product ? 'کالا ذخیره شد' : 'کالا ایجاد شد');
+    const finish = (stockMissing = false) => {
+      // The product is created even when its initial movement failed: say so instead of «done».
+      if (stockMissing) toast.warning('کالا ایجاد شد، اما موجودی اولیه ثبت نشد. از «تنظیم موجودی» ثبت کنید.');
+      else toast.success(product ? 'کالا ذخیره شد' : 'کالا ایجاد شد');
       onClose();
     };
     save.mutate(toFormData(fields, image), {
-      onSuccess: () => {
+      onSuccess: (saved) => {
         if (product && removeSaved) {
-          removeImage.mutate(product._id, { onSuccess: finish, onError: toastError });
+          removeImage.mutate(product._id, { onSuccess: () => finish(), onError: toastError });
         } else {
-          finish();
+          finish(!product && values.initialQuantity > 0 && saved.quantity === 0);
         }
       },
       onError: (error) => {
@@ -201,6 +214,8 @@ export function ProductModal({ product, onClose }: { product?: ProductDto; onClo
               <FormField
                 control={form.control}
                 name="unit"
+                // The initial quantity's precision depends on the unit.
+                rules={{ deps: ['initialQuantity'] }}
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>واحد</FormLabel>
@@ -282,6 +297,22 @@ export function ProductModal({ product, onClose }: { product?: ProductDto; onClo
                 </FormItem>
               )}
             />
+
+            {!product && (
+              <FormField
+                control={form.control}
+                name="initialQuantity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>موجودی اولیه</FormLabel>
+                    <FormControl>
+                      <Input dir="ltr" inputMode="decimal" {...field} value={String(field.value ?? '')} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             {product && (
               <div className="space-y-2">
