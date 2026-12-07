@@ -89,12 +89,9 @@ export function useResetPassword() {
     mutationFn: async (input: ResetPasswordInput) => {
       await apiClient.post('/auth/password/reset', input);
     },
-    // The server cleared this browser's session: forget who was logged in and their data. `me` is
-    // set rather than removed, or a later guard would stay on its skeleton.
-    onSuccess: () => {
-      queryClient.removeQueries({ predicate: (query) => query.queryHash !== JSON.stringify(meKey) });
-      queryClient.setQueryData(meKey, null);
-    },
+    // This browser's session may just have ended, or may belong to someone else: drop what is cached,
+    // so the next page asks the server who is logged in. Nothing on the reset page watches `me`.
+    onSuccess: () => queryClient.removeQueries(),
   });
 }
 
