@@ -13,7 +13,7 @@ server/src/
 ├── lib/
 │   ├── db.ts             # mongoose connect / disconnect
 │   ├── logger.ts         # pino
-│   ├── mailer.ts         # nodemailer (Brevo SMTP), MAIL_DRY_RUN logs instead of sending
+│   ├── mailer.ts         # nodemailer (Brevo SMTP); MAIL_DRIVER=console saves to sent-emails/
 │   ├── telegram.ts       # grammY bot + sendMessage(chatId, text)
 │   ├── tokens.ts         # sign/verify JWT, set/clear auth cookies
 │   ├── crypto.ts         # random tokens, sha256, 6-digit codes
@@ -59,6 +59,7 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 - `requireAuth` reads the `access_token` cookie, verifies it, loads the user, and refuses anyone whose status is not `active` (403 `ACCOUNT_PENDING` / `ACCOUNT_REJECTED`). Sets `req.user`.
 - `requireRole('admin')` after `requireAuth` for Admin routes. Check roles on the server even if the UI hides the button.
 - Cookies via `lib/tokens.ts` only: `HttpOnly`, `SameSite=Strict`, `Secure` when `NODE_ENV=production`; refresh cookie `Path=/api/auth/refresh`.
+- Tokens carry the user's `sessionVersion`; raise it to end their sessions (every password change does).
 - Hash with bcrypt (cost ≥ 10). Store only hashes of OTP codes, deep-link tokens, verify and reset tokens.
 - Rate-limit every public auth route (`express-rate-limit`).
 
@@ -83,7 +84,7 @@ Request flow: `routes` → `validate(schema)` → `controller` → `service` →
 - One grammY bot instance in `lib/telegram.ts`. Long polling when `TELEGRAM_MODE=polling` (dev), webhook at `/api/telegram/webhook` with secret-token check in production.
 - Bot handlers only parse the update and call a service (`otp.service`); no business logic in handlers.
 - Bot messages are Persian. Sending failures are logged and never thrown into a request.
-- Mail goes through `lib/mailer.ts` templates (`sendVerificationEmail`, `sendResetEmail`). With `MAIL_DRY_RUN=true`, log the link instead of sending.
+- Mail goes through `lib/mailer.ts` templates (`sendVerificationEmail`, `sendResetEmail`). With `MAIL_DRIVER=console`, save the email as HTML in `server/sent-emails/` instead of sending; never log the link.
 
 ## Images
 
@@ -109,4 +110,4 @@ Every feature ships with seed data for its models, so each page shows realistic 
 
 ## Env (`server/.env.example`)
 
-`NODE_ENV, PORT, MONGO_URI, APP_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME, TELEGRAM_MODE, TELEGRAM_WEBHOOK_SECRET, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_DRY_RUN, ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD, SEED_USER_PASSWORD`
+`NODE_ENV, PORT, MONGO_URI, APP_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME, TELEGRAM_MODE, TELEGRAM_WEBHOOK_SECRET, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_DRIVER, ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD, SEED_USER_PASSWORD`

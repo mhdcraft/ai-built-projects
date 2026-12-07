@@ -1,6 +1,6 @@
 # 07 — Password reset (later)
 
-Status: todo · Sub-PRD: [07-password-reset](../prds/07-password-reset.md) · Depends on: 01 · Branch: `feat/07-password-reset`
+Status: done · Sub-PRD: [07-password-reset](../prds/07-password-reset.md) · Depends on: 01 · Branch: `feat/07-password-reset`
 
 ## Goal
 
@@ -23,7 +23,7 @@ Reset a forgotten password through an email link, and let a Telegram-only user s
 
 ## Seed data
 
-Nothing new. Use the Telegram-only Staff from 01's seed to try setting a first password; with `MAIL_DRY_RUN=true` the reset link appears in the server log.
+Nothing new. Use the Telegram-only Staff from 01's seed to try setting a first password; with `MAIL_DRIVER=console` the reset email is saved in `server/sent-emails/`.
 
 ## Out of scope
 
@@ -31,12 +31,22 @@ Telegram OTP for reset (not used).
 
 ## Acceptance
 
-- [ ] Known and unknown emails get the same response and timing class.
-- [ ] A link works once and fails after 30 minutes or after a newer link is requested.
-- [ ] A Telegram-only user can set a password and then log in by email.
-- [ ] Works on a freshly seeded database with the seeded Telegram-only user.
-- [ ] `npm run lint`, `npm run typecheck` pass.
+- [x] Known and unknown emails get the same response and timing class.
+- [x] A link works once and fails after 30 minutes or after a newer link is requested.
+- [x] A Telegram-only user can set a password and then log in by email.
+- [x] Works on a freshly seeded database with the seeded Telegram-only user.
+- [x] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
 
+- `MAIL_DRIVER=console|smtp` (default `console`) replaces `MAIL_DRY_RUN`, since no real mail service is used for now. `console` saves each email (verification and reset) as an HTML file in `server/sent-emails/`, gitignored and never cleaned up by the app, so it can be opened and its button clicked. Only the file path is logged. Production requires `smtp`.
+- A password needs a verified email (narrows "pending and rejected users can reset"). A pending, unverified user gets a verification link instead.
+- A reset ends every session; a Profile password change ends the others. Tokens carry `User.sessionVersion`; tokens from before this count as version 0.
+- 60 s cooldown per email, like resend-verification.
+- Rate limits per IP: forgot 10 and reset 10 per 15 minutes.
+- A reset link is checked when the form is submitted, not when the page opens.
+- `/forgot-password` and `/reset-password` are open with or without a session, and do not ask who is logged in.
+
 ## Contract changes
+
+None.

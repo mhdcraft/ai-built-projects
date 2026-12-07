@@ -27,6 +27,9 @@ An email address its User has proved they control by opening a Verification link
 **Verification link**:
 The one-time, time-limited link sent to a User's email. A newer link replaces the older one.
 
+**Reset link**:
+The one-time, time-limited link sent to a User's Verified email to set a new password. A newer link replaces the older one.
+
 **Linked Telegram**:
 The Telegram account attached to a User, usable to log in and to receive notices. Once linked it cannot be changed or removed.
 
@@ -88,4 +91,4 @@ Income minus the cost of the goods shipped, at the cost price each Ship was reco
 An Admin bringing an Archived Product or Supplier back into use.
 
 **Session**:
-A logged-in User's period of access, kept alive without asking for the password again until they log out, are blocked, or stay away too long.
+A logged-in User's period of access, kept alive without asking for the password again until they log out, are blocked, stay away too long, or the password is changed elsewhere.

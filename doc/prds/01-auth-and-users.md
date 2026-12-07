@@ -51,12 +51,12 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 
 ### Email verification
 
-- Every sign-up sends a verification link through Nodemailer + Brevo SMTP. The token is random, stored hashed, valid 24 hours, single use.
+- Every sign-up sends a verification link (by `MAIL_DRIVER`). The token is random, stored hashed, valid 24 hours, single use.
 - Opening the link sets `emailVerified` and shows «Email verified. An Admin will review your account soon.»
 - A pending, unverified user who tries to log in gets `EMAIL_NOT_VERIFIED` and a «Resend verification email» button (allowed after 60 seconds; replaces the old token). The resend endpoint always returns the same response.
 - Resend is offered in three places: «Check your email» after sign-up (the countdown starts at once), the login `EMAIL_NOT_VERIFIED` error, and the Verify email error for a used or expired link. Where the page does not know the address (Telegram login, Verify email), the person types it.
 - Login status order: `ACCOUNT_REJECTED`, then `EMAIL_NOT_VERIFIED`, then `ACCOUNT_PENDING`.
-- With `NODE_ENV=production` the server refuses to start unless `MAIL_DRY_RUN=false` and the SMTP variables are set.
+- `MAIL_DRIVER=smtp` sends through Nodemailer + Brevo SMTP. `console` (the default) sends nothing and saves each email as an HTML file in `server/sent-emails/`. With `NODE_ENV=production` the server refuses to start unless `MAIL_DRIVER=smtp` and the SMTP variables are set.
 
 ### Tokens and cookies
 
@@ -132,7 +132,7 @@ Transitions: sign-up → `pending`; Admin approves (only after email verified) �
 - User and OtpRequest models with the indexes above; seed script `npm run seed:admin` reading `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 - `auth` module: signup, login, refresh, logout, me, email verify and resend, profile.
 - `telegram` module: grammY bot (long polling in dev, webhook in prod; the webhook is registered by hand, not by the server). `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` are required in every environment, `TELEGRAM_WEBHOOK_SECRET` when `TELEGRAM_MODE=webhook`, `/start <token>` handler, code generation, `sendMessage(chatId, text)` helper reused for notices and alerts (sub-PRD 04).
-- `mail` lib: Nodemailer transport for Brevo SMTP; `sendVerificationEmail`; logs instead of sending when `MAIL_DRY_RUN=true`.
+- `mail` lib: Nodemailer transport for Brevo SMTP; `sendVerificationEmail`; saves to `server/sent-emails/` instead of sending when `MAIL_DRIVER=console`.
 - Middleware: `requireAuth` (reads `access_token`, loads user, rejects non-active), `requireRole('admin')`, rate limits on all public auth routes.
 - `users` module: list by status; approve (409/403 with `EMAIL_NOT_VERIFIED` if not verified), reject, block, re-activate, change role; last-admin and self guards; Telegram notice after each change.
 

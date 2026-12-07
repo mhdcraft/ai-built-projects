@@ -6,12 +6,15 @@ Reset a forgotten password through an email link. Telegram OTP is not used for r
 
 ## Rules
 
-- «Forgot password?» on Login opens a page with an email field. The server emails a reset link through Nodemailer + Brevo SMTP.
+- «Forgot password?» on Login opens a page with an email field. The server emails a reset link (`MAIL_DRIVER`, see 01).
 - The response is always «If this email is registered, a link has been sent», so the form never reveals which emails exist.
 - The token is random, stored hashed in `resetTokenHash`, valid 30 minutes (`resetTokenExpiresAt`), single use. A new request replaces the old token.
 - The link opens a page with new password (≥ 8 characters) and confirmation. Success clears the token.
+- A password can only be set or reset once the email is verified. A pending, unverified user is sent a new verification link instead (a rejected, never-verified one gets nothing); the response is the same.
 - A Telegram-only user can use the same flow to set a password for the first time.
-- Pending and rejected users can reset a password, but still cannot log in until active.
+- Pending and rejected users with a verified email can reset a password, but still cannot log in until active.
+- A second request for the same email within 60 seconds is silently ignored; the page counts down before offering to send again.
+- A reset ends every session of the user, including the browser it was done in. A password change on Profile ends all sessions except the current one.
 - Rate-limited per IP like the other public auth routes.
 
 ## API
