@@ -70,7 +70,7 @@ export function RestockList() {
                         <ProductThumbnail imageUrl={item.imageUrl} />
                       </span>
                     </TableCell>
-                    <TableCell className="max-w-40 truncate font-bold sm:max-w-none">{item.title}</TableCell>
+                    <TableCell className="max-w-28 truncate font-bold sm:max-w-none">{item.title}</TableCell>
                     <TableCell>
                       <SkuTag sku={item.sku} status={item.stockStatus} />
                     </TableCell>
