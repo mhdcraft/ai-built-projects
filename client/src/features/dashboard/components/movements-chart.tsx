@@ -1,15 +1,15 @@
 import { CHART_METRICS, type ChartMetric, type DashboardRange } from '@inv/shared';
 import { ChartLineIcon } from 'lucide-react';
-import { Link } from 'react-router';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { EmptyState } from '@/components/empty-state';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { formatCompact, formatJalaliDay, formatNumber, formatToman } from '@/lib/format';
+import { useMe } from '@/features/auth/api';
 import { useMovementsChart } from '../api';
+import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 
 const SERIES = {
@@ -23,10 +23,11 @@ const METRIC_LABELS: Record<ChartMetric, string> = { units: 'مقدار', value:
 interface MovementsChartProps {
   days: DashboardRange;
   metric: ChartMetric;
-  onMetricChange: (metric: string) => void;
+  onMetricChange: (metric: ChartMetric) => void;
 }
 
 export function MovementsChart({ days, metric, onMetricChange }: MovementsChartProps) {
+  const { isAdmin } = useMe();
   const chart = useMovementsChart({ days, metric });
   return (
     <Card className="min-w-0">
@@ -41,7 +42,7 @@ export function MovementsChart({ days, metric, onMetricChange }: MovementsChartP
           aria-label="واحد نمودار"
           value={metric}
           // Clicking the selected item would clear it; the chart always shows one.
-          onValueChange={(value) => value && onMetricChange(value)}
+          onValueChange={(value) => value && onMetricChange(value as ChartMetric)}
         >
           {CHART_METRICS.map((option) => (
             <ToggleGroupItem key={option} value={option}>
@@ -59,12 +60,12 @@ export function MovementsChart({ days, metric, onMetricChange }: MovementsChartP
           empty={
             <EmptyState
               icon={ChartLineIcon}
-              title="در این بازه ورود یا خروجی ثبت نشده است"
-              action={
-                <Button asChild variant="outline">
-                  <Link to="/products">رفتن به کالاها</Link>
-                </Button>
+              title={
+                metric === 'value' && !isAdmin
+                  ? 'در این بازه خروجی ثبت نشده است'
+                  : 'در این بازه ورود یا خروجی ثبت نشده است'
               }
+              action={<GoToProducts />}
             />
           }
         >

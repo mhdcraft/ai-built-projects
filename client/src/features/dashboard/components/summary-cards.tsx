@@ -1,14 +1,13 @@
 import type { DashboardRange, PeriodValue } from '@inv/shared';
 import { ArrowDownIcon, ArrowLeftRightIcon, ArrowUpIcon } from 'lucide-react';
-import { Link } from 'react-router';
 import { EmptyState } from '@/components/empty-state';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMe } from '@/features/auth/api';
 import { formatNumber, formatToman } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useMovementSummary } from '../api';
 import { percentChange } from '../percent-change';
+import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 import { StatCard } from './stat-card';
 
@@ -66,12 +65,13 @@ export function SummaryCards({ days }: { days: DashboardRange }) {
       empty={
         <EmptyState
           icon={ArrowLeftRightIcon}
-          title="در این بازه و دوره قبل از آن، ورود یا خروجی ثبت نشده است"
-          action={
-            <Button asChild variant="outline">
-              <Link to="/products">رفتن به کالاها</Link>
-            </Button>
+          title={
+            // Staff see income only, which is about ships.
+            isAdmin
+              ? 'در این بازه و دوره قبل از آن، ورود یا خروجی ثبت نشده است'
+              : 'در این بازه و دوره قبل از آن، خروجی ثبت نشده است'
           }
+          action={<GoToProducts />}
         />
       }
     >

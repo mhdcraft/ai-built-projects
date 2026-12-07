@@ -1,13 +1,12 @@
 import { ChartBarIcon } from 'lucide-react';
-import { Link } from 'react-router';
 import { Bar, BarChart, LabelList, XAxis, YAxis } from 'recharts';
 import { EmptyState } from '@/components/empty-state';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatCompact, formatToman } from '@/lib/format';
 import { useStockValue } from '../api';
+import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 
 const SERIES = { value: { label: 'ارزش موجودی', color: 'var(--chart-2)' } };
@@ -27,15 +26,7 @@ export function StockValueChart() {
           skeleton={<Skeleton className="h-72 w-full" />}
           isEmpty={(rows) => rows.length === 0}
           empty={
-            <EmptyState
-              icon={ChartBarIcon}
-              title="هنوز موجودی‌ای ثبت نشده است"
-              action={
-                <Button asChild variant="outline">
-                  <Link to="/products">رفتن به کالاها</Link>
-                </Button>
-              }
-            />
+            <EmptyState icon={ChartBarIcon} title="هنوز موجودی‌ای ثبت نشده است" action={<GoToProducts />} />
           }
         >
           {(rows) => (

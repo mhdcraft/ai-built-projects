@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ProductThumbnail } from '@/features/products/components/product-thumbnail';
 import { useRestock } from '../api';
+import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 
 const HEADERS = ['تصویر', 'عنوان', 'کد کالا', 'موجودی', 'تأمین‌کننده', 'وضعیت'];
@@ -40,11 +41,7 @@ export function RestockList() {
             <EmptyState
               icon={PackageCheckIcon}
               title="همه کالاها موجودی کافی دارند"
-              action={
-                <Button asChild variant="outline">
-                  <Link to="/products">رفتن به کالاها</Link>
-                </Button>
-              }
+              action={<GoToProducts />}
             />
           }
         >

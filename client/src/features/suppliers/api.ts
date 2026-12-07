@@ -8,7 +8,7 @@ import {
 } from '@inv/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import { supplierKeys } from '@/lib/query-keys';
+import { dashboardKeys, supplierKeys } from '@/lib/query-keys';
 
 export function useSuppliers(params: SuppliersQuery) {
   return useQuery({
@@ -33,6 +33,11 @@ export function useSaveSupplier(id: string | undefined) {
       id
         ? apiClient.patch(`/suppliers/${id}`, input, { schema: supplierDto })
         : apiClient.post('/suppliers', input, { schema: supplierDto }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: supplierKeys.all }),
+    // The Dashboard names suppliers in its restock list.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: supplierKeys.all }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      ]),
   });
 }

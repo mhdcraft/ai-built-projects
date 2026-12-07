@@ -1,10 +1,9 @@
 import { PackageIcon } from 'lucide-react';
-import { Link } from 'react-router';
 import { EmptyState } from '@/components/empty-state';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatNumber, formatToman } from '@/lib/format';
 import { useKpis } from '../api';
+import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 import { StatCard } from './stat-card';
 
@@ -25,17 +24,7 @@ export function KpiCards() {
         </div>
       }
       isEmpty={(data) => data.totalProducts === 0}
-      empty={
-        <EmptyState
-          icon={PackageIcon}
-          title="هنوز کالایی ثبت نشده است"
-          action={
-            <Button asChild>
-              <Link to="/products">رفتن به کالاها</Link>
-            </Button>
-          }
-        />
-      }
+      empty={<EmptyState icon={PackageIcon} title="هنوز کالایی ثبت نشده است" action={<GoToProducts />} />}
     >
       {(data) => (
         <div className={GRID}>

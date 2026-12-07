@@ -13,6 +13,7 @@ import { useMovements } from '@/features/movements/api';
 import { MovementDate } from '@/features/movements/components/movement-date';
 import { SignedQuantity } from '@/features/movements/components/stock-change';
 import { MOVEMENT_TYPE_LABELS_FA, MOVEMENT_TYPE_TONES } from '@/features/movements/labels';
+import { GoToProducts } from './go-to-products';
 import { QueryView } from './query-view';
 
 const HEADERS = ['تاریخ', 'کالا', 'نوع', 'تغییر', 'ارزش', 'ثبت‌کننده'];
@@ -37,15 +38,7 @@ export function RecentMovements() {
           skeleton={<Skeleton className="h-72 w-full" />}
           isEmpty={({ items }) => items.length === 0}
           empty={
-            <EmptyState
-              icon={ArrowLeftRightIcon}
-              title="هنوز گردشی ثبت نشده است"
-              action={
-                <Button asChild variant="outline">
-                  <Link to="/products">رفتن به کالاها</Link>
-                </Button>
-              }
-            />
+            <EmptyState icon={ArrowLeftRightIcon} title="هنوز گردشی ثبت نشده است" action={<GoToProducts />} />
           }
         >
           {({ items }) => (
