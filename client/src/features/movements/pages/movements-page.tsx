@@ -74,6 +74,8 @@ export function MovementsPage() {
         <ToggleGroup
           type="multiple"
           variant="outline"
+          // Separate items: the joined style rounds the wrong corners in RTL.
+          spacing={1}
           className="flex-wrap"
           aria-label="فیلتر نوع گردش"
           value={type ?? []}
