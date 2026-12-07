@@ -63,8 +63,8 @@ export async function forgotPassword(req: Request, res: Response) {
 
 export async function resetPassword(req: Request, res: Response) {
   await passwordResetService.resetPassword(req.body as ResetPasswordInput);
-  // Every session of that user is over; drop the cookies of the browser that did it too.
-  clearAuthCookies(res);
+  // No cookies are cleared: that user's tokens are already refused, and this browser may be logged in
+  // as someone else.
   res.status(204).end();
 }
 

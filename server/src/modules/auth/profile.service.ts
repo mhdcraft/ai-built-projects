@@ -1,7 +1,7 @@
 import type { ProfileUpdateInput } from '@inv/shared';
 import { AppError } from '../../errors/app-error.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
-import type { UserDoc } from '../users/user.model.js';
+import { User, type UserDoc } from '../users/user.model.js';
 import { findUserById } from '../users/user.service.js';
 
 // VALIDATION_ERROR, never 401: the client would take a 401 for an expired session.
@@ -26,11 +26,20 @@ export async function updateProfile(
     if (!(await verifyPassword(currentPassword ?? '', user.passwordHash))) {
       throw currentPasswordError('رمز عبور فعلی درست نیست');
     }
-    user.passwordHash = await hashPassword(newPassword);
-    // A reset link asked for before this change must not undo it.
-    user.resetTokenHash = undefined;
-    user.resetTokenExpiresAt = undefined;
-    user.sessionVersion += 1;
+    // Filtered on the password just checked: a reset that lands in between must win, not be
+    // overwritten by someone who may be the reason for it.
+    const updated = await User.findOneAndUpdate(
+      { _id: user._id, passwordHash: user.passwordHash },
+      {
+        $set: { passwordHash: await hashPassword(newPassword), ...(name !== undefined && { name }) },
+        // A reset link asked for before this change must not undo it.
+        $unset: { resetTokenHash: 1, resetTokenExpiresAt: 1 },
+        $inc: { sessionVersion: 1 },
+      },
+      { new: true },
+    );
+    if (!updated) throw currentPasswordError('رمز عبور فعلی درست نیست');
+    return updated;
   }
   if (name !== undefined) user.name = name;
   await user.save();

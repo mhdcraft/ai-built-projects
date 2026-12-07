@@ -1,10 +1,10 @@
 import type { LoginInput, SignupInput } from '@inv/shared';
 import { AppError } from '../../errors/app-error.js';
 import { DUMMY_HASH, verifyPassword } from '../../lib/password.js';
-import { verifyToken } from '../../lib/tokens.js';
 import type { UserDoc } from '../users/user.model.js';
 import { createUser, findUserByEmail, findUserById } from '../users/user.service.js';
 import { issueVerification } from './email-verification.service.js';
+import { findSessionUser } from './session.js';
 
 /** Sign-up always creates a pending Staff user; only an Admin can activate it. */
 export async function signup(input: SignupInput): Promise<UserDoc> {
@@ -29,9 +29,7 @@ export async function login(input: LoginInput): Promise<UserDoc> {
 
 /** A valid refresh token, not outdated by a password change, for a user who is still active. */
 export async function refresh(refreshToken: unknown): Promise<UserDoc> {
-  const claims = verifyToken(refreshToken, 'refresh');
-  const user = await findUserById(claims.userId);
-  if (!user || user.sessionVersion !== claims.sessionVersion) throw new AppError('UNAUTHORIZED');
+  const user = await findSessionUser(refreshToken, 'refresh');
   assertActive(user);
   return user;
 }
