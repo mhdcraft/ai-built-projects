@@ -6,6 +6,7 @@ import { ProfilePage } from '@/features/auth/pages/profile-page';
 import { SignupPage } from '@/features/auth/pages/signup-page';
 import { VerifyEmailPage } from '@/features/auth/pages/verify-email-page';
 import { CategoriesPage } from '@/features/categories/pages/categories-page';
+import { DashboardPage } from '@/features/dashboard/pages/dashboard-page';
 import { MovementsPage } from '@/features/movements/pages/movements-page';
 import { ProductsPage } from '@/features/products/pages/products-page';
 import { SettingsPage } from '@/features/settings/pages/settings-page';
@@ -17,10 +18,7 @@ import { NotFoundPage } from './not-found-page';
 import { PlaceholderPage } from './placeholder-page';
 
 // Pages without a feature yet render a placeholder; each feature task swaps its own in.
-const appPages: { path: string; title: string }[] = [
-  { path: '/dashboard', title: 'داشبورد' },
-  { path: '/products/:id', title: 'جزئیات کالا' },
-];
+const appPages: { path: string; title: string }[] = [{ path: '/products/:id', title: 'جزئیات کالا' }];
 
 // Public pages that need no session. Their real pages come in later slices and tasks.
 const publicPages: { path: string; title: string }[] = [
@@ -58,6 +56,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', element: <Navigate to="/dashboard" replace /> },
           ...appPages.map(placeholder),
+          { path: '/dashboard', element: <DashboardPage /> },
           { path: '/products', element: <ProductsPage /> },
           { path: '/movements', element: <MovementsPage /> },
           { path: '/archived', element: <ArchivedPage /> },

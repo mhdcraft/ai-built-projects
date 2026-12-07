@@ -6,7 +6,7 @@ import {
 } from '@inv/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import { categoryKeys } from '@/lib/query-keys';
+import { categoryKeys, dashboardKeys } from '@/lib/query-keys';
 
 export function useCategories() {
   return useQuery({
@@ -22,6 +22,11 @@ export function useSaveCategory(id: string | undefined) {
       id
         ? apiClient.patch(`/categories/${id}`, input, { schema: categoryDto })
         : apiClient.post('/categories', input, { schema: categoryDto }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+    // The Dashboard names categories in its stock value chart.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      ]),
   });
 }

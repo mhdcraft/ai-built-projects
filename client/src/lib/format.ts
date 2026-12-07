@@ -43,3 +43,17 @@ export function formatJalali(value: string | Date, { withTime = true }: FormatJa
   if (Number.isNaN(date.getTime())) return '';
   return toPersianDigits(formatJalaliDate(date, withTime ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd'));
 }
+
+const compactFormatter = new Intl.NumberFormat('fa-IR', { notation: 'compact', maximumFractionDigits: 1 });
+
+/** Short form for chart axes and labels: «۴۳ میلیون». */
+export function formatCompact(value: number): string {
+  // Isolated right-to-left: inside a left-to-right plot the word would otherwise come before the number.
+  return `⁧${compactFormatter.format(value)}⁩`;
+}
+
+/** A `YYYY-MM-DD` calendar day → Jalali «۰۹/۱۶», or «۱۴۰۵/۰۹/۱۶» with the year. */
+export function formatJalaliDay(day: string, { withYear = false }: { withYear?: boolean } = {}): string {
+  // Noon, so no time zone can push the day into the one before or after.
+  return toPersianDigits(formatJalaliDate(new Date(`${day}T12:00:00`), withYear ? 'yyyy/MM/dd' : 'MM/dd'));
+}
