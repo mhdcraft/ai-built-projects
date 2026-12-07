@@ -1,6 +1,6 @@
 # 04 — Stock movements and low-stock alerts
 
-Status: todo · Sub-PRD: [04-stock-movements](../prds/04-stock-movements.md) · Depends on: 03 · Branch: `feat/04-stock-movements`
+Status: in progress · Sub-PRD: [04-stock-movements](../prds/04-stock-movements.md) · Depends on: 03 · Branch: `feat/04-stock-movements`
 
 ## Goal
 
@@ -62,5 +62,20 @@ Archive and restore (05); dashboard figures (06).
 - [ ] `npm run lint`, `npm run typecheck` pass.
 
 ## Decisions
+
+- Branched from `feat/03-products`: tasks 01–03 are not yet merged into `main`.
+- A receive always has a supplier. An omitted one resolves to the product's default; if there is none or it is archived, `VALIDATION_ERROR` on `supplier`. An archived supplier sent explicitly is `SUPPLIER_ARCHIVED`. The form requires it.
+- The inline popover's net change can be typed (Persian or Latin digits, unit precision), so large corrections and kg remainders are possible; the buttons still step 1, or 0.5 for kg.
+- `GET /movements/creators` feeds the «Created by» filter for both roles (`GET /users` is Admin-only). It lists everyone who has recorded a movement, blocked users included.
+- The supplier filter matches the movement's supplier, so it shows receives only.
+- An Admin receive always sets `costPrice`, even when backdated: the last one recorded wins.
+- If the `initial` movement fails after the product is created, the request still succeeds with quantity 0, the error is logged and the client warns. Products are never hard-deleted, and an error response would make a retry fail as a duplicate.
+- Admins see unit cost on receive rows (history modal and Movements page), although the sub-PRD's column lists omit it.
+- A correction fixes stock only: income, received value and profit keep the wrong movement (accepted for v1).
+- Rows recorded more than 5 minutes after `occurredAt` show «ثبت‌شده در …», because `quantityBefore/After` are as of recording.
+- Date-time input is a Jalali calendar plus HH:mm. Untouched means now (`occurredAt` is not sent); picking a past day keeps the current time. No lower limit.
+- The optimistic inline update also updates the status badge; the date filter's `to` covers the whole day; the Movements page is fixed newest-first; `value` is rounded to whole Toman; Adjust stock opens on Receive and Ship is disabled at 0 stock; the product filter searches active products only.
+- Type labels: «موجودی اولیه», «ورود», «خروج», «اصلاح»; the modal is «تنظیم موجودی».
+- The seed passes a service-only `recordedAt` (never accepted from the API) that becomes `createdAt`, so seeded history does not all look backdated. A few rows are left backdated.
 
 ## Contract changes

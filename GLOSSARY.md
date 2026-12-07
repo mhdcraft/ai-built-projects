@@ -45,5 +45,23 @@ The product's unique, uppercase code. It stays unique even against archived prod
 **Stock status**:
 Whether a product is **Out of stock** (quantity 0), **Low stock** (above 0 and at or below the low-stock threshold) or **In stock** (above the threshold). Always worked out from the current quantity and threshold, never kept on the product.
 
+**Stock movement**:
+One recorded change to a Product's quantity. Never edited or deleted; a mistake is corrected with a new movement.
+
+**Initial stock**:
+The movement for the stock a Product starts with.
+
+**Receive**:
+A movement for stock coming in from a Supplier.
+
+**Ship**:
+A movement for stock going out, optionally to a named customer.
+
+**Adjustment**:
+A signed correction to the count, up or down. It carries no money meaning. Not the same as "Adjust stock", the screen that records a Receive or a Ship.
+
+**Occurred at / Recorded at**:
+When the stock actually moved, and when someone entered it. A movement is **backdated** when it occurred well before it was recorded.
+
 **Session**:
 A logged-in User's period of access, kept alive without asking for the password again until they log out, are blocked, or stay away too long.
