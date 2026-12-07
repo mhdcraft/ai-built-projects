@@ -1,12 +1,18 @@
 import {
+  archivedSuppliersListDto,
   supplierOptionsDto,
   suppliersListDto,
+  type ArchivedSuppliersQuery,
   type SupplierCreateInput,
   type SuppliersQuery,
   type SupplierUpdateInput,
 } from '@inv/shared';
 import type { Request, Response } from 'express';
-import { serializeSupplier, serializeSupplierOption } from './supplier.serializer.js';
+import {
+  serializeArchivedSupplier,
+  serializeSupplier,
+  serializeSupplierOption,
+} from './supplier.serializer.js';
 import * as supplierService from './supplier.service.js';
 
 export async function list(req: Request, res: Response) {
@@ -37,5 +43,28 @@ export async function update(req: Request, res: Response) {
     req.params['id'] as string,
     req.body as SupplierUpdateInput,
   );
+  res.json(serializeSupplier(doc, productCount));
+}
+
+export async function listArchived(req: Request, res: Response) {
+  const result = await supplierService.listArchivedSuppliers(req.query as unknown as ArchivedSuppliersQuery);
+  res.json(
+    archivedSuppliersListDto.parse({
+      ...result,
+      items: result.items.map(({ doc, productCount }) => serializeArchivedSupplier(doc, productCount)),
+    }),
+  );
+}
+
+export async function archive(req: Request, res: Response) {
+  const { doc, productCount } = await supplierService.archiveSupplier(
+    req.params['id'] as string,
+    req.user?._id ?? '',
+  );
+  res.json(serializeSupplier(doc, productCount));
+}
+
+export async function restore(req: Request, res: Response) {
+  const { doc, productCount } = await supplierService.restoreSupplier(req.params['id'] as string);
   res.json(serializeSupplier(doc, productCount));
 }

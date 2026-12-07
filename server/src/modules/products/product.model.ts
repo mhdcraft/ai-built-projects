@@ -39,6 +39,7 @@ productSchema.index({ supplier: 1 });
 productSchema.index({ quantity: 1 });
 productSchema.index({ price: 1 });
 productSchema.index({ createdAt: -1 });
+productSchema.index({ isArchived: 1, archivedAt: -1 });
 
 export type ProductDoc = HydratedDocument<InferSchemaType<typeof productSchema>>;
 export const Product = model('Product', productSchema);

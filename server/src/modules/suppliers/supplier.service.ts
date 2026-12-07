@@ -1,14 +1,17 @@
 import {
   normalizePersianText,
   toLatinDigits,
+  type ArchivedSuppliersQuery,
   type SupplierCreateInput,
   type SuppliersQuery,
   type SupplierUpdateInput,
 } from '@inv/shared';
 import type { FilterQuery } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
+import { throwWithArchivedHint } from '../../lib/archived-duplicate.js';
 import { countActiveProductsBy } from '../../lib/product-counts.js';
 import { Supplier, type SupplierDoc } from './supplier.model.js';
+import type { ArchivedSupplierView } from './supplier.serializer.js';
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -19,7 +22,7 @@ function searchFilter(search: string | undefined): FilterQuery<SupplierDoc> {
   return { $or: [{ name: pattern }, { phone: pattern }, { email: pattern }] };
 }
 
-async function withCounts(docs: SupplierDoc[]) {
+async function withCounts<Doc extends Pick<SupplierDoc, '_id'>>(docs: Doc[]) {
   const counts = await countActiveProductsBy(
     'supplier',
     docs.map((d) => d._id.toString()),
@@ -48,11 +51,23 @@ export async function listSupplierOptions() {
     .sort({ name: 1, _id: 1 });
 }
 
-// A duplicate name surfaces as Mongo error 11000, which the error handler maps to DUPLICATE_NAME.
-export async function createSupplier(actorId: string, input: SupplierCreateInput) {
-  const [item] = await withCounts([await Supplier.create({ ...input, createdBy: actorId })]);
+async function withCount(doc: SupplierDoc) {
+  const [item] = await withCounts([doc]);
   if (!item) throw new AppError('INTERNAL_ERROR');
   return item;
+}
+
+const hintArchivedSupplier = (error: unknown, values: { name?: string }) =>
+  throwWithArchivedHint(error, values, (filter) =>
+    Supplier.exists({ ...filter, isArchived: true }).collation({ locale: 'en', strength: 2 }),
+  );
+
+// A duplicate name surfaces as Mongo error 11000, which the error handler maps to DUPLICATE_NAME.
+export async function createSupplier(actorId: string, input: SupplierCreateInput) {
+  const doc = await Supplier.create({ ...input, createdBy: actorId }).catch((error: unknown) =>
+    hintArchivedSupplier(error, input),
+  );
+  return withCount(doc);
 }
 
 export async function updateSupplier(id: string, input: SupplierUpdateInput) {
@@ -60,8 +75,44 @@ export async function updateSupplier(id: string, input: SupplierUpdateInput) {
   if (!doc) throw new AppError('NOT_FOUND');
   if (doc.isArchived) throw new AppError('SUPPLIER_ARCHIVED');
   doc.set(input);
-  await doc.save();
-  const [item] = await withCounts([doc]);
-  if (!item) throw new AppError('INTERNAL_ERROR');
-  return item;
+  await doc.save().catch((error: unknown) => hintArchivedSupplier(error, input));
+  return withCount(doc);
+}
+
+export async function listArchivedSuppliers({ page, limit }: ArchivedSuppliersQuery) {
+  const filter: FilterQuery<SupplierDoc> = { isArchived: true };
+  const [docs, total] = await Promise.all([
+    Supplier.find(filter)
+      .sort({ archivedAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate<Pick<ArchivedSupplierView, 'archivedBy'>>('archivedBy', 'name'),
+    Supplier.countDocuments(filter),
+  ]);
+  // The archive flow always sets `archivedAt`, which the schema type cannot say.
+  const items = await withCounts(docs as unknown as ArchivedSupplierView[]);
+  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+}
+
+async function getSupplier(id: string) {
+  const doc = await Supplier.findById(id);
+  if (!doc) throw new AppError('NOT_FOUND');
+  return withCount(doc);
+}
+
+/** Archiving an archived supplier changes nothing, so the first date and Admin are kept. */
+export async function archiveSupplier(id: string, actorId: string) {
+  await Supplier.updateOne(
+    { _id: id, isArchived: false },
+    { $set: { isArchived: true, archivedAt: new Date(), archivedBy: actorId } },
+  );
+  return getSupplier(id);
+}
+
+export async function restoreSupplier(id: string) {
+  await Supplier.updateOne(
+    { _id: id, isArchived: true },
+    { $set: { isArchived: false }, $unset: { archivedAt: 1, archivedBy: 1 } },
+  );
+  return getSupplier(id);
 }

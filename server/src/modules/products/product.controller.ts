@@ -1,5 +1,7 @@
 import {
+  archivedProductsListDto,
   nextSkuDto,
+  type ArchivedProductsQuery,
   productsListDto,
   type ProductCreateInput,
   type ProductsQuery,
@@ -7,7 +9,7 @@ import {
   type Role,
 } from '@inv/shared';
 import type { Request, Response } from 'express';
-import { serializeProduct } from './product.serializer.js';
+import { serializeArchivedProduct, serializeProduct } from './product.serializer.js';
 import * as productService from './product.service.js';
 
 // requireAuth runs before every product route, so `req.user` is always set.
@@ -56,5 +58,29 @@ export async function update(req: Request, res: Response) {
 
 export async function removeImage(req: Request, res: Response) {
   const { doc, ...ctx } = await productService.removeProductImage(req.params['id'] as string);
+  res.json(serializeProduct(doc, roleOf(req), ctx));
+}
+
+export async function listArchived(req: Request, res: Response) {
+  const role = roleOf(req);
+  const result = await productService.listArchivedProducts(req.query as unknown as ArchivedProductsQuery);
+  res.json(
+    archivedProductsListDto.parse({
+      ...result,
+      items: result.items.map(({ doc, ...ctx }) => serializeArchivedProduct(doc, role, ctx)),
+    }),
+  );
+}
+
+export async function archive(req: Request, res: Response) {
+  const { doc, ...ctx } = await productService.archiveProduct(req.params['id'] as string, {
+    _id: req.user?._id ?? '',
+    role: roleOf(req),
+  });
+  res.json(serializeProduct(doc, roleOf(req), ctx));
+}
+
+export async function restore(req: Request, res: Response) {
+  const { doc, ...ctx } = await productService.restoreProduct(req.params['id'] as string);
   res.json(serializeProduct(doc, roleOf(req), ctx));
 }

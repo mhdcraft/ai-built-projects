@@ -28,7 +28,7 @@ interface MongoDuplicateKeyError {
   keyPattern?: Record<string, unknown>;
 }
 
-function isDuplicateKeyError(err: unknown): err is MongoDuplicateKeyError {
+export function isDuplicateKeyError(err: unknown): err is MongoDuplicateKeyError {
   return typeof err === 'object' && err !== null && (err as { code?: unknown }).code === 11000;
 }
 

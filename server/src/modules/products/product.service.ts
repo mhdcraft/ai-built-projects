@@ -1,6 +1,7 @@
 import {
   normalizePersianText,
   toLatinDigits,
+  type ArchivedProductsQuery,
   type ProductCreateInput,
   type ProductsQuery,
   type ProductUpdateInput,
@@ -8,6 +9,7 @@ import {
 } from '@inv/shared';
 import { Types, type FilterQuery } from 'mongoose';
 import { AppError } from '../../errors/app-error.js';
+import { throwWithArchivedHint } from '../../lib/archived-duplicate.js';
 import { findProductIdsWithMovements } from '../../lib/has-movements.js';
 import { logger } from '../../lib/logger.js';
 import { quantityFilterFor } from '../../lib/stock-status.js';
@@ -17,7 +19,7 @@ import * as settingsService from '../settings/settings.service.js';
 import { Supplier } from '../suppliers/supplier.model.js';
 import { processImage, removeImage, saveImage } from './image.service.js';
 import { Product, type ProductDoc } from './product.model.js';
-import type { ProductView, SerializeContext } from './product.serializer.js';
+import type { ArchivedProductView, ProductView, SerializeContext } from './product.serializer.js';
 
 export interface Actor {
   _id: string;
@@ -25,8 +27,8 @@ export interface Actor {
 }
 
 /** A product ready for `serializeProduct`: the view plus what the serializer cannot look up itself. */
-export interface ProductResult extends SerializeContext {
-  doc: ProductView;
+export interface ProductResult<Doc extends ProductView = ProductView> extends SerializeContext {
+  doc: Doc;
 }
 
 interface PopulatedRefs {
@@ -47,7 +49,7 @@ function searchFilter(search: string | undefined): FilterQuery<ProductDoc> {
   return { $or: [{ title: pattern }, { sku: pattern }] };
 }
 
-async function toResults(docs: ProductView[]): Promise<ProductResult[]> {
+async function toResults<Doc extends ProductView>(docs: Doc[]): Promise<ProductResult<Doc>[]> {
   const [settings, withMovements] = await Promise.all([
     settingsService.get(),
     findProductIdsWithMovements(docs.map((d) => d._id.toString())),
@@ -99,6 +101,47 @@ async function loadView(id: string): Promise<ProductView> {
   return doc;
 }
 
+export async function listArchivedProducts({ search, page, limit }: ArchivedProductsQuery) {
+  const filter: FilterQuery<ProductDoc> = { isArchived: true, ...searchFilter(search) };
+  const [docs, total] = await Promise.all([
+    Product.find(filter)
+      .sort({ archivedAt: -1, _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate<Pick<PopulatedRefs, 'category'>>('category', 'title')
+      .populate<Pick<PopulatedRefs, 'supplier'>>('supplier', 'name isArchived')
+      .populate<Pick<ArchivedProductView, 'archivedBy'>>('archivedBy', 'name'),
+    Product.countDocuments(filter),
+  ]);
+  // The archive flow always sets `archivedAt`, which the schema type cannot say.
+  const items = await toResults(docs as unknown as ArchivedProductView[]);
+  return { items, page, limit, total, totalPages: Math.ceil(total / limit) };
+}
+
+/**
+ * Archiving an archived product changes nothing, so the first date and Admin are kept.
+ * `archivedAt` is for the seed; a request never sends it.
+ */
+export async function archiveProduct(
+  id: string,
+  actor: Actor,
+  archivedAt: Date = new Date(),
+): Promise<ProductResult> {
+  await Product.updateOne(
+    { _id: id, isArchived: false },
+    { $set: { isArchived: true, archivedAt, archivedBy: actor._id } },
+  );
+  return getProduct(id);
+}
+
+export async function restoreProduct(id: string): Promise<ProductResult> {
+  await Product.updateOne(
+    { _id: id, isArchived: true },
+    { $set: { isArchived: false }, $unset: { archivedAt: 1, archivedBy: 1 } },
+  );
+  return getProduct(id);
+}
+
 /** Returns archived products too: the DTO carries `isArchived` and the Archived page (05) reuses it. */
 export async function getProduct(id: string): Promise<ProductResult> {
   const [result] = await toResults([await loadView(id)]);
@@ -122,6 +165,11 @@ async function assertSupplierActive(id: string) {
 }
 
 const SKU_PREFIX = 'PRD-';
+
+const hintArchivedProduct = (error: unknown, values: { title?: string; sku?: string }) =>
+  throwWithArchivedHint(error, values, (filter) =>
+    Product.exists({ ...filter, isArchived: true }).collation({ locale: 'en', strength: 2 }),
+  );
 
 /** The next free `PRD-NNNNNN`: highest numeric suffix + 1, counting archived products too. */
 export async function nextSku(): Promise<string> {
@@ -156,7 +204,7 @@ export async function createProduct(
   } catch (error) {
     // Nothing references the file yet (a duplicate title or SKU, for example): do not leave it behind.
     if (imageUrl) await removeImage(_id.toString());
-    throw error;
+    await hintArchivedProduct(error, input);
   }
   if (input.initialQuantity > 0) await recordInitialStock(_id.toString(), input.initialQuantity, actor);
   return getProduct(_id.toString());
@@ -231,7 +279,7 @@ export async function updateProduct(
   if (input.costPrice !== undefined && actor.role === 'admin') doc.costPrice = input.costPrice;
 
   // A duplicate title or SKU surfaces as Mongo error 11000, which the error handler maps to a 409.
-  await doc.save();
+  await doc.save().catch((error: unknown) => hintArchivedProduct(error, input));
   // After the save, so a refused edit never replaces the image.
   if (processed) await attachImage(doc, processed);
   return getProduct(id);

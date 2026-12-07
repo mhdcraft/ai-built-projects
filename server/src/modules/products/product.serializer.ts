@@ -1,4 +1,11 @@
-import { productDto, type ProductDto, type Role, type Unit } from '@inv/shared';
+import {
+  archivedProductDto,
+  productDto,
+  type ArchivedProductDto,
+  type ProductDto,
+  type Role,
+  type Unit,
+} from '@inv/shared';
 import type { Types } from 'mongoose';
 import { decimalToNumber } from '../../lib/decimal.js';
 import { stockStatusOf } from '../../lib/stock-status.js';
@@ -19,6 +26,12 @@ export interface ProductView {
   isArchived: boolean;
   createdAt: Date;
   updatedAt: Date;
+}
+
+/** A product from the Archived list, with who archived it populated. */
+export interface ArchivedProductView extends ProductView {
+  archivedAt: Date;
+  archivedBy: { _id: Types.ObjectId; name: string };
 }
 
 export interface SerializeContext {
@@ -50,5 +63,17 @@ export function serializeProduct(doc: ProductView, role: Role, ctx: SerializeCon
     isArchived: doc.isArchived,
     createdAt: doc.createdAt.toISOString(),
     updatedAt: doc.updatedAt.toISOString(),
+  });
+}
+
+export function serializeArchivedProduct(
+  doc: ArchivedProductView,
+  role: Role,
+  ctx: SerializeContext,
+): ArchivedProductDto {
+  return archivedProductDto.parse({
+    ...serializeProduct(doc, role, ctx),
+    archivedAt: doc.archivedAt.toISOString(),
+    archivedBy: { _id: doc.archivedBy._id.toString(), name: doc.archivedBy.name },
   });
 }

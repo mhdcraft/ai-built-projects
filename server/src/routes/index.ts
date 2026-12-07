@@ -32,5 +32,4 @@ apiRouter.use('/suppliers', supplierRoutes);
 apiRouter.use('/settings', settingsRoutes);
 apiRouter.use('/products', productRoutes);
 apiRouter.use('/movements', movementRoutes);
-// apiRouter.use('/archived', archiveRoutes);
 // apiRouter.use('/dashboard', dashboardRoutes);

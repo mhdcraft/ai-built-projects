@@ -1,4 +1,12 @@
-import { supplierDto, supplierOptionDto, type SupplierDto, type SupplierOptionDto } from '@inv/shared';
+import {
+  archivedSupplierDto,
+  supplierDto,
+  supplierOptionDto,
+  type ArchivedSupplierDto,
+  type SupplierDto,
+  type SupplierOptionDto,
+} from '@inv/shared';
+import type { Types } from 'mongoose';
 import type { SupplierDoc } from './supplier.model.js';
 
 export function serializeSupplier(doc: SupplierDoc, productCount: number): SupplierDto {
@@ -19,4 +27,21 @@ export function serializeSupplier(doc: SupplierDoc, productCount: number): Suppl
 
 export function serializeSupplierOption(doc: Pick<SupplierDoc, '_id' | 'name'>): SupplierOptionDto {
   return supplierOptionDto.parse({ _id: doc._id.toString(), name: doc.name });
+}
+
+/** A supplier from the Archived list, with who archived it populated. */
+export type ArchivedSupplierView = Omit<SupplierDoc, 'archivedAt' | 'archivedBy'> & {
+  archivedAt: Date;
+  archivedBy: { _id: Types.ObjectId; name: string };
+};
+
+export function serializeArchivedSupplier(
+  doc: ArchivedSupplierView,
+  productCount: number,
+): ArchivedSupplierDto {
+  return archivedSupplierDto.parse({
+    ...serializeSupplier(doc as unknown as SupplierDoc, productCount),
+    archivedAt: doc.archivedAt.toISOString(),
+    archivedBy: { _id: doc.archivedBy._id.toString(), name: doc.archivedBy.name },
+  });
 }

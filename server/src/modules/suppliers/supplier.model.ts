@@ -20,6 +20,7 @@ const supplierSchema = new Schema(
 // Archived suppliers keep reserving their name, so the index covers every document.
 supplierSchema.index({ name: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } });
 supplierSchema.index({ isArchived: 1, createdAt: -1 });
+supplierSchema.index({ isArchived: 1, archivedAt: -1 });
 
 export type SupplierDoc = HydratedDocument<InferSchemaType<typeof supplierSchema>>;
 export const Supplier = model('Supplier', supplierSchema);
